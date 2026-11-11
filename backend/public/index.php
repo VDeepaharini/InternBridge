@@ -28,6 +28,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../core/Router.php';
 require_once __DIR__ . '/../controllers/ApiController.php';
+require_once __DIR__ . '/../controllers/StudentController.php';
+require_once __DIR__ . '/../controllers/AuthController.php';
+require_once __DIR__ . '/../controllers/ProfileController.php';
+require_once __DIR__ . '/../controllers/SkillController.php';
 
 // Create router
 $router = new Router();
