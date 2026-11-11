@@ -1,0 +1,10 @@
+@'
+fastapi
+uvicorn
+python-multipart
+pymupdf
+python-docx
+requests
+pytesseract
+Pillow
+'@ | Set-Content ai-service\requirements.txt

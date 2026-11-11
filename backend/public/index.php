@@ -32,6 +32,8 @@ require_once __DIR__ . '/../controllers/StudentController.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/ProfileController.php';
 require_once __DIR__ . '/../controllers/SkillController.php';
+require_once __DIR__ . '/../controllers/ResumeController.php';
+require_once __DIR__ . '/../controllers/CertificateController.php';
 
 // Create router
 $router = new Router();

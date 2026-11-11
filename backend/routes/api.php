@@ -89,3 +89,59 @@ $router->delete('/api/skills', [
     SkillController::class,
     'deleteSkill'
 ]);
+
+// ========================================
+// STUDENT RESUME API
+// ========================================
+
+$router->post('/api/resume/upload', [
+    ResumeController::class,
+    'uploadResume'
+]);
+
+// Get current resume
+$router->get('/api/resume/current', [
+    ResumeController::class,
+    'getCurrentResume'
+]);
+
+// Get current resume analysis
+$router->get('/api/resume/analysis', [
+    ResumeController::class,
+    'getResumeAnalysis'
+]);
+
+// Get all resume versions
+$router->get('/api/resume/history', [
+    ResumeController::class,
+    'getResumeHistory'
+]);
+
+$router->get('/api/resume/download', [
+    ResumeController::class,
+    'downloadResume'
+]);
+
+// ========================================
+// CERTIFICATE UPLOAD API
+// ========================================
+
+$router->post('/api/certificates/upload', [
+    CertificateController::class,
+    'uploadCertificate'
+]);
+
+$router->get('/api/certificates', [
+    CertificateController::class,
+    'getCertificates'
+]);
+
+$router->get('/api/certificates/view', [
+    CertificateController::class,
+    'getCertificateDetails'
+]);
+
+$router->delete('/api/certificates/delete', [
+    CertificateController::class,
+    'deleteCertificate'
+]);

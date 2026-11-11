@@ -1,22 +1,26 @@
-
-# Environment and credentials
+# Environment and secrets
 .env
-backend/config/database.php
-
-# Uploaded private documents
-backend/storage/resumes/*
-backend/storage/certificates/*
-backend/storage/company-documents/*
-
-# Keep storage directories in Git
-!backend/storage/resumes/.gitkeep
-!backend/storage/certificates/.gitkeep
-!backend/storage/company-documents/.gitkeep
+.env.*
+!.env.example
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+venv/
 .venv/
 
-# IDE
-.vscode/
+# Uploaded files
+backend/storage/
+backend/uploads/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Test files
+ai-service/test_files/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
+# Local database configuration
+backend/config/database.php
