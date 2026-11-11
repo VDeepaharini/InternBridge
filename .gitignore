@@ -1,0 +1,22 @@
+
+# Environment and credentials
+.env
+backend/config/database.php
+
+# Uploaded private documents
+backend/storage/resumes/*
+backend/storage/certificates/*
+backend/storage/company-documents/*
+
+# Keep storage directories in Git
+!backend/storage/resumes/.gitkeep
+!backend/storage/certificates/.gitkeep
+!backend/storage/company-documents/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE
+.vscode/

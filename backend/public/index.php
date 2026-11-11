@@ -1,0 +1,58 @@
+
+<?php
+
+header('Content-Type: application/json; charset=utf-8');
+
+// Allow requests from the React development server
+$allowedOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173'
+];
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+if (in_array($origin, $allowedOrigins, true)) {
+    header("Access-Control-Allow-Origin: $origin");
+    header('Vary: Origin');
+}
+
+header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+// Load required classes
+require_once __DIR__ . '/../core/Database.php';
+require_once __DIR__ . '/../core/Router.php';
+require_once __DIR__ . '/../controllers/ApiController.php';
+
+// Create router
+$router = new Router();
+
+// Load API routes
+require_once __DIR__ . '/../routes/api.php';
+
+// Get request details
+$method = $_SERVER['REQUEST_METHOD'];
+
+$requestUri = parse_url(
+    $_SERVER['REQUEST_URI'],
+    PHP_URL_PATH
+);
+
+// Remove the application base path
+$basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+
+$path = substr($requestUri, strlen($basePath));
+
+if ($path === false || $path === '') {
+    $path = '/';
+}
+
+$path = '/' . trim($path, '/');
+
+// Dispatch request
+$router->dispatch($method, $path);
