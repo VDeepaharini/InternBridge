@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard - InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, #174ea6, #5536a7);
+            color: white;
+            padding: 25px 15px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar h3 {
+            font-weight: bold;
+            margin-bottom: 35px;
+            padding-left: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: 0.3s;
+        }
+
+        .sidebar a i {
+            font-size: 18px;
+            min-width: 22px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #edf0ff;
+            color: #4655b8;
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(120deg, #3348a5, #713bb7);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            color: #5965c5;
+            font-size: 20px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 20px 10px;
+            }
+
+            .sidebar h3 {
+                font-size: 0;
+                text-align: center;
+                padding: 0;
+            }
+
+            .sidebar h3 i {
+                font-size: 24px;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+                padding: 13px 5px;
+            }
+
+            .sidebar a i {
+                font-size: 20px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                width: calc(100% - 75px);
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                gap: 10px;
+                flex-direction: column;
+            }
+
+            .welcome-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
+
+        <a href="dashboard.html" class="active">
+            <i class="bi bi-grid"></i> Dashboard
+        </a>
+
+        <a href="students.html">
+            <i class="bi bi-people"></i> Students
+        </a>
+
+        <a href="companies.html">
+            <i class="bi bi-building"></i> Companies
+        </a>
+
+        <a href="internships.html">
+            <i class="bi bi-briefcase"></i> Internships
+        </a>
+
+        <a href="applications.html">
+            <i class="bi bi-send"></i> Applications
+        </a>
+
+        <a href="certificates.html">
+            <i class="bi bi-patch-check"></i> Certificate Verification
+        </a>
+
+        <a href="reports.html">
+            <i class="bi bi-bar-chart"></i> Reports
+        </a>
+
+        <a href="../index.html">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h2 class="fw-bold">Super Admin Dashboard</h2>
+                <p class="text-muted mb-0">Manage and monitor the InternBridge platform</p>
+            </div>
+
+            <div>
+                <span class="badge bg-primary p-2">
+                    <i class="bi bi-shield-lock"></i> Super Admin
+                </span>
+            </div>
+        </div>
+
+        <!-- Welcome -->
+        <div class="welcome-card">
+            <h3>Welcome, Super Admin!</h3>
+            <p class="mb-0">
+                Monitor students, companies, internships and platform activities
+                from one place.
+            </p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row g-4 mb-4">
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <p class="text-muted mb-1">Total Students</p>
+                    <h3>1,250</h3>
+                    <small class="text-success">Registered students</small>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <p class="text-muted mb-1">Total Companies</p>
+                    <h3>85</h3>
+                    <small class="text-success">Registered companies</small>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <p class="text-muted mb-1">Active Internships</p>
+                    <h3>142</h3>
+                    <small class="text-success">Available opportunities</small>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-file-earmark-check"></i>
+                    </div>
+                    <p class="text-muted mb-1">Total Applications</p>
+                    <h3>3,480</h3>
+                    <small class="text-success">Applications submitted</small>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="row g-4">
+
+            <div class="col-lg-7">
+                <div class="content-card">
+                    <h5 class="fw-bold mb-3">Recent Platform Activities</h5>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+                        <div>
+                            <strong>New Student Registered</strong>
+                            <p class="text-muted mb-0">A new student joined InternBridge.</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="bi bi-building-add"></i>
+                        </div>
+                        <div>
+                            <strong>New Company Registered</strong>
+                            <p class="text-muted mb-0">A company created a new account.</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </div>
+                        <div>
+                            <strong>New Internship Posted</strong>
+                            <p class="text-muted mb-0">A new internship opportunity was posted.</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <div>
+                            <strong>Certificate Submitted</strong>
+                            <p class="text-muted mb-0">A certificate is waiting for verification.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="content-card">
+                    <h5 class="fw-bold mb-3">Admin Quick Actions</h5>
+
+                    <a href="students.html" class="btn btn-outline-primary w-100 mb-3">
+                        <i class="bi bi-people"></i> Manage Students
+                    </a>
+
+                    <a href="companies.html" class="btn btn-outline-primary w-100 mb-3">
+                        <i class="bi bi-building"></i> Manage Companies
+                    </a>
+
+                    <a href="certificates.html" class="btn btn-outline-primary w-100 mb-3">
+                        <i class="bi bi-patch-check"></i> Verify Certificates
+                    </a>
+
+                    <a href="reports.html" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-bar-chart"></i> View Reports
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+

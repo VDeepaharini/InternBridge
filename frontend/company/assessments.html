@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Assessments - InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6fc;
+            color: #263451;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            color: white;
+            background: linear-gradient(180deg, #174ea6, #5536a7);
+            z-index: 1000;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            padding-left: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e1e8ff;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-bottom: 9px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.18);
+            color: white;
+        }
+
+        .sidebar a i {
+            font-size: 19px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .stat-card h3 {
+            color: #5366c5;
+            font-weight: bold;
+        }
+
+        .primary-btn {
+            background: #5366c5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+
+        .primary-btn:hover {
+            background: #3d4fa8;
+            color: white;
+        }
+
+        .assessment-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: white;
+        }
+
+        .assessment-card h5 {
+            font-weight: bold;
+        }
+
+        .assessment-status {
+            background: #d1e7dd;
+            color: #0f5132;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 20px 10px;
+            }
+
+            .brand {
+                font-size: 0;
+                text-align: center;
+                padding-left: 0;
+            }
+
+            .brand i {
+                font-size: 25px;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 21px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .main-content {
+                padding: 15px 12px;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <i class="bi bi-briefcase-fill"></i> InternBridge
+    </div>
+
+    <a href="dashboard.html">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a href="profile.html">
+        <i class="bi bi-building"></i> Company Profile
+    </a>
+
+    <a href="internships.html">
+        <i class="bi bi-briefcase"></i> Manage Internships
+    </a>
+
+    <a href="applicants.html">
+        <i class="bi bi-people"></i> Applicants
+    </a>
+
+    <a href="assessments.html" class="active">
+        <i class="bi bi-journal-check"></i> Assessments
+    </a>
+
+    <a href="../index.html">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2>Assessments</h2>
+            <p class="text-muted">Create and manage assessments for internship applicants.</p>
+        </div>
+
+        <button class="primary-btn" onclick="showCreateForm()">
+            <i class="bi bi-plus-lg"></i> Create Assessment
+        </button>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <p class="text-muted mb-1">Total Assessments</p>
+                <h3 id="totalCount">03</h3>
+                <small class="text-muted">Created assessments</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <p class="text-muted mb-1">Active Assessments</p>
+                <h3 id="activeCount">02</h3>
+                <small class="text-muted">Currently available</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <p class="text-muted mb-1">Completed Attempts</p>
+                <h3>45</h3>
+                <small class="text-muted">Sample completed attempts</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Create Assessment Form -->
+    <div class="content-card" id="createForm" style="display:none;">
+
+        <h4 class="mb-4">Create New Assessment</h4>
+
+        <form id="assessmentForm">
+
+            <div class="mb-3">
+                <label class="form-label">Assessment Title</label>
+                <input type="text" id="assessmentTitle" class="form-control"
+                       placeholder="Example: Java Programming Test" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Related Internship</label>
+                <select id="relatedInternship" class="form-select" required>
+                    <option value="">Select Internship</option>
+                    <option>Frontend Developer Intern</option>
+                    <option>Python Developer Intern</option>
+                    <option>UI/UX Designer Intern</option>
+                </select>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Duration (Minutes)</label>
+                    <input type="number" id="duration" class="form-control"
+                           min="1" placeholder="30" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Total Questions</label>
+                    <input type="number" id="questions" class="form-control"
+                           min="1" placeholder="20" required>
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Instructions</label>
+                <textarea id="instructions" class="form-control" rows="3"
+                          placeholder="Enter assessment instructions"></textarea>
+            </div>
+
+            <button type="submit" class="primary-btn">Create Assessment</button>
+
+            <button type="button" class="btn btn-secondary ms-2"
+                    onclick="hideCreateForm()">Cancel</button>
+
+        </form>
+
+    </div>
+
+    <!-- Assessment List -->
+    <div class="content-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <h4 class="mb-0">Manage Assessments</h4>
+
+            <select id="assessmentFilter" class="form-select" style="width:180px;">
+                <option value="all">All Assessments</option>
+                <option value="active">Active</option>
+                <option value="closed">Closed</option>
+            </select>
+        </div>
+
+        <div id="assessmentList">
+
+            <div class="assessment-card" data-status="active">
+                <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                    <div>
+                        <h5>Frontend Development Test</h5>
+                        <p class="text-muted mb-2">Frontend Developer Intern</p>
+                        <span class="assessment-status">Active</span>
+                    </div>
+
+                    <div class="text-md-end">
+                        <p class="mb-1"><i class="bi bi-clock"></i> 30 Minutes</p>
+                        <p class="mb-1"><i class="bi bi-question-circle"></i> 20 Questions</p>
+                        <small class="text-muted">25 Attempts</small>
+                    </div>
+
+                </div>
+                <hr>
+
+                <button class="btn btn-outline-primary btn-sm"
+                        onclick="viewAssessment('Frontend Development Test')">
+                    View Details
+                </button>
+
+                <button class="btn btn-outline-danger btn-sm"
+                        onclick="closeAssessment(this)">
+                    Close Assessment
+                </button>
+            </div>
+
+            <div class="assessment-card" data-status="active">
+                <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                    <div>
+                        <h5>Python Programming Test</h5>
+                        <p class="text-muted mb-2">Python Developer Intern</p>
+                        <span class="assessment-status">Active</span>
+                    </div>
+
+                    <div class="text-md-end">
+                        <p class="mb-1"><i class="bi bi-clock"></i> 45 Minutes</p>
+                        <p class="mb-1"><i class="bi bi-question-circle"></i> 25 Questions</p>
+                        <small class="text-muted">15 Attempts</small>
+                    </div>
+
+                </div>
+                <hr>
+
+                <button class="btn btn-outline-primary btn-sm"
+                        onclick="viewAssessment('Python Programming Test')">
+                    View Details
+                </button>
+
+                <button class="btn btn-outline-danger btn-sm"
+                        onclick="closeAssessment(this)">
+                    Close Assessment
+                </button>
+            </div>
+
+            <div class="assessment-card" data-status="closed">
+                <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                    <div>
+                        <h5>UI/UX Design Test</h5>
+                        <p class="text-muted mb-2">UI/UX Designer Intern</p>
+                        <span class="badge bg-secondary">Closed</span>
+                    </div>
+
+                    <div class="text-md-end">
+                        <p class="mb-1"><i class="bi bi-clock"></i> 20 Minutes</p>
+                        <p class="mb-1"><i class="bi bi-question-circle"></i> 15 Questions</p>
+                        <small class="text-muted">5 Attempts</small>
+                    </div>
+
+                </div>
+                <hr>
+
+                <button class="btn btn-outline-primary btn-sm"
+                        onclick="viewAssessment('UI/UX Design Test')">
+                    View Details
+                </button>
+            </div>
+
+        </div>
+
+        <p id="noAssessments" class="text-center text-muted mt-3"
+           style="display:none;">
+            No assessments found.
+        </p>
+
+    </div>
+
+</main>
+
+<script>
+    function showCreateForm() {
+        document.getElementById("createForm").style.display = "block";
+
+        document.getElementById("createForm").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function hideCreateForm() {
+        document.getElementById("createForm").style.display = "none";
+        document.getElementById("assessmentForm").reset();
+    }
+
+    document.getElementById("assessmentForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const title = document.getElementById("assessmentTitle").value.trim();
+        const internship = document.getElementById("relatedInternship").value;
+        const duration = document.getElementById("duration").value;
+        const questions = document.getElementById("questions").value;
+
+        if (!title || !internship || !duration || !questions) {
+            alert("Please fill in all required fields.");
+            return;
+        }
+
+        const card = document.createElement("div");
+        card.className = "assessment-card";
+        card.dataset.status = "active";
+
+        const heading = document.createElement("h5");
+        heading.textContent = title;
+
+        const internshipText = document.createElement("p");
+        internshipText.className = "text-muted mb-2";
+        internshipText.textContent = internship;
+
+        const status = document.createElement("span");
+        status.className = "assessment-status";
+        status.textContent = "Active";
+
+        const details = document.createElement("p");
+        details.className = "mt-3 mb-2";
+        details.textContent = duration + " Minutes | " + questions + " Questions";
+
+        const closeButton = document.createElement("button");
+        closeButton.className = "btn btn-outline-danger btn-sm mt-2";
+        closeButton.textContent = "Close Assessment";
+
+        closeButton.onclick = function() {
+            closeAssessment(closeButton);
+        };
+
+        const viewButton = document.createElement("button");
+        viewButton.className = "btn btn-outline-primary btn-sm mt-2 me-2";
+        viewButton.textContent = "View Details";
+
+        viewButton.onclick = function() {
+            viewAssessment(title);
+        };
+
+        card.appendChild(heading);
+        card.appendChild(internshipText);
+        card.appendChild(status);
+        card.appendChild(details);
+        card.appendChild(document.createElement("hr"));
+        card.appendChild(viewButton);
+        card.appendChild(closeButton);
+
+        document.getElementById("assessmentList").prepend(card);
+
+        updateCounts();
+        filterAssessments();
+
+        document.getElementById("assessmentForm").reset();
+        hideCreateForm();
+
+        alert("Assessment created successfully in this demo!");
+    });
+
+    function closeAssessment(button) {
+        const card = button.closest(".assessment-card");
+
+        if (card.dataset.status === "closed") {
+            return;
+        }
+
+        card.dataset.status = "closed";
+
+        const status = card.querySelector(".assessment-status");
+
+        if (status) {
+            status.className = "badge bg-secondary";
+            status.textContent = "Closed";
+        }
+
+        button.remove();
+
+        updateCounts();
+        filterAssessments();
+
+        alert("Assessment closed in this demo!");
+    }
+
+    function viewAssessment(title) {
+        alert("Assessment: " + title +
+              "\nQuestion management and student results will be added during backend integration.");
+    }
+
+    function updateCounts() {
+        const cards = document.querySelectorAll(".assessment-card");
+
+        let active = 0;
+
+        cards.forEach(function(card) {
+            if (card.dataset.status === "active") {
+                active++;
+            }
+        });
+
+        document.getElementById("totalCount").textContent =
+            String(cards.length).padStart(2, "0");
+
+        document.getElementById("activeCount").textContent =
+            String(active).padStart(2, "0");
+    }
+
+    function filterAssessments() {
+        const filter = document.getElementById("assessmentFilter").value;
+        const cards = document.querySelectorAll(".assessment-card");
+
+        let visible = 0;
+
+        cards.forEach(function(card) {
+            const matches = filter === "all" || card.dataset.status === filter;
+
+            card.style.display = matches ? "block" : "none";
+
+            if (matches) {
+                visible++;
+            }
+        });
+
+        document.getElementById("noAssessments").style.display =
+            visible === 0 ? "block" : "none";
+    }
+
+    document.getElementById("assessmentFilter").addEventListener("change", filterAssessments);
+</script>
+
+</body>
+</html>

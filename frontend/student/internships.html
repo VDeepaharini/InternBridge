@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Internships - InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        body {
+            background: #f4f6fc;
+            margin: 0;
+        }
+
+        /* Dashboard Sidebar */
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            color: white;
+            background: linear-gradient(180deg, #174ea6, #5536a7);
+            z-index: 1000;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 35px;
+            font-size: 23px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e1e8ff;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-bottom: 9px;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.18);
+            color: white;
+        }
+
+        .sidebar a i {
+            font-size: 19px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .internship-card {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 18px;
+            border: 1px solid #e8eaf2;
+            transition: 0.3s;
+        }
+
+        .internship-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        .company-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #eef0ff;
+            color: #5366c5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .match {
+            color: #16834a;
+            background: #e6f7ed;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .apply-btn {
+            background: #5366c5;
+            color: white;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 8px;
+        }
+
+        .apply-btn:hover {
+            background: #3d4fa8;
+            color: white;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .sidebar h3 {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .sidebar h3 i {
+                font-size: 25px;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                padding: 13px 5px;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 20px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                width: calc(100% - 75px);
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
+
+            .internship-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
+
+        <a href="dashboard.html">
+            <i class="bi bi-grid"></i> Dashboard
+        </a>
+
+        <a href="profile.html">
+            <i class="bi bi-person"></i> My Profile
+        </a>
+
+        <a href="resume.html">
+            <i class="bi bi-file-earmark-person"></i> Resume
+        </a>
+
+        <a href="certificates.html">
+            <i class="bi bi-patch-check"></i> Certificates
+        </a>
+
+        <a href="internships.html" class="active">
+            <i class="bi bi-search"></i> Find Internships
+        </a>
+
+        <a href="applications.html">
+            <i class="bi bi-send"></i> My Applications
+        </a>
+
+        <a href="assessment.html">
+            <i class="bi bi-journal-check"></i> Assessments
+        </a>
+
+        <a href="../index.html">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <h2>Find Internships</h2>
+
+        <p class="text-muted mb-4">
+            Discover opportunities that match your skills and career goals.
+        </p>
+
+        <!-- Search and Filters -->
+        <div class="content-card">
+
+            <h5 class="mb-3">Search Opportunities</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-5">
+                    <input type="text"
+                           id="searchInput"
+                           class="form-control"
+                           placeholder="Search role or company">
+                </div>
+
+                <div class="col-md-3">
+                    <select id="modeFilter" class="form-select">
+                        <option value="">All Work Modes</option>
+                        <option value="Remote">Remote</option>
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="On-site">On-site</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <select id="typeFilter" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100"
+                            onclick="filterInternships()">
+
+                        <i class="bi bi-search"></i> Search
+
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="row g-3 mt-1">
+
+                <div class="col-md-4">
+                    <select id="compensationFilter" class="form-select">
+                        <option value="">All Compensation</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Stipend">Stipend</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Recommended Internships -->
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
+            <h4>Recommended Internships</h4>
+
+            <span class="text-muted" id="resultCount">
+                3 opportunities
+            </span>
+
+        </div>
+
+        <div id="internshipList">
+
+            <!-- Internship 1 -->
+            <div class="internship-card"
+                 data-title="Frontend Developer"
+                 data-company="Tech Solutions"
+                 data-mode="Hybrid"
+                 data-type="Full-time"
+                 data-compensation="Stipend">
+
+                <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                    <div class="d-flex gap-3">
+
+                        <div class="company-icon">
+                            <i class="bi bi-code-slash"></i>
+                        </div>
+
+                        <div>
+                            <h5>Frontend Developer Intern</h5>
+                            <p class="text-muted mb-2">Tech Solutions</p>
+                        </div>
+
+                    </div>
+
+                    <span class="match">92% Match</span>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex flex-wrap gap-3 text-muted mb-3">
+
+                    <span><i class="bi bi-geo-alt"></i> Chennai</span>
+                    <span><i class="bi bi-laptop"></i> Hybrid</span>
+                    <span><i class="bi bi-clock"></i> Full-time</span>
+                    <span><i class="bi bi-cash"></i> Stipend</span>
+
+                </div>
+
+                <p>
+                    Work with HTML, CSS, JavaScript and Bootstrap to build modern websites.
+                </p>
+
+                <button class="apply-btn"
+                        onclick="applyDemo('Frontend Developer Intern')">
+                    View & Apply
+                </button>
+
+            </div>
+
+            <!-- Internship 2 -->
+            <div class="internship-card"
+                 data-title="Python Developer"
+                 data-company="Innovate Labs"
+                 data-mode="Remote"
+                 data-type="Part-time"
+                 data-compensation="Paid">
+
+                <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                    <div class="d-flex gap-3">
+
+                        <div class="company-icon">
+                            <i class="bi bi-filetype-py"></i>
+                        </div>
+
+                        <div>
+                            <h5>Python Developer Intern</h5>
+                            <p class="text-muted mb-2">Innovate Labs</p>
+                        </div>
+
+                    </div>
+
+                    <span class="match">87% Match</span>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex flex-wrap gap-3 text-muted mb-3">
+
+                    <span><i class="bi bi-geo-alt"></i> Remote</span>
+                    <span><i class="bi bi-laptop"></i> Remote</span>
+                    <span><i class="bi bi-clock"></i> Part-time</span>
+                    <span><i class="bi bi-cash"></i> Paid</span>
+
+                </div>
+
+                <p>
+                    Learn Python programming and work on real-world development projects.
+                </p>
+
+                <button class="apply-btn"
+                        onclick="applyDemo('Python Developer Intern')">
+                    View & Apply
+                </button>
+
+            </div>
+
+            <!-- Internship 3 -->
+            <div class="internship-card"
+                 data-title="UI UX Designer"
+                 data-company="Creative Studio"
+                 data-mode="On-site"
+                 data-type="Full-time"
+                 data-compensation="Unpaid">
+
+                <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                    <div class="d-flex gap-3">
+
+                        <div class="company-icon">
+                            <i class="bi bi-palette"></i>
+                        </div>
+
+                        <div>
+                            <h5>UI/UX Designer Intern</h5>
+                            <p class="text-muted mb-2">Creative Studio</p>
+                        </div>
+
+                    </div>
+
+                    <span class="match">81% Match</span>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex flex-wrap gap-3 text-muted mb-3">
+
+                    <span><i class="bi bi-geo-alt"></i> Coimbatore</span>
+                    <span><i class="bi bi-laptop"></i> On-site</span>
+                    <span><i class="bi bi-clock"></i> Full-time</span>
+                    <span><i class="bi bi-cash"></i> Unpaid</span>
+
+                </div>
+
+                <p>
+                    Design user-friendly interfaces and create prototypes using Figma.
+                </p>
+
+                <button class="apply-btn"
+                        onclick="applyDemo('UI/UX Designer Intern')">
+                    View & Apply
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults"
+             class="content-card text-center text-muted"
+             style="display:none;">
+
+            <i class="bi bi-search fs-1"></i>
+
+            <p class="mt-2">No matching internships found.</p>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        function filterInternships() {
+
+            const search = document.getElementById("searchInput").value.toLowerCase();
+
+            const mode = document.getElementById("modeFilter").value;
+
+            const type = document.getElementById("typeFilter").value;
+
+            const compensation = document.getElementById("compensationFilter").value;
+
+            const cards = document.querySelectorAll(".internship-card");
+
+            let count = 0;
+
+            cards.forEach(function(card) {
+
+                const title = card.dataset.title.toLowerCase();
+
+                const company = card.dataset.company.toLowerCase();
+
+                const matchesSearch =
+                    title.includes(search) || company.includes(search);
+
+                const matchesMode =
+                    !mode || card.dataset.mode === mode;
+
+                const matchesType =
+                    !type || card.dataset.type === type;
+
+                const matchesCompensation =
+                    !compensation || card.dataset.compensation === compensation;
+
+                const show =
+                    matchesSearch &&
+                    matchesMode &&
+                    matchesType &&
+                    matchesCompensation;
+
+                card.style.display = show ? "block" : "none";
+
+                if (show) {
+                    count++;
+                }
+
+            });
+
+            document.getElementById("resultCount").textContent =
+                count + (count === 1 ? " opportunity" : " opportunities");
+
+            document.getElementById("noResults").style.display =
+                count === 0 ? "block" : "none";
+
+        }
+
+        function applyDemo(internshipName) {
+
+            alert(
+                "You selected: " + internshipName +
+                "\nApplication and profile verification will be connected later."
+            );
+
+        }
+
+        document.getElementById("searchInput")
+            .addEventListener("input", filterInternships);
+
+        document.getElementById("modeFilter")
+            .addEventListener("change", filterInternships);
+
+        document.getElementById("typeFilter")
+            .addEventListener("change", filterInternships);
+
+        document.getElementById("compensationFilter")
+            .addEventListener("change", filterInternships);
+
+    </script>
+
+</body>
+</html>

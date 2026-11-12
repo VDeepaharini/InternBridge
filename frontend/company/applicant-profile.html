@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicant Profile - InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6fc;
+            color: #263451;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            color: white;
+            background: linear-gradient(180deg, #174ea6, #5536a7);
+            z-index: 1000;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            padding-left: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e1e8ff;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-bottom: 9px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.18);
+            color: white;
+        }
+
+        .sidebar a i {
+            font-size: 19px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .profile-header {
+            background: linear-gradient(120deg, #5366c5, #8050b8);
+            color: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            background: white;
+            color: #5366c5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 22px;
+        }
+
+        .content-card h5 {
+            font-weight: bold;
+            color: #3348a5;
+            margin-bottom: 20px;
+        }
+
+        .detail-label {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #eef0ff;
+            color: #5146a5;
+            padding: 8px 14px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 13px;
+        }
+
+        .verified {
+            background: #d1e7dd;
+            color: #0f5132;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .match-box {
+            background: #eef0ff;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .match-box h2 {
+            color: #5146a5;
+            font-weight: bold;
+        }
+
+        .primary-btn {
+            background: #5366c5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+
+        .primary-btn:hover {
+            background: #3d4fa8;
+            color: white;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 20px 10px;
+            }
+
+            .brand {
+                font-size: 0;
+                text-align: center;
+                padding-left: 0;
+            }
+
+            .brand i {
+                font-size: 25px;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 21px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .main-content {
+                padding: 15px 12px;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
+
+            .profile-header {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <i class="bi bi-briefcase-fill"></i> InternBridge
+    </div>
+
+    <a href="dashboard.html">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a href="profile.html">
+        <i class="bi bi-building"></i> Company Profile
+    </a>
+
+    <a href="internships.html">
+        <i class="bi bi-briefcase"></i> Manage Internships
+    </a>
+
+    <a href="applicants.html" class="active">
+        <i class="bi bi-people"></i> Applicants
+    </a>
+
+    <a href="assessments.html">
+        <i class="bi bi-journal-check"></i> Assessments
+    </a>
+
+    <a href="../index.html">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2>Student Profile</h2>
+            <p class="text-muted">Review applicant information and qualifications.</p>
+        </div>
+
+        <a href="applicants.html" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Back to Applicants
+        </a>
+    </div>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+
+        <div class="profile-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <h3>Arun Kumar</h3>
+        <p class="mb-2">B.E Computer Science and Engineering</p>
+
+        <p class="mb-0">
+            <i class="bi bi-envelope"></i> arun@example.com
+            &nbsp;&nbsp;
+            <i class="bi bi-telephone"></i> +91 98765 43210
+        </p>
+
+    </div>
+
+    <div class="row">
+
+        <!-- Left Column -->
+        <div class="col-lg-8">
+
+            <!-- Personal Information -->
+            <div class="content-card">
+                <h5><i class="bi bi-person"></i> Personal Information</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="detail-label">Full Name</p>
+                        <p class="detail-value">Arun Kumar</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="detail-label">Email Address</p>
+                        <p class="detail-value">arun@example.com</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="detail-label">Phone Number</p>
+                        <p class="detail-value">+91 98765 43210</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="detail-label">Location</p>
+                        <p class="detail-value">Chennai, Tamil Nadu</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="content-card">
+                <h5><i class="bi bi-mortarboard"></i> Education Details</h5>
+
+                <p class="detail-label">College Name</p>
+                <p class="detail-value">ABC Engineering College</p>
+
+                <p class="detail-label">Degree</p>
+                <p class="detail-value">B.E Computer Science and Engineering</p>
+
+                <p class="detail-label">Graduation Year</p>
+                <p class="detail-value">2027</p>
+            </div>
+
+            <!-- Skills -->
+            <div class="content-card">
+                <h5><i class="bi bi-code-slash"></i> Skills</h5>
+
+                <div>
+                    <span class="skill-tag">HTML</span>
+                    <span class="skill-tag">CSS</span>
+                    <span class="skill-tag">JavaScript</span>
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">MySQL</span>
+                    <span class="skill-tag">Java</span>
+                </div>
+
+                <hr>
+
+                <h6 class="mt-3">About Me</h6>
+                <p class="text-muted mb-0">
+                    I am an engineering student interested in web development
+                    and software development. I enjoy learning new technologies
+                    and building practical projects.
+                </p>
+            </div>
+
+            <!-- Certificates -->
+            <div class="content-card">
+                <h5><i class="bi bi-award"></i> Certificates</h5>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <strong>Python Programming Certificate</strong>
+                        <p class="text-muted mb-0">Python Programming Course</p>
+                    </div>
+                    <span class="verified">Verified</span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <strong>Web Development Certificate</strong>
+                        <p class="text-muted mb-0">Web Development Course</p>
+                    </div>
+                    <span class="pending">Awaiting Verification</span>
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+                    Certificate verification status is subject to review.
+                </p>
+            </div>
+
+            <!-- Resume -->
+            <div class="content-card">
+                <h5><i class="bi bi-file-earmark-pdf"></i> Resume</h5>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <strong>Arun_Kumar_Resume.pdf</strong>
+                        <p class="text-muted mb-0">Sample resume file</p>
+                    </div>
+
+                    <button class="btn btn-outline-primary" onclick="viewResume()">
+                        <i class="bi bi-eye"></i> View Resume
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+
+            <!-- Applied Internship -->
+            <div class="content-card">
+                <h5><i class="bi bi-briefcase"></i> Applied Internship</h5>
+
+                <p class="detail-label">Position</p>
+                <p class="detail-value">Frontend Developer Intern</p>
+
+                <p class="detail-label">Company Location</p>
+                <p class="detail-value">Chennai</p>
+
+                <p class="detail-label">Application Status</p>
+                <span class="pending">Under Review</span>
+            </div>
+
+            <!-- AI Skill Analysis -->
+            <div class="content-card">
+                <h5><i class="bi bi-stars"></i> AI Skill Analysis</h5>
+
+                <div class="match-box">
+                    <p class="text-muted mb-1">Sample Internship Match</p>
+                    <h2>92%</h2>
+                    <small class="text-muted">Illustrative demo score</small>
+                </div>
+
+                <p class="mt-3 mb-2"><strong>Skill Assessment</strong></p>
+
+                <p class="mb-1">HTML / CSS</p>
+                <div class="progress mb-3">
+                    <div class="progress-bar" style="width:90%">90%</div>
+                </div>
+
+                <p class="mb-1">JavaScript</p>
+                <div class="progress mb-3">
+                    <div class="progress-bar bg-success" style="width:80%">80%</div>
+                </div>
+
+                <p class="mb-1">Python</p>
+                <div class="progress mb-3">
+                    <div class="progress-bar bg-info" style="width:75%">75%</div>
+                </div>
+
+                <p class="text-muted small mb-0">
+                    Sample values only. Actual analysis will be provided by the AI module.
+                </p>
+            </div>
+
+            <!-- Application Actions -->
+            <div class="content-card">
+                <h5><i class="bi bi-gear"></i> Application Actions</h5>
+
+                <button class="btn btn-success w-100 mb-2"
+                        onclick="updateApplication('Shortlisted')">
+                    <i class="bi bi-check-circle"></i> Shortlist Student
+                </button>
+
+                <button class="btn btn-danger w-100"
+                        onclick="updateApplication('Rejected')">
+                    <i class="bi bi-x-circle"></i> Reject Application
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+    function viewResume() {
+        alert("Sample resume preview.\nActual student resume will open after backend integration.");
+    }
+
+    function updateApplication(status) {
+        alert("Application status changed to: " + status +
+              "\nThis is a frontend demo. Backend integration will save the real status.");
+    }
+</script>
+
+</body>
+</html>

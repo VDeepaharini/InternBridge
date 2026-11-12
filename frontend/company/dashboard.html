@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6fc;
+            color: #263451;
+        }
+
+        /* Dashboard Master Sidebar Design */
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            color: white;
+            background: linear-gradient(180deg, #174ea6, #5536a7);
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            padding-left: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e1e8ff;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-bottom: 9px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.18);
+            color: white;
+        }
+
+        .sidebar a i {
+            font-size: 19px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(120deg, #5366c5, #8050b8);
+            color: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background: #eef0ff;
+            color: #5366c5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-top: 25px;
+        }
+
+        .job-item {
+            padding: 17px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .job-item:last-child {
+            border-bottom: none;
+        }
+
+        .primary-btn {
+            background: #5366c5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+
+        .primary-btn:hover {
+            background: #3d4fa8;
+            color: white;
+        }
+
+        .status {
+            background: #e6f7ed;
+            color: #16834a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 20px 10px;
+            }
+
+            .brand {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .brand i {
+                font-size: 25px;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 21px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <i class="bi bi-briefcase-fill"></i> InternBridge
+        </div>
+
+        <a href="dashboard.html" class="active">
+            <i class="bi bi-grid"></i> Dashboard
+        </a>
+
+        <a href="profile.html">
+            <i class="bi bi-building"></i> Company Profile
+        </a>
+
+        <a href="internships.html">
+            <i class="bi bi-briefcase"></i> Manage Internships
+        </a>
+
+        <a href="applicants.html">
+            <i class="bi bi-people"></i> Applicants
+        </a>
+
+        <a href="assessments.html">
+            <i class="bi bi-journal-check"></i> Assessments
+        </a>
+
+        <a href="../index.html">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h2>Company Dashboard</h2>
+                <p class="text-muted mb-0">
+                    Manage your hiring activities and discover talented students.
+                </p>
+            </div>
+
+            <button class="primary-btn" onclick="location.href='internships.html'">
+                <i class="bi bi-plus-lg"></i> Post Internship
+            </button>
+
+        </div>
+
+        <div class="welcome-card">
+            <h3>Welcome to InternBridge!</h3>
+            <p class="mb-0">
+                Find talented students, manage internship opportunities
+                and build your future workforce.
+            </p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row g-3">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1">Active Internships</p>
+                    <h3>08</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1">Total Applicants</p>
+                    <h3>124</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-star"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1">Shortlisted</p>
+                    <h3>18</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1">Selected Candidates</p>
+                    <h3>05</h3>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Recent Internship Posts -->
+        <div class="content-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h4>Recent Internship Posts</h4>
+                <a href="internships.html" class="text-decoration-none">
+                    Manage All
+                </a>
+            </div>
+
+            <div class="job-item d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h6>Frontend Developer Intern</h6>
+                    <p class="text-muted mb-1">Chennai | Hybrid | Stipend</p>
+                    <small class="text-muted">32 Applicants</small>
+                </div>
+                <span class="status">Active</span>
+            </div>
+
+            <div class="job-item d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h6>Python Developer Intern</h6>
+                    <p class="text-muted mb-1">Remote | Full-time | Paid</p>
+                    <small class="text-muted">45 Applicants</small>
+                </div>
+                <span class="status">Active</span>
+            </div>
+
+            <div class="job-item d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h6>UI/UX Designer Intern</h6>
+                    <p class="text-muted mb-1">Coimbatore | On-site | Unpaid</p>
+                    <small class="text-muted">18 Applicants</small>
+                </div>
+                <span class="status">Active</span>
+            </div>
+
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="content-card">
+
+            <h4>Recent Applications</h4>
+
+            <div class="table-responsive mt-3">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Internship</th>
+                            <th>AI Match</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Student A</td>
+                            <td>Frontend Developer</td>
+                            <td>94%</td>
+                            <td>
+                                <span class="badge bg-success">Shortlisted</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Student B</td>
+                            <td>Python Developer</td>
+                            <td>89%</td>
+                            <td>
+                                <span class="badge bg-primary">Under Review</span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Student C</td>
+                            <td>UI/UX Designer</td>
+                            <td>82%</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

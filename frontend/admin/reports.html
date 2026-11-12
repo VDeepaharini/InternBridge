@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Reports - InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, #174ea6, #5536a7);
+            color: white;
+            padding: 25px 15px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 35px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px;
+        }
+
+        .stat-card, .report-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .purple {
+            background: #eee8ff;
+            color: #713bb7;
+        }
+
+        .blue {
+            background: #e5edff;
+            color: #3158ad;
+        }
+
+        .green {
+            background: #ddf7e8;
+            color: #16834b;
+        }
+
+        .orange {
+            background: #fff0d9;
+            color: #c17a14;
+        }
+
+        .progress {
+            height: 9px;
+            border-radius: 10px;
+            background: #edf0f6;
+        }
+
+        .progress-bar {
+            border-radius: 10px;
+        }
+
+        .report-row {
+            margin-bottom: 22px;
+        }
+
+        .report-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .report-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .chart-bar {
+            height: 12px;
+            border-radius: 10px;
+            background: #edf0f6;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 20px 10px;
+            }
+
+            .sidebar h3 {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .sidebar h3 i {
+                font-size: 25px;
+            }
+
+            .sidebar a {
+                text-align: center;
+                font-size: 0;
+                padding: 13px 5px;
+            }
+
+            .sidebar a i {
+                font-size: 20px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                width: calc(100% - 75px);
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+
+    <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
+
+    <a href="dashboard.html">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a href="students.html">
+        <i class="bi bi-people"></i> Students
+    </a>
+
+    <a href="companies.html">
+        <i class="bi bi-building"></i> Companies
+    </a>
+
+    <a href="internships.html">
+        <i class="bi bi-briefcase"></i> Internships
+    </a>
+
+    <a href="applications.html">
+        <i class="bi bi-send"></i> Applications
+    </a>
+
+    <a href="certificates.html">
+        <i class="bi bi-patch-check"></i> Certificate Verification
+    </a>
+
+    <a href="reports.html" class="active">
+        <i class="bi bi-bar-chart"></i> Reports
+    </a>
+
+    <a href="../index.html">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold">Platform Reports</h2>
+            <p class="text-muted mb-0">Overview of InternBridge platform activities</p>
+        </div>
+
+        <span class="badge bg-primary p-2">
+            <i class="bi bi-shield-lock"></i> Super Admin
+        </span>
+    </div>
+
+    <!-- Main Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Total Students</p>
+                        <h3 class="fw-bold">1,250</h3>
+                    </div>
+                    <div class="stat-icon purple">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+                <small class="text-success">Platform student accounts</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Companies</p>
+                        <h3 class="fw-bold">85</h3>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i class="bi bi-building"></i>
+                    </div>
+                </div>
+                <small class="text-success">Registered companies</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Internships</p>
+                        <h3 class="fw-bold">142</h3>
+                    </div>
+                    <div class="stat-icon green">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                </div>
+                <small class="text-success">Posted opportunities</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Applications</p>
+                        <h3 class="fw-bold">3,480</h3>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                </div>
+                <small class="text-success">Submitted applications</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Reports -->
+    <div class="row g-4 mb-4">
+
+        <!-- Application Report -->
+        <div class="col-lg-6">
+            <div class="report-card">
+
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-pie-chart text-primary"></i>
+                    Application Status Overview
+                </h5>
+
+                <div class="report-row">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="report-label">Under Review</span>
+                        <span class="report-value">1,500</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-warning" style="width:43%"></div>
+                    </div>
+                </div>
+
+                <div class="report-row">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="report-label">Shortlisted</span>
+                        <span class="report-value">980</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" style="width:28%"></div>
+                    </div>
+                </div>
+
+                <div class="report-row">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="report-label">Rejected</span>
+                        <span class="report-value">700</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-danger" style="width:20%"></div>
+                    </div>
+                </div>
+
+                <div class="report-row mb-0">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="report-label">Selected</span>
+                        <span class="report-value">300</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-primary" style="width:9%"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Internship Report -->
+        <div class="col-lg-6">
+            <div class="report-card">
+
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-briefcase text-primary"></i>
+                    Internship Overview
+                </h5>
+
+                <div class="report-row">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="report-label">Active Internships</span>
+                        <span class="report-value">95</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-fill bg-success" style="width:67%"></div>
+                    </div>
+                </div>
+
+                <div class="report-row">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="report-label">Closed Internships</span>
+                        <span class="report-value">32</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-fill bg-secondary" style="width:23%"></div>
+                    </div>
+                </div>
+
+                <div class="report-row mb-0">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="report-label">Upcoming Internships</span>
+                        <span class="report-value">15</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-fill bg-primary" style="width:10%"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Certificate Report -->
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+            <div class="report-card">
+
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-patch-check text-primary"></i>
+                    Certificate Verification Report
+                </h5>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Verified Certificates</span>
+                    <strong class="text-success">820</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Pending Verification</span>
+                    <strong class="text-warning">120</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Rejected Certificates</span>
+                    <strong class="text-danger">60</strong>
+                </div>
+
+                <hr>
+
+                <p class="text-muted small mb-0">
+                    Total certificates: 1,000
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Platform Summary -->
+        <div class="col-lg-6">
+            <div class="report-card">
+
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-graph-up text-primary"></i>
+                    Platform Summary
+                </h5>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Student Registration</span>
+                    <strong>1,250</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Company Registration</span>
+                    <strong>85</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Internship Posts</span>
+                    <strong>142</strong>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span>Applications Submitted</span>
+                    <strong>3,480</strong>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <i class="bi bi-info-circle"></i>
+        All figures shown here are sample demo values. Actual reports will be generated from
+        database records after backend integration.
+    </div>
+
+</div>
+
+</body>
+</html>

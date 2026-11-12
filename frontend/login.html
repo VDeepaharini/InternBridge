@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f3f5ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .login-container {
+            display: flex;
+            width: 100%;
+            max-width: 1050px;
+            min-height: 620px;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(30, 45, 100, 0.15);
+        }
+
+        .welcome-section {
+            width: 50%;
+            padding: 65px 50px;
+            color: white;
+            background: linear-gradient(145deg, #174ea6, #6039b7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before,
+        .welcome-section::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .welcome-section::before {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            right: -100px;
+        }
+
+        .welcome-section::after {
+            width: 220px;
+            height: 220px;
+            bottom: -80px;
+            left: -70px;
+        }
+
+        .brand {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 55px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-section h1 {
+            font-size: 43px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-section p {
+            color: #e1e7ff;
+            font-size: 16px;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-icon {
+            font-size: 95px;
+            margin-top: 35px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-section {
+            width: 50%;
+            padding: 65px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-section h2 {
+            color: #172b59;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #858da3;
+            margin-bottom: 35px;
+        }
+
+        .form-label {
+            color: #34415f;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .input-group {
+            border: 1px solid #dce1ed;
+            border-radius: 11px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .input-group-text {
+            background: white;
+            border: none;
+            color: #6479ad;
+            padding-left: 15px;
+        }
+
+        .form-control {
+            border: none;
+            padding: 14px 10px;
+            box-shadow: none !important;
+        }
+
+        .input-group:focus-within {
+            border-color: #4268ce;
+            box-shadow: 0 0 0 3px rgba(66,104,206,0.1);
+        }
+
+        .password-toggle {
+            border: none;
+            background: white;
+            color: #6479ad;
+            padding: 0 15px;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .options a,
+        .register-link a {
+            color: #315dc2;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(100deg, #2458bd, #6745c4);
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(55,75,180,0.25);
+        }
+
+        .register-link {
+            text-align: center;
+            color: #7e879d;
+            margin-top: 28px;
+            font-size: 14px;
+        }
+
+        .back-home {
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .back-home a {
+            color: #63718f;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .welcome-section,
+            .form-section {
+                width: 100%;
+            }
+
+            .welcome-section {
+                padding: 35px;
+            }
+
+            .brand {
+                margin-bottom: 25px;
+            }
+
+            .welcome-section h1 {
+                font-size: 32px;
+            }
+
+            .welcome-icon {
+                display: none;
+            }
+
+            .form-section {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="welcome-section">
+
+        <div class="brand">
+            <i class="bi bi-briefcase-fill"></i> InternBridge
+        </div>
+
+        <h1>Your Career Journey Starts Here!</h1>
+
+        <p>
+            Discover opportunities, showcase your skills,
+            and connect with companies that help shape
+            your future.
+        </p>
+
+        <div class="welcome-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+        </div>
+
+    </div>
+
+    <div class="form-section">
+
+        <h2>Welcome Back!</h2>
+        <p class="subtitle">Please login to continue your journey.</p>
+
+        <form id="loginForm">
+
+            <label class="form-label">Email Address</label>
+
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="bi bi-envelope"></i>
+                </span>
+
+                <input type="email" class="form-control"
+                    placeholder="Enter your email" required>
+            </div>
+
+            <label class="form-label">Password</label>
+
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="bi bi-lock"></i>
+                </span>
+
+                <input type="password" id="password"
+                    class="form-control"
+                    placeholder="Enter your password" required>
+
+                <button type="button" class="password-toggle"
+                    onclick="togglePassword()">
+                    <i class="bi bi-eye" id="eyeIcon"></i>
+                </button>
+            </div>
+
+            <div class="options">
+
+                <label>
+                    <input type="checkbox"> Remember me
+                </label>
+
+                <a href="#">Forgot Password?</a>
+
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login <i class="bi bi-arrow-right"></i>
+            </button>
+
+        </form>
+
+        <div class="register-link">
+            Don't have an account?
+            <a href="register.html">Create Account</a>
+        </div>
+
+        <div class="back-home">
+            <a href="index.html">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
+        const eyeIcon = document.getElementById("eyeIcon");
+
+        if (password.type === "password") {
+            password.type = "text";
+            eyeIcon.classList.replace("bi-eye", "bi-eye-slash");
+        } else {
+            password.type = "password";
+            eyeIcon.classList.replace("bi-eye-slash", "bi-eye");
+        }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+    });
+</script>
+
+</body>
+</html>

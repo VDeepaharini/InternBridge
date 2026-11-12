@@ -1,0 +1,607 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | InternBridge</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6fc;
+            color: #263451;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+            color: white;
+            background: linear-gradient(180deg, #174ea6, #5536a7);
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            padding-left: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e1e8ff;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-bottom: 9px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.18);
+            color: white;
+        }
+
+        .sidebar a i {
+            font-size: 19px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h2 {
+            font-size: 25px;
+            font-weight: 800;
+            color: #1b2d53;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #e1e8ff;
+            color: #315dc2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(110deg, #2458bd, #6846c4);
+            color: white;
+            border-radius: 18px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-card h1 {
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .welcome-card p {
+            color: #e6eaff;
+            margin-bottom: 20px;
+        }
+
+        .explore-btn {
+            display: inline-block;
+            background: white;
+            color: #3157ad;
+            padding: 11px 20px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 18px;
+            color: #1b2d53;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(30,45,100,0.05);
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .purple {
+            background: #eee9ff;
+            color: #7045c8;
+        }
+
+        .blue {
+            background: #e5edff;
+            color: #315dc2;
+        }
+
+        .green {
+            background: #e2f8ed;
+            color: #22975a;
+        }
+
+        .orange {
+            background: #fff0df;
+            color: #df8b31;
+        }
+
+        .stat-card h3 {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stat-card p {
+            color: #8790a5;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: 0 4px 18px rgba(30,45,100,0.05);
+            height: 100%;
+        }
+
+        .internship-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 17px 0;
+            border-bottom: 1px solid #edf0f6;
+            gap: 12px;
+        }
+
+        .internship-item:last-child {
+            border-bottom: none;
+        }
+
+        .company-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            background: #edf1ff;
+            color: #315dc2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .internship-info h6 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .internship-info small {
+            color: #8b93a7;
+        }
+
+        .match {
+            background: #e3f8ec;
+            color: #23985a;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .profile-progress {
+            height: 9px;
+            background: #edf0f7;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 65%;
+            background: linear-gradient(90deg, #315dc2, #7952cc);
+            border-radius: 20px;
+        }
+
+        .profile-link {
+            color: #315dc2;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .activity {
+            display: flex;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0f6;
+        }
+
+        .activity:last-child {
+            border: none;
+        }
+
+        .activity i {
+            color: #315dc2;
+            font-size: 19px;
+        }
+
+        .activity p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .activity small {
+            color: #8b93a7;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 75px;
+                padding: 20px 10px;
+            }
+
+            .brand {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .brand i {
+                font-size: 25px;
+            }
+
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 21px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .topbar h2 {
+                font-size: 19px;
+            }
+
+            .welcome-card {
+                padding: 24px;
+            }
+
+            .welcome-card h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <i class="bi bi-briefcase-fill"></i> InternBridge
+        </div>
+
+        <a href="dashboard.html" class="active">
+            <i class="bi bi-grid"></i> Dashboard
+        </a>
+
+        <a href="profile.html">
+            <i class="bi bi-person"></i> My Profile
+        </a>
+
+        <a href="resume.html">
+            <i class="bi bi-file-earmark-person"></i> Resume
+        </a>
+
+        <a href="certificates.html">
+            <i class="bi bi-patch-check"></i> Certificates
+        </a>
+
+        <a href="internships.html">
+            <i class="bi bi-search"></i> Find Internships
+        </a>
+
+        <a href="applications.html">
+            <i class="bi bi-send"></i> My Applications
+        </a>
+
+        <a href="assessment.html">
+    <i class="bi bi-journal-check"></i> Assessments
+</a>
+
+        <a href="../index.html">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h2>Student Dashboard</h2>
+                <small class="text-muted">Your career journey starts here.</small>
+            </div>
+
+            <div class="profile">
+                <div class="profile-icon">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div>
+                    <strong>Student Name</strong>
+                    <br>
+                    <small class="text-muted">Student</small>
+                </div>
+            </div>
+
+        </div>
+
+
+        <section class="welcome-card">
+
+            <h1>Hello, Welcome to InternBridge! 👋</h1>
+
+            <p>
+                Discover internships that match your skills.
+                Explore opportunities and take the next step
+                towards your dream career.
+            </p>
+
+            <a href="internships.html" class="explore-btn">
+                Explore Internships
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </section>
+
+
+        <h3 class="section-title">Your Overview</h3>
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <h3>24</h3>
+                    <p>Recommended Internships</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="bi bi-send"></i>
+                    </div>
+                    <h3>08</h3>
+                    <p>Applications Submitted</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <h3>03</h3>
+                    <p>Shortlisted Applications</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="bi bi-award"></i>
+                    </div>
+                    <h3>05</h3>
+                    <p>Verified Skills</p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <div class="col-lg-7">
+
+                <div class="content-card">
+
+                    <h3 class="section-title">
+                        Recommended Internships
+                    </h3>
+
+                    <div class="internship-item">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="company-icon">
+                                <i class="bi bi-code-slash"></i>
+                            </div>
+
+                            <div class="internship-info">
+                                <h6>Frontend Developer Intern</h6>
+                                <small>Tech Solutions · Chennai</small>
+                            </div>
+                        </div>
+
+                        <span class="match">92% Match</span>
+
+                    </div>
+
+                    <div class="internship-item">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="company-icon">
+                                <i class="bi bi-database"></i>
+                            </div>
+
+                            <div class="internship-info">
+                                <h6>Python Developer Intern</h6>
+                                <small>Digital Works · Remote</small>
+                            </div>
+                        </div>
+
+                        <span class="match">88% Match</span>
+
+                    </div>
+
+                    <div class="internship-item">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="company-icon">
+                                <i class="bi bi-palette"></i>
+                            </div>
+
+                            <div class="internship-info">
+                                <h6>UI/UX Designer Intern</h6>
+                                <small>Creative Labs · Chennai</small>
+                            </div>
+                        </div>
+
+                        <span class="match">85% Match</span>
+
+                    </div>
+
+                    <div class="mt-3">
+                        <a href="internships.html" class="profile-link">
+                            View All Internships
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-5">
+
+                <div class="content-card mb-4">
+
+                    <h3 class="section-title">Profile Completion</h3>
+
+                    <div class="d-flex justify-content-between">
+                        <strong>65% Completed</strong>
+                        <span class="text-muted">65/100</span>
+                    </div>
+
+                    <div class="profile-progress">
+                        <div class="progress-fill"></div>
+                    </div>
+
+                    <p class="text-muted small">
+                        Complete your profile to improve your
+                        internship matching opportunities.
+                    </p>
+
+                    <a href="profile.html" class="profile-link">
+                        Complete Profile
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+
+                <div class="content-card">
+
+                    <h3 class="section-title">Recent Activity</h3>
+
+                    <div class="activity">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <div>
+                            <p>Profile created successfully</p>
+                            <small>Recently</small>
+                        </div>
+                    </div>
+
+                    <div class="activity">
+                        <i class="bi bi-file-earmark-check"></i>
+                        <div>
+                            <p>Resume uploaded</p>
+                            <small>Recently</small>
+                        </div>
+                    </div>
+
+                    <div class="activity">
+                        <i class="bi bi-send-fill"></i>
+                        <div>
+                            <p>Application submitted</p>
+                            <small>Recently</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
