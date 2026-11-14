@@ -34,6 +34,15 @@ require_once __DIR__ . '/../controllers/ProfileController.php';
 require_once __DIR__ . '/../controllers/SkillController.php';
 require_once __DIR__ . '/../controllers/ResumeController.php';
 require_once __DIR__ . '/../controllers/CertificateController.php';
+require_once __DIR__ . '/../controllers/RecommendationController.php';
+require_once __DIR__ . '/../controllers/StudentPortfolioController.php';
+require_once __DIR__ . '/../controllers/CompanyAuthController.php';
+require_once __DIR__ . '/../controllers/CompanyOfficeController.php';
+require_once __DIR__ . '/../controllers/CompanyVerificationController.php';
+require_once __DIR__ . '/../controllers/AdminVerificationController.php';
+require_once __DIR__ . '/../controllers/InternshipController.php';
+require_once __DIR__ . '/../controllers/ApplicationController.php';
+require_once __DIR__ . '/../controllers/AssessmentController.php';
 
 // Create router
 $router = new Router();

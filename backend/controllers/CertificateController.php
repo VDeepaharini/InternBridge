@@ -42,7 +42,7 @@ class CertificateController
                 ':user_id' => $_SESSION['user_id']
             ]);
 
-            $student = $stmt->fetch();
+            $student = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$student) {
                 http_response_code(404);
@@ -71,6 +71,63 @@ class CertificateController
         }
     }
 
+    // ========================================
+    // AUTOMATIC CERTIFICATE SKILL MAPPING
+    // ========================================
+
+    private static function mapCertificateSkills(
+        PDO $db,
+        int $certificateId,
+        string $extractedText
+    ): array {
+        $skillQuery = $db->query(
+            "SELECT skill_id, skill_name
+             FROM skills"
+        );
+
+        $availableSkills = $skillQuery->fetchAll(
+            PDO::FETCH_ASSOC
+        );
+
+        $mappingInsert = $db->prepare(
+            "INSERT IGNORE INTO certificate_skills
+             (certificate_id, skill_id)
+             VALUES (:certificate_id, :skill_id)"
+        );
+
+        $matchedSkills = [];
+
+        foreach ($availableSkills as $skill) {
+            $skillName = trim($skill['skill_name']);
+
+            if ($skillName === '') {
+                continue;
+            }
+
+            // Match complete skill names, ignoring case.
+            // This avoids matching short skills inside
+            // unrelated words.
+
+            $pattern = '~(?<![\p{L}\p{N}])'
+                . preg_quote($skillName, '~')
+                . '(?![\p{L}\p{N}])~iu';
+
+            if (preg_match($pattern, $extractedText)) {
+
+                $mappingInsert->execute([
+                    ':certificate_id' => $certificateId,
+                    ':skill_id' => $skill['skill_id']
+                ]);
+
+                $matchedSkills[] = [
+                    'skill_id' => (int) $skill['skill_id'],
+                    'skill_name' => $skillName
+                ];
+            }
+        }
+
+        return $matchedSkills;
+    }
 
     // ========================================
     // UPLOAD AND ANALYZE CERTIFICATE
@@ -109,7 +166,8 @@ class CertificateController
             return;
         }
 
-        // Maximum size: 10 MB
+        // Maximum file size: 10 MB
+
         $maxSize = 10 * 1024 * 1024;
 
         if ($file['size'] <= 0 || $file['size'] > $maxSize) {
@@ -147,7 +205,8 @@ class CertificateController
             return;
         }
 
-        // Validate actual MIME type
+        // Validate actual MIME type.
+
         $finfo = new finfo(FILEINFO_MIME_TYPE);
 
         $mimeType = $finfo->file($file['tmp_name']);
@@ -182,9 +241,10 @@ class CertificateController
         try {
             $db = Database::connect();
 
-            // Store outside the public directory
-            $storageDirectory = dirname(__DIR__) .
-                '/storage/certificates';
+            // Store outside the public directory.
+
+            $storageDirectory = dirname(__DIR__)
+                . '/storage/certificates';
 
             if (
                 !is_dir($storageDirectory) &&
@@ -196,12 +256,13 @@ class CertificateController
                 );
             }
 
-            // Generate a random filename
-            $storedFilename = bin2hex(random_bytes(24)) .
-                '.' . $extension;
+            // Generate a random filename.
 
-            $absolutePath = $storageDirectory .
-                '/' . $storedFilename;
+            $storedFilename = bin2hex(random_bytes(24))
+                . '.' . $extension;
+
+            $absolutePath = $storageDirectory
+                . '/' . $storedFilename;
 
             if (!move_uploaded_file(
                 $file['tmp_name'],
@@ -214,10 +275,11 @@ class CertificateController
 
             $storedPath = $absolutePath;
 
-            $relativePath = 'storage/certificates/' .
-                $storedFilename;
+            $relativePath = 'storage/certificates/'
+                . $storedFilename;
 
-            // Send certificate to Python OCR
+            // Send certificate to Python OCR service.
+
             $aiService = new CertificateAIService();
 
             $aiResult = $aiService->analyzeCertificate(
@@ -234,7 +296,8 @@ class CertificateController
                 );
             }
 
-            // Basic extraction of issuer and certificate title
+            // Extract issuer and certificate title.
+
             $issuerName = null;
             $certificateTitle = null;
 
@@ -258,7 +321,12 @@ class CertificateController
                 $certificateTitle = trim($matches[1]);
             }
 
-            // Save certificate record
+            // Begin database transaction.
+
+            $db->beginTransaction();
+
+            // Save certificate record.
+
             $insert = $db->prepare(
                 "INSERT INTO certificates (
                     student_id,
@@ -293,11 +361,24 @@ class CertificateController
 
             $certificateId = (int) $db->lastInsertId();
 
+            // Automatically match OCR text with master skills.
+
+            $matchedSkills = self::mapCertificateSkills(
+                $db,
+                $certificateId,
+                $extractedText
+            );
+
+            // Commit certificate and skill mappings.
+
+            $db->commit();
+
             http_response_code(201);
 
             echo json_encode([
                 'success' => true,
                 'message' => 'Certificate uploaded and analyzed successfully',
+
                 'data' => [
                     'certificate_id' => $certificateId,
                     'filename' => $originalFilename,
@@ -306,14 +387,21 @@ class CertificateController
                     'issuer_name' => $issuerName,
                     'certificate_title' => $certificateTitle,
                     'verification_status' => 'PENDING',
-                    'extracted_text' => $extractedText
+                    'extracted_text' => $extractedText,
+                    'matched_skills' => $matchedSkills
                 ]
             ]);
 
         } catch (Throwable $e) {
+
+            if ($db instanceof PDO && $db->inTransaction()) {
+                $db->rollBack();
+            }
+
             error_log($e->getMessage());
 
-            // Remove stored file if database/OCR processing fails
+            // Remove stored file if processing fails.
+
             if (
                 $storedPath !== null &&
                 file_exists($storedPath)
@@ -330,293 +418,319 @@ class CertificateController
         }
     }
 
+    // ========================================
+    // GET STUDENT CERTIFICATES
+    // GET /api/certificates
+    // ========================================
 
-public static function getCertificates(): void
-{
-    try {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+    public static function getCertificates(): void
+    {
+        try {
+            $studentId = self::getStudentId();
 
-        if (
-            !isset($_SESSION['user_id']) ||
-            ($_SESSION['role'] ?? '') !== 'STUDENT'
-        ) {
-            http_response_code(401);
+            if ($studentId === null) {
+                return;
+            }
+
+            $pdo = Database::connect();
+
+            $stmt = $pdo->prepare(
+                "SELECT
+                    c.certificate_id,
+                    c.original_filename,
+                    c.issuer_name,
+                    c.certificate_title,
+                    c.certificate_number,
+                    c.issue_date,
+                    c.verification_url,
+                    c.verification_status,
+                    c.verification_notes,
+                    c.uploaded_at
+                 FROM certificates c
+                 WHERE c.student_id = ?
+                 ORDER BY c.uploaded_at DESC"
+            );
+
+            $stmt->execute([$studentId]);
+
+            $certificates = $stmt->fetchAll(
+                PDO::FETCH_ASSOC
+            );
+
+            http_response_code(200);
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Certificates retrieved successfully.',
+                'total' => count($certificates),
+                'data' => $certificates
+            ]);
+
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+
+            http_response_code(500);
 
             echo json_encode([
                 'success' => false,
-                'message' => 'Student authentication required.'
+                'message' => 'Unable to retrieve certificates.'
             ]);
-            return;
         }
-
-        $pdo = Database::connect();
-
-        $stmt = $pdo->prepare("
-            SELECT
-                certificate_id,
-                original_filename,
-                issuer_name,
-                certificate_title,
-                certificate_number,
-                issue_date,
-                verification_url,
-                verification_status,
-                verification_notes,
-                uploaded_at
-            FROM certificates
-            WHERE student_id = (
-                SELECT student_id
-                FROM student_profiles
-                WHERE user_id = ?
-            )
-            ORDER BY uploaded_at DESC
-        ");
-
-        $stmt->execute([$_SESSION['user_id']]);
-
-        $certificates = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        http_response_code(200);
-
-        echo json_encode([
-            'success' => true,
-            'message' => 'Certificates retrieved successfully.',
-            'total' => count($certificates),
-            'data' => $certificates
-        ]);
-
-    } catch (Throwable $e) {
-        http_response_code(500);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to retrieve certificates.'
-        ]);
     }
-}
 
+    // ========================================
+    // GET CERTIFICATE DETAILS
+    // GET /api/certificates/view?id=1
+    // ========================================
 
-public static function getCertificateDetails(): void
-{
-    try {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+    public static function getCertificateDetails(): void
+    {
+        try {
+            $studentId = self::getStudentId();
 
-        if (
-            !isset($_SESSION['user_id']) ||
-            ($_SESSION['role'] ?? '') !== 'STUDENT'
-        ) {
-            http_response_code(401);
+            if ($studentId === null) {
+                return;
+            }
+
+            $certificateId = filter_var(
+                $_GET['id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if (!$certificateId || $certificateId <= 0) {
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Valid certificate ID is required.'
+                ]);
+
+                return;
+            }
+
+            $pdo = Database::connect();
+
+            $stmt = $pdo->prepare(
+                "SELECT
+                    certificate_id,
+                    original_filename,
+                    issuer_name,
+                    certificate_title,
+                    certificate_number,
+                    issue_date,
+                    verification_url,
+                    extracted_text,
+                    verification_status,
+                    verification_notes,
+                    uploaded_at
+                 FROM certificates
+                 WHERE certificate_id = ?
+                 AND student_id = ?
+                 LIMIT 1"
+            );
+
+            $stmt->execute([
+                $certificateId,
+                $studentId
+            ]);
+
+            $certificate = $stmt->fetch(
+                PDO::FETCH_ASSOC
+            );
+
+            if (!$certificate) {
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Certificate not found.'
+                ]);
+
+                return;
+            }
+
+            // Retrieve skills mapped to this certificate.
+
+            $skillStmt = $pdo->prepare(
+                "SELECT
+                    s.skill_id,
+                    s.skill_name,
+                    s.skill_category
+                 FROM certificate_skills cs
+                 INNER JOIN skills s
+                    ON cs.skill_id = s.skill_id
+                 WHERE cs.certificate_id = ?"
+            );
+
+            $skillStmt->execute([$certificateId]);
+
+            $certificate['matched_skills'] =
+                $skillStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            http_response_code(200);
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Certificate details retrieved successfully.',
+                'data' => $certificate
+            ]);
+
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+
+            http_response_code(500);
+
             echo json_encode([
                 'success' => false,
-                'message' => 'Student authentication required.'
+                'message' => 'Unable to retrieve certificate details.'
             ]);
-            return;
         }
-
-        $certificateId = filter_var(
-            $_GET['id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        if (!$certificateId || $certificateId <= 0) {
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Valid certificate ID is required.'
-            ]);
-            return;
-        }
-
-        $pdo = Database::connect();
-
-        $stmt = $pdo->prepare("
-            SELECT
-                certificate_id,
-                original_filename,
-                issuer_name,
-                certificate_title,
-                certificate_number,
-                issue_date,
-                verification_url,
-                extracted_text,
-                verification_status,
-                verification_notes,
-                uploaded_at
-            FROM certificates
-            WHERE certificate_id = ?
-            AND student_id = (
-                SELECT student_id
-                FROM student_profiles
-                WHERE user_id = ?
-            )
-            LIMIT 1
-        ");
-
-        $stmt->execute([
-            $certificateId,
-            $_SESSION['user_id']
-        ]);
-
-        $certificate = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$certificate) {
-            http_response_code(404);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Certificate not found.'
-            ]);
-            return;
-        }
-
-        http_response_code(200);
-        echo json_encode([
-            'success' => true,
-            'message' => 'Certificate details retrieved successfully.',
-            'data' => $certificate
-        ]);
-
-    } catch (Throwable $e) {
-        http_response_code(500);
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to retrieve certificate details.'
-        ]);
     }
-}
 
+    // ========================================
+    // DELETE CERTIFICATE
+    // DELETE /api/certificates/delete?id=1
+    // ========================================
 
-public static function deleteCertificate(): void
-{
-    try {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+    public static function deleteCertificate(): void
+    {
+        $pdo = null;
 
-        if (
-            !isset($_SESSION['user_id']) ||
-            ($_SESSION['role'] ?? '') !== 'STUDENT'
-        ) {
-            http_response_code(401);
+        try {
+            $studentId = self::getStudentId();
+
+            if ($studentId === null) {
+                return;
+            }
+
+            $certificateId = filter_var(
+                $_GET['id'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if (!$certificateId || $certificateId <= 0) {
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Valid certificate ID is required.'
+                ]);
+
+                return;
+            }
+
+            $pdo = Database::connect();
+
+            $pdo->beginTransaction();
+
+            $stmt = $pdo->prepare(
+                "SELECT certificate_id, file_path
+                 FROM certificates
+                 WHERE certificate_id = ?
+                 AND student_id = ?
+                 FOR UPDATE"
+            );
+
+            $stmt->execute([
+                $certificateId,
+                $studentId
+            ]);
+
+            $certificate = $stmt->fetch(
+                PDO::FETCH_ASSOC
+            );
+
+            if (!$certificate) {
+                $pdo->rollBack();
+
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Certificate not found.'
+                ]);
+
+                return;
+            }
+
+            $storageDirectory = realpath(
+                __DIR__ . '/../storage/certificates'
+            );
+
+            $filePath = __DIR__ . '/../'
+                . $certificate['file_path'];
+
+            $realFilePath = realpath($filePath);
+
+            if (
+                $storageDirectory === false ||
+                $realFilePath === false ||
+                strpos(
+                    $realFilePath,
+                    $storageDirectory . DIRECTORY_SEPARATOR
+                ) !== 0
+            ) {
+                throw new Exception(
+                    'Invalid certificate storage path.'
+                );
+            }
+
+            // Delete relationship records first.
+
+            $deleteMappings = $pdo->prepare(
+                "DELETE FROM certificate_skills
+                 WHERE certificate_id = ?"
+            );
+
+            $deleteMappings->execute([$certificateId]);
+
+            // Delete certificate database record.
+
+            $delete = $pdo->prepare(
+                "DELETE FROM certificates
+                 WHERE certificate_id = ?
+                 AND student_id = ?"
+            );
+
+            $delete->execute([
+                $certificateId,
+                $studentId
+            ]);
+
+            if ($delete->rowCount() !== 1) {
+                throw new Exception(
+                    'Certificate deletion failed.'
+                );
+            }
+
+            $pdo->commit();
+
+            // Delete physical file after database commit.
+
+            $fileDeleted = @unlink($realFilePath);
+
+            http_response_code(200);
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Certificate record deleted successfully.',
+                'file_deleted' => $fileDeleted
+            ]);
+
+        } catch (Throwable $e) {
+
+            if ($pdo instanceof PDO && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            error_log($e->getMessage());
+
+            http_response_code(500);
+
             echo json_encode([
                 'success' => false,
-                'message' => 'Student authentication required.'
+                'message' => 'Unable to delete certificate.'
             ]);
-            return;
         }
-
-        $certificateId = filter_var(
-            $_GET['id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        if (!$certificateId || $certificateId <= 0) {
-            http_response_code(400);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Valid certificate ID is required.'
-            ]);
-            return;
-        }
-
-        $pdo = Database::connect();
-        $pdo->beginTransaction();
-
-        $stmt = $pdo->prepare("
-            SELECT certificate_id, file_path
-            FROM certificates
-            WHERE certificate_id = ?
-            AND student_id = (
-                SELECT student_id
-                FROM student_profiles
-                WHERE user_id = ?
-            )
-            FOR UPDATE
-        ");
-
-        $stmt->execute([
-            $certificateId,
-            $_SESSION['user_id']
-        ]);
-
-        $certificate = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$certificate) {
-            $pdo->rollBack();
-
-            http_response_code(404);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Certificate not found.'
-            ]);
-            return;
-        }
-
-        $storageDirectory = realpath(
-            __DIR__ . '/../storage/certificates'
-        );
-
-        $filePath = __DIR__ . '/../' . $certificate['file_path'];
-        $realFilePath = realpath($filePath);
-
-        if (
-            $storageDirectory === false ||
-            $realFilePath === false ||
-            strpos(
-                $realFilePath,
-                $storageDirectory . DIRECTORY_SEPARATOR
-            ) !== 0
-        ) {
-            throw new Exception('Invalid certificate storage path.');
-        }
-
-        $delete = $pdo->prepare("
-            DELETE FROM certificates
-            WHERE certificate_id = ?
-            AND student_id = (
-                SELECT student_id
-                FROM student_profiles
-                WHERE user_id = ?
-            )
-        ");
-
-        $delete->execute([
-            $certificateId,
-            $_SESSION['user_id']
-        ]);
-
-        if ($delete->rowCount() !== 1) {
-            throw new Exception('Certificate deletion failed.');
-        }
-
-        $pdo->commit();
-
-        $fileDeleted = @unlink($realFilePath);
-
-        http_response_code(200);
-
-        echo json_encode([
-            'success' => true,
-            'message' => 'Certificate record deleted successfully.',
-            'file_deleted' => $fileDeleted
-        ]);
-
-    } catch (Throwable $e) {
-        if (isset($pdo) && $pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-
-        http_response_code(500);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to delete certificate.'
-        ]);
     }
-}
-
-
 }

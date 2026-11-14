@@ -438,3 +438,38 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     INDEX idx_audit_user (user_id, created_at)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS student_projects (
+    project_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    student_id BIGINT UNSIGNED NOT NULL,
+    project_title VARCHAR(200) NOT NULL,
+    description TEXT,
+    technologies TEXT,
+    project_url VARCHAR(500),
+    start_date DATE NULL,
+    end_date DATE NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_student_projects_student
+        FOREIGN KEY (student_id)
+        REFERENCES student_profiles(student_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS student_experiences (
+    experience_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    student_id BIGINT UNSIGNED NOT NULL,
+    job_title VARCHAR(200) NOT NULL,
+    organization VARCHAR(200) NOT NULL,
+    employment_type VARCHAR(50),
+    description TEXT,
+    technologies TEXT,
+    start_date DATE NULL,
+    end_date DATE NULL,
+    is_current TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_student_experiences_student
+        FOREIGN KEY (student_id)
+        REFERENCES student_profiles(student_id)
+        ON DELETE CASCADE
+);

@@ -851,4 +851,181 @@ public static function downloadResume(): void
         ]);
     }
 }
+
+
+    // ========================================
+    // COMPANY: DOWNLOAD APPLICANT RESUME
+    // GET /api/company/applications/resume?id=1
+    // ========================================
+
+    public static function downloadApplicantResume(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        // Only company administrators can access applicant resumes.
+        if (
+            !isset($_SESSION['user_id']) ||
+            ($_SESSION['role'] ?? '') !== 'COMPANY_ADMIN'
+        ) {
+            http_response_code(403);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Company administrator access required'
+            ]);
+
+            return;
+        }
+
+        $applicationId = filter_input(
+            INPUT_GET,
+            'id',
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$applicationId || $applicationId <= 0) {
+            http_response_code(422);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Valid application ID is required'
+            ]);
+
+            return;
+        }
+
+        try {
+            $db = Database::connect();
+
+            /*
+             * Security checks:
+             * 1. Application must exist.
+             * 2. Internship must belong to the logged-in company.
+             * 3. Resume must belong to the applicant.
+             */
+            $stmt = $db->prepare(
+                "SELECT
+                    rv.resume_id,
+                    rv.student_id,
+                    rv.original_filename,
+                    rv.file_path,
+                    rv.file_type
+                 FROM applications a
+                 INNER JOIN internships i
+                    ON i.internship_id = a.internship_id
+                 INNER JOIN companies c
+                    ON c.company_id = i.company_id
+                 INNER JOIN resume_versions rv
+                    ON rv.resume_id = a.resume_id
+                   AND rv.student_id = a.student_id
+                 WHERE a.application_id = :application_id
+                   AND c.owner_user_id = :company_user_id
+                 LIMIT 1"
+            );
+
+            $stmt->execute([
+                ':application_id' => $applicationId,
+                ':company_user_id' => (int) $_SESSION['user_id']
+            ]);
+
+            $resume = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            // Do not reveal whether another company's application exists.
+            if (!$resume) {
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Application or resume not found'
+                ]);
+
+                return;
+            }
+
+            // Resolve the protected storage directory.
+            $storageDirectory = realpath(
+                dirname(__DIR__) . '/storage/resumes'
+            );
+
+            $filePath = realpath(
+                dirname(__DIR__) . '/' . $resume['file_path']
+            );
+
+            // Prevent path traversal and unauthorized file access.
+            if (
+                !$storageDirectory ||
+                !$filePath ||
+                !str_starts_with(
+                    $filePath,
+                    $storageDirectory . DIRECTORY_SEPARATOR
+                ) ||
+                !is_file($filePath) ||
+                !is_readable($filePath)
+            ) {
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Resume file is unavailable'
+                ]);
+
+                return;
+            }
+
+            // Allow only supported resume formats.
+            $fileType = strtoupper($resume['file_type']);
+
+            if ($fileType === 'PDF') {
+                $mimeType = 'application/pdf';
+            } elseif ($fileType === 'DOCX') {
+                $mimeType =
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            } else {
+                http_response_code(415);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Unsupported resume format'
+                ]);
+
+                return;
+            }
+
+            // Sanitize the original filename for download headers.
+            $filename = basename($resume['original_filename']);
+            $filename = preg_replace('/[\r\n"]/', '', $filename);
+
+            if ($filename === '') {
+                $filename = 'applicant-resume.' .
+                    strtolower($fileType);
+            }
+
+            // Download response.
+            header('Content-Type: ' . $mimeType);
+            header(
+                'Content-Disposition: attachment; filename="' .
+                $filename . '"'
+            );
+            header('Content-Length: ' . filesize($filePath));
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store, private');
+            header('Pragma: no-cache');
+
+            readfile($filePath);
+            exit;
+
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Unable to download applicant resume'
+            ]);
+        }
+    }
+
 }

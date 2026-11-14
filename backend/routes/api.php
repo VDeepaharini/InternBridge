@@ -145,3 +145,352 @@ $router->delete('/api/certificates/delete', [
     CertificateController::class,
     'deleteCertificate'
 ]);
+
+$recommendationController = new RecommendationController();
+
+$router->get('/api/recommendations', function () use ($recommendationController) {
+    $recommendationController->getRecommendations();
+});
+
+// ========================================
+// STUDENT PROJECT API
+// ========================================
+
+$router->get('/api/projects', function () {
+    (new StudentPortfolioController())->getProjects();
+});
+
+$router->post('/api/projects', function () {
+    (new StudentPortfolioController())->addProject();
+});
+
+$router->put('/api/projects', function () {
+    (new StudentPortfolioController())->updateProject();
+});
+
+$router->delete('/api/projects', function () {
+    (new StudentPortfolioController())->deleteProject();
+});
+
+// ========================================
+// STUDENT EXPERIENCE API
+// ========================================
+
+$router->get('/api/experiences', function () {
+    (new StudentPortfolioController())->getExperiences();
+});
+
+$router->post('/api/experiences', function () {
+    (new StudentPortfolioController())->addExperience();
+});
+
+$router->put('/api/experiences', function () {
+    (new StudentPortfolioController())->updateExperience();
+});
+
+$router->delete('/api/experiences', function () {
+    (new StudentPortfolioController())->deleteExperience();
+});
+
+
+// ========================================
+// COMPANY AUTHENTICATION API
+// ========================================
+
+// Company registration
+$router->post('/api/company/register', [
+    CompanyAuthController::class,
+    'register'
+]);
+
+// ========================================
+// COMPANY PROFILE API
+// ========================================
+
+// Get company profile
+$router->get('/api/company/profile', [
+    CompanyAuthController::class,
+    'getProfile'
+]);
+
+// Update company profile
+$router->put('/api/company/profile', [
+    CompanyAuthController::class,
+    'updateProfile'
+]);
+
+// Get company verification status
+$router->get('/api/company/verification-status', [
+    CompanyAuthController::class,
+    'getVerificationStatus'
+]);
+
+// ========================================
+// COMPANY OFFICE MANAGEMENT API
+// ========================================
+
+// Add office
+$router->post('/api/company/offices', [
+    CompanyOfficeController::class,
+    'addOffice'
+]);
+
+// Get all offices
+$router->get('/api/company/offices', [
+    CompanyOfficeController::class,
+    'getOffices'
+]);
+
+// Update office
+$router->put('/api/company/offices', [
+    CompanyOfficeController::class,
+    'updateOffice'
+]);
+
+// Delete office
+$router->delete('/api/company/offices', [
+    CompanyOfficeController::class,
+    'deleteOffice'
+]);
+
+
+// ========================================
+// COMPANY VERIFICATION DOCUMENT API
+// ========================================
+
+// Upload verification document
+$router->post('/api/company/verification-documents/upload', [
+    CompanyVerificationController::class,
+    'uploadDocument'
+]);
+
+// List company verification documents
+$router->get('/api/company/verification-documents', [
+    CompanyVerificationController::class,
+    'getDocuments'
+]);
+
+// Download company's own verification document
+$router->get('/api/company/verification-documents/download', [
+    CompanyVerificationController::class,
+    'downloadDocument'
+]);
+
+
+// ========================================
+// SUPER ADMIN VERIFICATION API
+// ========================================
+
+// List all companies or filter by status
+$router->get('/api/admin/companies', [
+    AdminVerificationController::class,
+    'getCompanies'
+]);
+
+// List verification documents
+$router->get('/api/admin/verification-documents', [
+    AdminVerificationController::class,
+    'getDocuments'
+]);
+
+// Download company verification document
+$router->get('/api/admin/verification-documents/download', [
+    AdminVerificationController::class,
+    'downloadDocument'
+]);
+
+// Approve or reject verification document
+$router->put('/api/admin/verification-documents/review', [
+    AdminVerificationController::class,
+    'reviewDocument'
+]);
+
+// Approve or reject company
+$router->put('/api/admin/companies/verify', [
+    AdminVerificationController::class,
+    'verifyCompany'
+]);
+
+// ========================================
+// COMPANY INTERNSHIP MANAGEMENT API
+// ========================================
+
+$internshipController = new InternshipController();
+
+// Create internship draft
+$router->post('/api/company/internships', [
+    $internshipController,
+    'createInternship'
+]);
+
+// List company's internships
+$router->get('/api/company/internships', [
+    $internshipController,
+    'getCompanyInternships'
+]);
+
+// Update internship draft
+$router->put('/api/company/internships', [
+    $internshipController,
+    'updateInternship'
+]);
+
+// Delete internship draft
+$router->delete('/api/company/internships', [
+    $internshipController,
+    'deleteInternship'
+]);
+
+// Publish internship
+$router->put('/api/company/internships/publish', [
+    $internshipController,
+    'publishInternship'
+]);
+
+// ========================================
+// PUBLIC INTERNSHIP LISTING API
+// ========================================
+
+$router->get('/api/internships', [
+    $internshipController,
+    'getPublishedInternships'
+]);
+
+// ========================================
+// APPLICATION MANAGEMENT API
+// ========================================
+
+$applicationController = new ApplicationController();
+
+// Student: submit application
+$router->post('/api/applications', [
+    $applicationController,
+    'apply'
+]);
+
+// Student: view applications
+$router->get('/api/applications', [
+    $applicationController,
+    'getStudentApplications'
+]);
+
+// Student: withdraw application
+$router->put('/api/applications/withdraw', [
+    $applicationController,
+    'withdraw'
+]);
+
+// Student: application status history
+$router->get('/api/applications/history', [
+    $applicationController,
+    'getApplicationHistory'
+]);
+
+// Company: view applicants
+$router->get('/api/company/applications', [
+    $applicationController,
+    'getCompanyApplications'
+]);
+
+// Company: update applicant status
+$router->put('/api/company/applications/status', [
+    $applicationController,
+    'updateApplicationStatus'
+]);
+
+// Company: securely download an applicant's resume
+$router->get('/api/company/applications/resume', [
+    ResumeController::class,
+    'downloadApplicantResume'
+]);
+
+// ========================================
+// ASSESSMENT MANAGEMENT API
+// ========================================
+
+$assessmentController = new AssessmentController();
+
+// Company: create assessment
+$router->post('/api/company/assessments', [
+    $assessmentController,
+    'createAssessment'
+]);
+
+// Company: list assessments
+$router->get('/api/company/assessments', [
+    $assessmentController,
+    'getCompanyAssessments'
+]);
+
+// Company: add question and options
+$router->post('/api/company/assessments/questions', [
+    $assessmentController,
+    'addQuestion'
+]);
+
+// Company: view questions including correct answers
+$router->get('/api/company/assessments/questions', [
+    $assessmentController,
+    'getCompanyQuestions'
+]);
+
+// Company: delete question
+$router->delete('/api/company/assessments/questions', [
+    $assessmentController,
+    'deleteQuestion'
+]);
+
+// Company: publish assessment
+$router->put('/api/company/assessments/publish', [
+    $assessmentController,
+    'publishAssessment'
+]);
+
+// ========================================
+// STUDENT ASSESSMENT ROUTES
+// ========================================
+
+$router->get(
+    '/api/student/assessments',
+    [$assessmentController, 'getStudentAssessments']
+);
+
+$router->post(
+    '/api/student/assessments/start',
+    [$assessmentController, 'startStudentAttempt']
+);
+
+$router->get(
+    '/api/student/assessments/attempt',
+    [$assessmentController, 'getStudentAttempt']
+);
+
+$router->post(
+    '/api/student/assessments/submit',
+    [$assessmentController, 'submitStudentAttempt']
+);
+
+$router->get(
+    '/api/student/assessments/results',
+    [$assessmentController, 'getStudentAssessmentResults']
+);
+
+
+// ========================================
+// COMPANY ASSESSMENT RESULTS
+// ========================================
+
+$router->get(
+    '/api/company/assessments/results',
+    [$assessmentController, 'getCompanyAssessmentResults']
+);
+
+$router->get(
+    '/api/company/assessments/answers',
+    [$assessmentController, 'getCompanyAssessmentAnswers']
+);
+
+$router->put(
+    '/api/company/assessments/evaluate-answer',
+    [$assessmentController, 'evaluateTextAnswer']
+);
