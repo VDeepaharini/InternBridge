@@ -43,6 +43,13 @@ require_once __DIR__ . '/../controllers/AdminVerificationController.php';
 require_once __DIR__ . '/../controllers/InternshipController.php';
 require_once __DIR__ . '/../controllers/ApplicationController.php';
 require_once __DIR__ . '/../controllers/AssessmentController.php';
+require_once __DIR__ . '/../controllers/CandidateEvaluationController.php';
+require_once __DIR__ . '/../controllers/CandidateRankingController.php';
+require_once __DIR__ . '/../controllers/AdminManagementController.php';
+require_once __DIR__ . '/../controllers/AdminInternshipController.php';
+require_once __DIR__ . '/../controllers/AdminApplicationController.php';
+require_once __DIR__ . '/../controllers/AdminDashboardController.php';
+require_once __DIR__ . '/../controllers/AdminAuditController.php';
 
 // Create router
 $router = new Router();

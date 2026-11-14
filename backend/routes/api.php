@@ -494,3 +494,134 @@ $router->put(
     '/api/company/assessments/evaluate-answer',
     [$assessmentController, 'evaluateTextAnswer']
 );
+
+// ========================================
+// COMPANY: COMPLETE CANDIDATE EVALUATION
+// GET /api/company/applications/candidate?id=1
+// ========================================
+
+$candidateEvaluationController = new CandidateEvaluationController();
+
+$router->get('/api/company/applications/candidate', [
+    $candidateEvaluationController,
+    'getCandidateEvaluation'
+]);
+
+// COMPANY: CANDIDATE RANKING
+$candidateRankingController = new CandidateRankingController();
+
+$router->post('/api/company/applications/rank', [
+    $candidateRankingController,
+    'generateRankings'
+]);
+
+$router->get('/api/company/applications/rankings', [
+    $candidateRankingController,
+    'getRankings'
+]);
+
+// SUPER ADMIN: STUDENT MANAGEMENT
+
+$router->get('/api/admin/students', [
+    AdminManagementController::class,
+    'getStudents'
+]);
+
+$router->get('/api/admin/students/view', [
+    AdminManagementController::class,
+    'getStudentDetails'
+]);
+
+$router->put('/api/admin/students/status', [
+    AdminManagementController::class,
+    'updateStudentStatus'
+]);
+
+
+// SUPER ADMIN: COMPANY MANAGEMENT
+
+$router->get('/api/admin/managed-companies', [
+    AdminManagementController::class,
+    'getManagedCompanies'
+]);
+
+$router->get('/api/admin/managed-companies/view', [
+    AdminManagementController::class,
+    'getManagedCompanyDetails'
+]);
+
+$router->put('/api/admin/managed-companies/status', [
+    AdminManagementController::class,
+    'updateCompanyStatus'
+]);
+
+// SUPER ADMIN: INTERNSHIP MODERATION
+
+$adminInternshipController = new AdminInternshipController();
+
+$router->get('/api/admin/internships', [
+    $adminInternshipController,
+    'getInternships'
+]);
+
+$router->get('/api/admin/internships/view', [
+    $adminInternshipController,
+    'getInternshipDetails'
+]);
+
+$router->put('/api/admin/internships/status', [
+    $adminInternshipController,
+    'updateInternshipStatus'
+]);
+
+// SUPER ADMIN: APPLICATION MONITORING
+
+$adminApplicationController = new AdminApplicationController();
+
+$router->get('/api/admin/applications', [
+    $adminApplicationController,
+    'getApplications'
+]);
+
+$router->get('/api/admin/applications/view', [
+    $adminApplicationController,
+    'getApplicationDetails'
+]);
+
+$router->put('/api/admin/applications/status', [
+    $adminApplicationController,
+    'updateApplicationStatus'
+]);
+
+// SUPER ADMIN DASHBOARD ANALYTICS
+
+$adminDashboardController = new AdminDashboardController();
+
+$router->get('/api/admin/dashboard/overview', [
+    $adminDashboardController,
+    'getOverview'
+]);
+
+$router->get('/api/admin/dashboard/trends', [
+    $adminDashboardController,
+    'getTrends'
+]);
+
+$router->get('/api/admin/dashboard/recent-activity', [
+    $adminDashboardController,
+    'getRecentActivity'
+]);
+
+// SUPER ADMIN AUDIT LOGS
+
+$adminAuditController = new AdminAuditController();
+
+$router->get('/api/admin/audit-logs', [
+    $adminAuditController,
+    'getAuditLogs'
+]);
+
+$router->get('/api/admin/audit-logs/view', [
+    $adminAuditController,
+    'getAuditLogDetails'
+]);
