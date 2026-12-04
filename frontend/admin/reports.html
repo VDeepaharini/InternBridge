@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,9 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -77,25 +76,10 @@
             font-size: 22px;
         }
 
-        .purple {
-            background: #eee8ff;
-            color: #713bb7;
-        }
-
-        .blue {
-            background: #e5edff;
-            color: #3158ad;
-        }
-
-        .green {
-            background: #ddf7e8;
-            color: #16834b;
-        }
-
-        .orange {
-            background: #fff0d9;
-            color: #c17a14;
-        }
+        .purple { background: #eee8ff; color: #713bb7; }
+        .blue { background: #e5edff; color: #3158ad; }
+        .green { background: #ddf7e8; color: #16834b; }
+        .orange { background: #fff0d9; color: #c17a14; }
 
         .progress {
             height: 9px;
@@ -103,13 +87,9 @@
             background: #edf0f6;
         }
 
-        .progress-bar {
-            border-radius: 10px;
-        }
+        .progress-bar { border-radius: 10px; }
 
-        .report-row {
-            margin-bottom: 22px;
-        }
+        .report-row { margin-bottom: 22px; }
 
         .report-label {
             font-weight: 600;
@@ -133,6 +113,11 @@
             border-radius: 10px;
         }
 
+        .loading-text {
+            color: #777;
+            font-size: 14px;
+        }
+
         @media(max-width: 900px) {
             .sidebar {
                 width: 75px;
@@ -144,9 +129,7 @@
                 text-align: center;
             }
 
-            .sidebar h3 i {
-                font-size: 25px;
-            }
+            .sidebar h3 i { font-size: 25px; }
 
             .sidebar a {
                 text-align: center;
@@ -154,9 +137,7 @@
                 padding: 13px 5px;
             }
 
-            .sidebar a i {
-                font-size: 20px;
-            }
+            .sidebar a i { font-size: 20px; }
 
             .main-content {
                 margin-left: 75px;
@@ -166,18 +147,14 @@
         }
 
         @media(max-width: 576px) {
-            .main-content {
-                padding: 15px;
-            }
+            .main-content { padding: 15px; }
         }
     </style>
 </head>
 
 <body>
 
-<!-- Sidebar -->
 <div class="sidebar">
-
     <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
 
     <a href="dashboard.html">
@@ -211,22 +188,23 @@
     <a href="../index.html">
         <i class="bi bi-box-arrow-right"></i> Logout
     </a>
-
 </div>
 
-<!-- Main Content -->
 <div class="main-content">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <h2 class="fw-bold">Platform Reports</h2>
             <p class="text-muted mb-0">Overview of InternBridge platform activities</p>
+            <small class="text-muted" id="generatedAt">Loading report data...</small>
         </div>
 
         <span class="badge bg-primary p-2">
             <i class="bi bi-shield-lock"></i> Super Admin
         </span>
     </div>
+
+    <div id="errorMessage" class="alert alert-danger d-none"></div>
 
     <!-- Main Statistics -->
     <div class="row g-3 mb-4">
@@ -236,7 +214,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <p class="text-muted mb-1">Total Students</p>
-                        <h3 class="fw-bold">1,250</h3>
+                        <h3 class="fw-bold" id="totalStudents">--</h3>
                     </div>
                     <div class="stat-icon purple">
                         <i class="bi bi-people"></i>
@@ -251,7 +229,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <p class="text-muted mb-1">Companies</p>
-                        <h3 class="fw-bold">85</h3>
+                        <h3 class="fw-bold" id="totalCompanies">--</h3>
                     </div>
                     <div class="stat-icon blue">
                         <i class="bi bi-building"></i>
@@ -266,7 +244,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <p class="text-muted mb-1">Internships</p>
-                        <h3 class="fw-bold">142</h3>
+                        <h3 class="fw-bold" id="totalInternships">--</h3>
                     </div>
                     <div class="stat-icon green">
                         <i class="bi bi-briefcase"></i>
@@ -281,7 +259,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <p class="text-muted mb-1">Applications</p>
-                        <h3 class="fw-bold">3,480</h3>
+                        <h3 class="fw-bold" id="totalApplications">--</h3>
                     </div>
                     <div class="stat-icon orange">
                         <i class="bi bi-file-earmark-text"></i>
@@ -293,144 +271,55 @@
 
     </div>
 
-    <!-- Reports -->
+    <!-- Application and Internship Reports -->
     <div class="row g-4 mb-4">
 
-        <!-- Application Report -->
         <div class="col-lg-6">
             <div class="report-card">
-
                 <h5 class="fw-bold mb-4">
                     <i class="bi bi-pie-chart text-primary"></i>
                     Application Status Overview
                 </h5>
 
-                <div class="report-row">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="report-label">Under Review</span>
-                        <span class="report-value">1,500</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-warning" style="width:43%"></div>
-                    </div>
+                <div id="applicationReport">
+                    <p class="loading-text">Loading application report...</p>
                 </div>
-
-                <div class="report-row">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="report-label">Shortlisted</span>
-                        <span class="report-value">980</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-success" style="width:28%"></div>
-                    </div>
-                </div>
-
-                <div class="report-row">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="report-label">Rejected</span>
-                        <span class="report-value">700</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-danger" style="width:20%"></div>
-                    </div>
-                </div>
-
-                <div class="report-row mb-0">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="report-label">Selected</span>
-                        <span class="report-value">300</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-primary" style="width:9%"></div>
-                    </div>
-                </div>
-
             </div>
         </div>
 
-        <!-- Internship Report -->
         <div class="col-lg-6">
             <div class="report-card">
-
                 <h5 class="fw-bold mb-4">
                     <i class="bi bi-briefcase text-primary"></i>
                     Internship Overview
                 </h5>
 
-                <div class="report-row">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="report-label">Active Internships</span>
-                        <span class="report-value">95</span>
-                    </div>
-                    <div class="chart-bar">
-                        <div class="chart-fill bg-success" style="width:67%"></div>
-                    </div>
+                <div id="internshipReport">
+                    <p class="loading-text">Loading internship report...</p>
                 </div>
-
-                <div class="report-row">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="report-label">Closed Internships</span>
-                        <span class="report-value">32</span>
-                    </div>
-                    <div class="chart-bar">
-                        <div class="chart-fill bg-secondary" style="width:23%"></div>
-                    </div>
-                </div>
-
-                <div class="report-row mb-0">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="report-label">Upcoming Internships</span>
-                        <span class="report-value">15</span>
-                    </div>
-                    <div class="chart-bar">
-                        <div class="chart-fill bg-primary" style="width:10%"></div>
-                    </div>
-                </div>
-
             </div>
         </div>
 
     </div>
 
-    <!-- Certificate Report -->
+    <!-- Certificate and Platform Summary -->
     <div class="row g-4">
 
         <div class="col-lg-6">
             <div class="report-card">
-
                 <h5 class="fw-bold mb-4">
                     <i class="bi bi-patch-check text-primary"></i>
                     Certificate Verification Report
                 </h5>
 
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span>Verified Certificates</span>
-                    <strong class="text-success">820</strong>
+                <div id="certificateReport">
+                    <p class="loading-text">Loading certificate report...</p>
                 </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span>Pending Verification</span>
-                    <strong class="text-warning">120</strong>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center">
-                    <span>Rejected Certificates</span>
-                    <strong class="text-danger">60</strong>
-                </div>
-
-                <hr>
-
-                <p class="text-muted small mb-0">
-                    Total certificates: 1,000
-                </p>
-
             </div>
         </div>
 
-        <!-- Platform Summary -->
         <div class="col-lg-6">
             <div class="report-card">
-
                 <h5 class="fw-bold mb-4">
                     <i class="bi bi-graph-up text-primary"></i>
                     Platform Summary
@@ -438,24 +327,35 @@
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Student Registration</span>
-                    <strong>1,250</strong>
+                    <strong id="summaryStudents">--</strong>
                 </div>
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Company Registration</span>
-                    <strong>85</strong>
+                    <strong id="summaryCompanies">--</strong>
                 </div>
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Internship Posts</span>
-                    <strong>142</strong>
+                    <strong id="summaryInternships">--</strong>
                 </div>
 
                 <div class="d-flex justify-content-between">
                     <span>Applications Submitted</span>
-                    <strong>3,480</strong>
+                    <strong id="summaryApplications">--</strong>
                 </div>
 
+                <hr>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Assessment Attempts</span>
+                    <strong id="summaryAssessments">--</strong>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span>Evaluated Assessments</span>
+                    <strong id="summaryEvaluated">--</strong>
+                </div>
             </div>
         </div>
 
@@ -463,11 +363,235 @@
 
     <div class="alert alert-info mt-4">
         <i class="bi bi-info-circle"></i>
-        All figures shown here are sample demo values. Actual reports will be generated from
-        database records after backend integration.
+        Reports are generated using actual database records from the InternBridge backend.
     </div>
 
 </div>
+
+<script>
+const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
+
+function formatNumber(value) {
+    return Number(value || 0).toLocaleString("en-IN");
+}
+
+function setText(id, value) {
+    document.getElementById(id).textContent = formatNumber(value);
+}
+
+function getPercentage(value, total) {
+    if (!total || total <= 0) return 0;
+    return Math.min(100, (Number(value || 0) / total) * 100);
+}
+
+function renderProgressRow(label, value, total, color) {
+    const percentage = getPercentage(value, total);
+
+    return `
+        <div class="report-row">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="report-label">${label}</span>
+                <span class="report-value">${formatNumber(value)}</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar ${color}"
+                     style="width:${percentage}%"></div>
+            </div>
+        </div>
+    `;
+}
+
+function renderChartRow(label, value, total, color) {
+    const percentage = getPercentage(value, total);
+
+    return `
+        <div class="report-row">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="report-label">${label}</span>
+                <span class="report-value">${formatNumber(value)}</span>
+            </div>
+            <div class="chart-bar">
+                <div class="chart-fill ${color}"
+                     style="width:${percentage}%"></div>
+            </div>
+        </div>
+    `;
+}
+
+async function fetchJSON(url) {
+    const response = await fetch(url, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+            "Accept": "application/json"
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+        throw new Error(result.message || "Unable to load report data.");
+    }
+
+    return result;
+}
+
+function renderOverview(data) {
+    const users = data.users || {};
+    const companies = data.companies || {};
+    const internships = data.internships || {};
+    const applications = data.applications || {};
+    const assessments = data.assessments || {};
+
+    const internshipStatuses = internships.status_breakdown || {};
+    const applicationStatuses = applications.status_breakdown || {};
+
+    // Main statistics
+    setText("totalStudents", users.students);
+    setText("totalCompanies", companies.total);
+    setText("totalInternships", internships.total);
+    setText("totalApplications", applications.total);
+
+    // Application report
+    const applicationTotal = Number(applications.total || 0);
+
+    document.getElementById("applicationReport").innerHTML = [
+        renderProgressRow("Applied", applicationStatuses.applied, applicationTotal, "bg-info"),
+        renderProgressRow("Under Review", applicationStatuses.under_review, applicationTotal, "bg-warning"),
+        renderProgressRow("Shortlisted", applicationStatuses.shortlisted, applicationTotal, "bg-success"),
+        renderProgressRow("Selected", applicationStatuses.selected, applicationTotal, "bg-primary"),
+        renderProgressRow("Rejected", applicationStatuses.rejected, applicationTotal, "bg-danger"),
+        renderProgressRow("Withdrawn", applicationStatuses.withdrawn, applicationTotal, "bg-secondary")
+    ].join("");
+
+    // Internship report
+    const internshipTotal = Number(internships.total || 0);
+
+    document.getElementById("internshipReport").innerHTML = [
+        renderChartRow("Published Internships", internshipStatuses.published, internshipTotal, "bg-success"),
+        renderChartRow("Closed Internships", internshipStatuses.closed, internshipTotal, "bg-secondary"),
+        renderChartRow("Draft Internships", internshipStatuses.draft, internshipTotal, "bg-primary"),
+        renderChartRow("Cancelled Internships", internshipStatuses.cancelled, internshipTotal, "bg-danger")
+    ].join("");
+
+    // Platform summary
+    setText("summaryStudents", users.students);
+    setText("summaryCompanies", companies.total);
+    setText("summaryInternships", internships.total);
+    setText("summaryApplications", applications.total);
+    setText("summaryAssessments", assessments.total_attempts);
+    setText("summaryEvaluated", assessments.evaluated);
+
+    // Generated time
+    document.getElementById("generatedAt").textContent =
+        "Report generated: " + (data.generated_at || "Available");
+}
+
+function renderCertificateReport(result) {
+    const data = result.data || {};
+    const certificates = Array.isArray(data.certificates)
+        ? data.certificates
+        : [];
+
+    const counts = {
+        verified: 0,
+        pending: 0,
+        processing: 0,
+        needsReview: 0,
+        rejected: 0
+    };
+
+    certificates.forEach(certificate => {
+        const status = String(certificate.verification_status || "").toUpperCase();
+
+        if (status === "VERIFIED") {
+            counts.verified++;
+        } else if (status === "PENDING") {
+            counts.pending++;
+        } else if (status === "PROCESSING") {
+            counts.processing++;
+        } else if (status === "NEEDS_REVIEW") {
+            counts.needsReview++;
+        } else if (status === "REJECTED") {
+            counts.rejected++;
+        }
+    });
+
+    const pendingTotal =
+        counts.pending + counts.processing + counts.needsReview;
+
+    const total = Number(data.total ?? certificates.length);
+
+    document.getElementById("certificateReport").innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span>Verified Certificates</span>
+            <strong class="text-success">${formatNumber(counts.verified)}</strong>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span>Pending Verification</span>
+            <strong class="text-warning">${formatNumber(pendingTotal)}</strong>
+        </div>
+
+        <div class="small text-muted mb-3">
+            Pending: ${formatNumber(counts.pending)} |
+            Processing: ${formatNumber(counts.processing)} |
+            Needs Review: ${formatNumber(counts.needsReview)}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <span>Rejected Certificates</span>
+            <strong class="text-danger">${formatNumber(counts.rejected)}</strong>
+        </div>
+
+        <hr>
+
+        <p class="text-muted small mb-0">
+            Total certificates: ${formatNumber(total)}
+        </p>
+    `;
+}
+
+async function loadReports() {
+    const errorMessage = document.getElementById("errorMessage");
+
+    try {
+        const results = await Promise.allSettled([
+            fetchJSON(`${API_BASE}/admin/dashboard/overview`),
+            fetchJSON(`${API_BASE}/admin/certificates`)
+        ]);
+
+        const overviewResult = results[0];
+        const certificateResult = results[1];
+
+        if (overviewResult.status === "fulfilled") {
+            renderOverview(overviewResult.value.data);
+        } else {
+            throw new Error(
+                "Dashboard report: " + overviewResult.reason.message
+            );
+        }
+
+        if (certificateResult.status === "fulfilled") {
+            renderCertificateReport(certificateResult.value);
+        } else {
+            document.getElementById("certificateReport").innerHTML =
+                `<p class="text-danger mb-0">
+                    Unable to load certificate report:
+                    ${certificateResult.reason.message}
+                </p>`;
+        }
+
+    } catch (error) {
+        errorMessage.textContent = error.message;
+        errorMessage.classList.remove("d-none");
+        document.getElementById("generatedAt").textContent =
+            "Unable to load report data.";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadReports);
+</script>
 
 </body>
 </html>

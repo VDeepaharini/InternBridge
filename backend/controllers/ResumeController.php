@@ -5,6 +5,10 @@ require_once __DIR__ . '/../services/ResumeAIService.php';
 
 class ResumeController
 {
+    // ========================================
+    // GET STUDENT ID
+    // ========================================
+
     private static function getStudentId(): ?int
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -68,22 +72,54 @@ class ResumeController
     }
 
 
-    // Extract a section between headings
+    // ========================================
+    // EXTRACT RESUME SECTION
+    // ========================================
+
     private static function extractSection(
         string $text,
         array $headings
     ): array {
+
         $lines = preg_split('/\r\n|\r|\n/', $text);
 
         $collecting = false;
         $result = [];
+
+        $allHeadings = [
+            'EDUCATION',
+            'ACADEMIC QUALIFICATIONS',
+            'SKILLS',
+            'TECHNICAL SKILLS',
+            'TECHNICAL EXPERTISE',
+            'CORE SKILLS',
+            'EXPERIENCE',
+            'WORK EXPERIENCE',
+            'PROFESSIONAL EXPERIENCE',
+            'INTERNSHIPS',
+            'PROJECTS',
+            'ACADEMIC PROJECTS',
+            'CERTIFICATIONS',
+            'ACHIEVEMENTS',
+            'SUMMARY',
+            'CAREER OBJECTIVE',
+            'OBJECTIVE',
+            'DECLARATION',
+            'SOFT SKILLS'
+        ];
 
         $normalizedHeadings = array_map(
             fn($heading) => strtoupper(trim($heading)),
             $headings
         );
 
+        $allNormalizedHeadings = array_map(
+            fn($heading) => strtoupper(trim($heading)),
+            $allHeadings
+        );
+
         foreach ($lines as $line) {
+
             $line = trim($line);
 
             if ($line === '') {
@@ -94,17 +130,23 @@ class ResumeController
                 preg_replace('/[:\s]+$/', '', $line)
             );
 
-            if (in_array($normalizedLine, $normalizedHeadings, true)) {
+            if (
+                in_array(
+                    $normalizedLine,
+                    $normalizedHeadings,
+                    true
+                )
+            ) {
                 $collecting = true;
                 continue;
             }
 
-            // Stop collecting when another major section starts
             if (
                 $collecting &&
-                preg_match(
-                    '/^(EDUCATION|SKILLS|PROJECTS|EXPERIENCE|WORK EXPERIENCE|INTERNSHIPS|CERTIFICATIONS|ACHIEVEMENTS|SUMMARY|OBJECTIVE)$/i',
-                    $line
+                in_array(
+                    $normalizedLine,
+                    $allNormalizedHeadings,
+                    true
                 )
             ) {
                 break;
@@ -119,11 +161,15 @@ class ResumeController
     }
 
 
-    // Extract basic details from resume text
+    // ========================================
+    // EXTRACT BASIC RESUME DETAILS
+    // ========================================
+
     private static function extractDetails(
         string $text,
         PDO $db
     ): array {
+
         $name = null;
         $email = null;
         $phone = null;
@@ -139,6 +185,7 @@ class ResumeController
             }
         }
 
+        // Extract email
         if (
             preg_match(
                 '/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i',
@@ -149,6 +196,7 @@ class ResumeController
             $email = $matches[0];
         }
 
+        // Extract phone
         if (
             preg_match(
                 '/(?:\+?\d[\d\s().-]{7,}\d)/',
@@ -159,38 +207,108 @@ class ResumeController
             $phone = trim($matches[0]);
         }
 
-        // Match extracted skills against the master skills table
-        $skillStmt = $db->query(
-            "SELECT skill_name FROM skills"
+        // Get skills from database
+        $masterSkills = [];
+
+        try {
+            $skillStmt = $db->query(
+                "SELECT skill_name FROM skills"
+            );
+
+            $masterSkills = $skillStmt->fetchAll(
+                PDO::FETCH_COLUMN
+            );
+
+        } catch (Throwable $e) {
+            error_log(
+                'Unable to retrieve master skills: ' .
+                $e->getMessage()
+            );
+        }
+
+        // Additional common technical skills
+        $commonSkills = [
+            'Python',
+            'Java',
+            'JavaScript',
+            'TypeScript',
+            'SQL',
+            'MySQL',
+            'PostgreSQL',
+            'MongoDB',
+            'HTML5',
+            'HTML',
+            'CSS3',
+            'CSS',
+            'Bootstrap',
+            'React',
+            'Angular',
+            'Node.js',
+            'PHP',
+            'Laravel',
+            'C++',
+            'C#',
+            'Git',
+            'GitHub',
+            'VS Code',
+            'MySQL Workbench',
+            'Spring Boot',
+            'Django',
+            'Flask',
+            'REST API',
+            'Firebase',
+            'AWS',
+            'Docker',
+            'Linux'
+        ];
+
+        // Combine database skills and common skills
+        $allSkills = array_merge(
+            $masterSkills,
+            $commonSkills
         );
 
-        $masterSkills = $skillStmt->fetchAll(PDO::FETCH_COLUMN);
+        // Remove duplicate skill names
+        $uniqueSkills = [];
+
+        foreach ($allSkills as $skill) {
+
+            $skill = trim((string) $skill);
+
+            if ($skill === '') {
+                continue;
+            }
+
+            $uniqueSkills[strtolower($skill)] = $skill;
+        }
 
         $extractedSkills = [];
 
-        foreach ($masterSkills as $skill) {
-            if (
-                preg_match(
-                    '/(?<![a-z0-9+#.])' .
-                    preg_quote($skill, '/') .
-                    '(?![a-z0-9+#.])/i',
-                    $text
-                )
-            ) {
+        // Identify skills present in resume
+        foreach ($uniqueSkills as $skill) {
+
+            $pattern = '/(?<![a-z0-9])' .
+                preg_quote($skill, '/') .
+                '(?![a-z0-9])/i';
+
+            if (preg_match($pattern, $text)) {
                 $extractedSkills[] = $skill;
             }
         }
 
+        // Extract education
         $education = self::extractSection(
             $text,
             ['EDUCATION', 'ACADEMIC QUALIFICATIONS']
         );
 
+        // Extract experience
         $experience = self::extractSection(
             $text,
             ['EXPERIENCE', 'WORK EXPERIENCE', 'INTERNSHIPS']
         );
 
+        // Extract projects
         $projects = self::extractSection(
             $text,
             ['PROJECTS', 'ACADEMIC PROJECTS']
@@ -239,7 +357,8 @@ class ResumeController
 
             echo json_encode([
                 'success' => false,
-                'message' => 'File upload failed'
+                'message' => 'File upload failed',
+                'upload_error_code' => $file['error']
             ]);
 
             return;
@@ -259,8 +378,12 @@ class ResumeController
         }
 
         $originalFilename = basename($file['name']);
+
         $extension = strtolower(
-            pathinfo($originalFilename, PATHINFO_EXTENSION)
+            pathinfo(
+                $originalFilename,
+                PATHINFO_EXTENSION
+            )
         );
 
         if (!in_array($extension, ['pdf', 'docx'], true)) {
@@ -274,8 +397,8 @@ class ResumeController
             return;
         }
 
-        // Validate actual uploaded file type
         $finfo = new finfo(FILEINFO_MIME_TYPE);
+
         $mimeType = $finfo->file($file['tmp_name']);
 
         $validPdf = (
@@ -296,7 +419,8 @@ class ResumeController
 
             echo json_encode([
                 'success' => false,
-                'message' => 'Invalid resume file format'
+                'message' => 'Invalid resume file format',
+                'detected_mime_type' => $mimeType
             ]);
 
             return;
@@ -307,9 +431,9 @@ class ResumeController
         $resumeId = null;
 
         try {
+
             $db = Database::connect();
 
-            // Store files outside the public directory
             $storageDirectory = dirname(__DIR__) .
                 '/storage/resumes';
 
@@ -343,7 +467,6 @@ class ResumeController
             $relativePath = 'storage/resumes/' .
                 $storedFilename;
 
-            // Create resume version record
             $insert = $db->prepare(
                 "INSERT INTO resume_versions (
                     student_id,
@@ -377,10 +500,12 @@ class ResumeController
 
             $resumeId = (int) $db->lastInsertId();
 
-            // Send resume to Python AI service
+            // Call Python AI service
             $aiService = new ResumeAIService();
 
-            $aiResult = $aiService->analyzeResume($absolutePath);
+            $aiResult = $aiService->analyzeResume(
+                $absolutePath
+            );
 
             $resumeText = $aiResult['text'] ?? '';
 
@@ -390,7 +515,7 @@ class ResumeController
                 );
             }
 
-            // Extract basic information
+            // Extract resume details
             $details = self::extractDetails(
                 $resumeText,
                 $db
@@ -398,7 +523,7 @@ class ResumeController
 
             $db->beginTransaction();
 
-            // Save parsed resume text
+            // Save parsed text
             $updateResume = $db->prepare(
                 "UPDATE resume_versions
                  SET parsed_text = :parsed_text
@@ -412,7 +537,7 @@ class ResumeController
                 ':student_id' => $studentId
             ]);
 
-            // Save extracted analysis
+            // Save AI analysis
             $analysis = $db->prepare(
                 "INSERT INTO resume_analysis (
                     resume_id,
@@ -461,7 +586,7 @@ class ResumeController
                 ':summary' => substr($resumeText, 0, 5000)
             ]);
 
-            // Only mark the new resume current after successful analysis
+            // Mark old resume as not current
             $oldResume = $db->prepare(
                 "UPDATE resume_versions
                  SET is_current = 0
@@ -472,6 +597,7 @@ class ResumeController
                 ':student_id' => $studentId
             ]);
 
+            // Mark new resume as current
             $complete = $db->prepare(
                 "UPDATE resume_versions
                  SET analysis_status = 'COMPLETED',
@@ -504,14 +630,19 @@ class ResumeController
             ]);
 
         } catch (Throwable $e) {
+
             if ($db instanceof PDO && $db->inTransaction()) {
                 $db->rollBack();
             }
 
-            error_log($e->getMessage());
+            error_log(
+                'Resume upload error: ' . $e->getMessage()
+            );
 
             if ($resumeId !== null && $db instanceof PDO) {
+
                 try {
+
                     $failed = $db->prepare(
                         "UPDATE resume_versions
                          SET analysis_status = 'FAILED'
@@ -523,8 +654,13 @@ class ResumeController
                         ':resume_id' => $resumeId,
                         ':student_id' => $studentId
                     ]);
+
                 } catch (Throwable $updateError) {
-                    error_log($updateError->getMessage());
+
+                    error_log(
+                        'Resume status update error: ' .
+                        $updateError->getMessage()
+                    );
                 }
             }
 
@@ -532,330 +668,351 @@ class ResumeController
 
             echo json_encode([
                 'success' => false,
-                'message' => 'Resume upload or analysis failed'
+                'message' => 'Resume upload or analysis failed',
+                'debug' => $e->getMessage()
             ]);
         }
     }
+
 
     // ========================================
-// GET CURRENT RESUME
-// GET /api/resume/current
-// ========================================
+    // GET CURRENT RESUME
+    // ========================================
 
-public static function getCurrentResume(): void
-{
-    $studentId = self::getStudentId();
+    public static function getCurrentResume(): void
+    {
+        $studentId = self::getStudentId();
 
-    if ($studentId === null) {
-        return;
-    }
-
-    try {
-        $db = Database::connect();
-
-        $stmt = $db->prepare(
-            "SELECT
-                resume_id,
-                original_filename,
-                file_type,
-                file_size,
-                analysis_status,
-                is_current,
-                uploaded_at
-             FROM resume_versions
-             WHERE student_id = :student_id
-               AND is_current = 1
-             LIMIT 1"
-        );
-
-        $stmt->execute([
-            ':student_id' => $studentId
-        ]);
-
-        $resume = $stmt->fetch();
-
-        if (!$resume) {
-            http_response_code(404);
-
-            echo json_encode([
-                'success' => false,
-                'message' => 'No current resume found'
-            ]);
-
+        if ($studentId === null) {
             return;
         }
 
-        echo json_encode([
-            'success' => true,
-            'message' => 'Current resume retrieved successfully',
-            'data' => $resume
-        ]);
+        try {
 
-    } catch (Throwable $e) {
-        error_log($e->getMessage());
+            $db = Database::connect();
 
-        http_response_code(500);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to retrieve current resume'
-        ]);
-    }
-}
-
-
-// ========================================
-// GET CURRENT RESUME ANALYSIS
-// GET /api/resume/analysis
-// ========================================
-
-public static function getResumeAnalysis(): void
-{
-    $studentId = self::getStudentId();
-
-    if ($studentId === null) {
-        return;
-    }
-
-    try {
-        $db = Database::connect();
-
-        $stmt = $db->prepare(
-            "SELECT
-                ra.analysis_id,
-                ra.resume_id,
-                ra.extracted_name,
-                ra.extracted_email,
-                ra.extracted_phone,
-                ra.extracted_education,
-                ra.extracted_experience,
-                ra.extracted_projects,
-                ra.extracted_skills,
-                ra.analysis_summary,
-                ra.analyzed_at
-             FROM resume_analysis ra
-             INNER JOIN resume_versions rv
-                ON ra.resume_id = rv.resume_id
-             WHERE rv.student_id = :student_id
-               AND rv.is_current = 1
-             LIMIT 1"
-        );
-
-        $stmt->execute([
-            ':student_id' => $studentId
-        ]);
-
-        $analysis = $stmt->fetch();
-
-        if (!$analysis) {
-            http_response_code(404);
-
-            echo json_encode([
-                'success' => false,
-                'message' => 'Resume analysis not found'
-            ]);
-
-            return;
-        }
-
-        // Convert JSON database fields into PHP arrays
-        $jsonFields = [
-            'extracted_education',
-            'extracted_experience',
-            'extracted_projects',
-            'extracted_skills'
-        ];
-
-        foreach ($jsonFields as $field) {
-            $analysis[$field] = json_decode(
-                $analysis[$field] ?? '[]',
-                true
+            $stmt = $db->prepare(
+                "SELECT
+                    resume_id,
+                    original_filename,
+                    file_type,
+                    file_size,
+                    analysis_status,
+                    is_current,
+                    uploaded_at
+                 FROM resume_versions
+                 WHERE student_id = :student_id
+                   AND is_current = 1
+                 LIMIT 1"
             );
-        }
 
-        echo json_encode([
-            'success' => true,
-            'message' => 'Resume analysis retrieved successfully',
-            'data' => $analysis
-        ]);
+            $stmt->execute([
+                ':student_id' => $studentId
+            ]);
 
-    } catch (Throwable $e) {
-        error_log($e->getMessage());
+            $resume = $stmt->fetch();
 
-        http_response_code(500);
+            if (!$resume) {
+                http_response_code(404);
 
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to retrieve resume analysis'
-        ]);
-    }
-}
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'No current resume found'
+                ]);
 
+                return;
+            }
 
-// ========================================
-// GET RESUME VERSION HISTORY
-// GET /api/resume/history
-// ========================================
+            echo json_encode([
+                'success' => true,
+                'message' => 'Current resume retrieved successfully',
+                'data' => $resume
+            ]);
 
-public static function getResumeHistory(): void
-{
-    $studentId = self::getStudentId();
+        } catch (Throwable $e) {
 
-    if ($studentId === null) {
-        return;
-    }
+            error_log($e->getMessage());
 
-    try {
-        $db = Database::connect();
+            http_response_code(500);
 
-        $stmt = $db->prepare(
-            "SELECT
-                resume_id,
-                original_filename,
-                file_type,
-                file_size,
-                analysis_status,
-                is_current,
-                uploaded_at
-             FROM resume_versions
-             WHERE student_id = :student_id
-             ORDER BY uploaded_at DESC"
-        );
-
-        $stmt->execute([
-            ':student_id' => $studentId
-        ]);
-
-        echo json_encode([
-            'success' => true,
-            'message' => 'Resume history retrieved successfully',
-            'data' => $stmt->fetchAll()
-        ]);
-
-    } catch (Throwable $e) {
-        error_log($e->getMessage());
-
-        http_response_code(500);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to retrieve resume history'
-        ]);
-    }
-}
-
-
-// ========================================
-// DOWNLOAD RESUME
-// GET /api/resume/download?id=1
-// ========================================
-
-public static function downloadResume(): void
-{
-    $studentId = self::getStudentId();
-
-    if ($studentId === null) {
-        return;
-    }
-
-    $resumeId = filter_input(
-        INPUT_GET,
-        'id',
-        FILTER_VALIDATE_INT
-    );
-
-    if (!$resumeId) {
-        http_response_code(422);
-        echo json_encode([
-            'success' => false,
-            'message' => 'Valid resume ID is required'
-        ]);
-        return;
-    }
-
-    try {
-        $db = Database::connect();
-
-        $stmt = $db->prepare(
-            "SELECT original_filename, file_path, file_type
-             FROM resume_versions
-             WHERE resume_id = :resume_id
-               AND student_id = :student_id
-             LIMIT 1"
-        );
-
-        $stmt->execute([
-            ':resume_id' => $resumeId,
-            ':student_id' => $studentId
-        ]);
-
-        $resume = $stmt->fetch();
-
-        if (!$resume) {
-            http_response_code(404);
             echo json_encode([
                 'success' => false,
-                'message' => 'Resume not found'
+                'message' => 'Unable to retrieve current resume'
             ]);
+        }
+    }
+
+
+    // ========================================
+    // GET CURRENT RESUME ANALYSIS
+    // ========================================
+
+    public static function getResumeAnalysis(): void
+    {
+        $studentId = self::getStudentId();
+
+        if ($studentId === null) {
             return;
         }
 
-        $storageDirectory = realpath(
-            dirname(__DIR__) . '/storage/resumes'
-        );
+        try {
 
-        $filePath = realpath(
-            dirname(__DIR__) . '/' . $resume['file_path']
-        );
+            $db = Database::connect();
 
-        if (
-            !$storageDirectory ||
-            !$filePath ||
-            !str_starts_with(
-                $filePath,
-                $storageDirectory . DIRECTORY_SEPARATOR
-            ) ||
-            !is_file($filePath)
-        ) {
-            http_response_code(404);
+            $stmt = $db->prepare(
+                "SELECT
+                    ra.analysis_id,
+                    ra.resume_id,
+                    ra.extracted_name,
+                    ra.extracted_email,
+                    ra.extracted_phone,
+                    ra.extracted_education,
+                    ra.extracted_experience,
+                    ra.extracted_projects,
+                    ra.extracted_skills,
+                    ra.analysis_summary,
+                    ra.analyzed_at
+                 FROM resume_analysis ra
+                 INNER JOIN resume_versions rv
+                    ON ra.resume_id = rv.resume_id
+                 WHERE rv.student_id = :student_id
+                   AND rv.is_current = 1
+                 LIMIT 1"
+            );
+
+            $stmt->execute([
+                ':student_id' => $studentId
+            ]);
+
+            $analysis = $stmt->fetch();
+
+            if (!$analysis) {
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Resume analysis not found'
+                ]);
+
+                return;
+            }
+
+            $jsonFields = [
+                'extracted_education',
+                'extracted_experience',
+                'extracted_projects',
+                'extracted_skills'
+            ];
+
+            foreach ($jsonFields as $field) {
+
+                $analysis[$field] = json_decode(
+                    $analysis[$field] ?? '[]',
+                    true
+                );
+            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Resume analysis retrieved successfully',
+                'data' => $analysis
+            ]);
+
+        } catch (Throwable $e) {
+
+            error_log($e->getMessage());
+
+            http_response_code(500);
+
             echo json_encode([
                 'success' => false,
-                'message' => 'Resume file is unavailable'
+                'message' => 'Unable to retrieve resume analysis'
             ]);
+        }
+    }
+
+
+    // ========================================
+    // GET RESUME VERSION HISTORY
+    // ========================================
+
+    public static function getResumeHistory(): void
+    {
+        $studentId = self::getStudentId();
+
+        if ($studentId === null) {
             return;
         }
 
-        $mimeType = $resume['file_type'] === 'PDF'
-            ? 'application/pdf'
-            : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        try {
 
-        header('Content-Type: ' . $mimeType);
-        header(
-            'Content-Disposition: attachment; filename="' .
-            str_replace('"', '', basename($resume['original_filename'])) .
-            '"'
-        );
-        header('Content-Length: ' . filesize($filePath));
-        header('X-Content-Type-Options: nosniff');
+            $db = Database::connect();
 
-        readfile($filePath);
-        exit;
+            $stmt = $db->prepare(
+                "SELECT
+                    resume_id,
+                    original_filename,
+                    file_type,
+                    file_size,
+                    analysis_status,
+                    is_current,
+                    uploaded_at
+                 FROM resume_versions
+                 WHERE student_id = :student_id
+                 ORDER BY uploaded_at DESC"
+            );
 
-    } catch (Throwable $e) {
-        error_log($e->getMessage());
+            $stmt->execute([
+                ':student_id' => $studentId
+            ]);
 
-        http_response_code(500);
-        echo json_encode([
-            'success' => false,
-            'message' => 'Unable to download resume'
-        ]);
+            echo json_encode([
+                'success' => true,
+                'message' => 'Resume history retrieved successfully',
+                'data' => $stmt->fetchAll()
+            ]);
+
+        } catch (Throwable $e) {
+
+            error_log($e->getMessage());
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Unable to retrieve resume history'
+            ]);
+        }
     }
-}
+
+
+    // ========================================
+    // DOWNLOAD RESUME
+    // ========================================
+
+    public static function downloadResume(): void
+    {
+        $studentId = self::getStudentId();
+
+        if ($studentId === null) {
+            return;
+        }
+
+        $resumeId = filter_input(
+            INPUT_GET,
+            'id',
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$resumeId) {
+
+            http_response_code(422);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Valid resume ID is required'
+            ]);
+
+            return;
+        }
+
+        try {
+
+            $db = Database::connect();
+
+            $stmt = $db->prepare(
+                "SELECT original_filename, file_path, file_type
+                 FROM resume_versions
+                 WHERE resume_id = :resume_id
+                   AND student_id = :student_id
+                 LIMIT 1"
+            );
+
+            $stmt->execute([
+                ':resume_id' => $resumeId,
+                ':student_id' => $studentId
+            ]);
+
+            $resume = $stmt->fetch();
+
+            if (!$resume) {
+
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Resume not found'
+                ]);
+
+                return;
+            }
+
+            $storageDirectory = realpath(
+                dirname(__DIR__) . '/storage/resumes'
+            );
+
+            $filePath = realpath(
+                dirname(__DIR__) . '/' . $resume['file_path']
+            );
+
+            if (
+                !$storageDirectory ||
+                !$filePath ||
+                !str_starts_with(
+                    $filePath,
+                    $storageDirectory . DIRECTORY_SEPARATOR
+                ) ||
+                !is_file($filePath)
+            ) {
+
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Resume file is unavailable'
+                ]);
+
+                return;
+            }
+
+            $mimeType = $resume['file_type'] === 'PDF'
+                ? 'application/pdf'
+                : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+            header('Content-Type: ' . $mimeType);
+
+            header(
+                'Content-Disposition: attachment; filename="' .
+                str_replace(
+                    '"',
+                    '',
+                    basename($resume['original_filename'])
+                ) .
+                '"'
+            );
+
+            header('Content-Length: ' . filesize($filePath));
+            header('X-Content-Type-Options: nosniff');
+
+            readfile($filePath);
+            exit;
+
+        } catch (Throwable $e) {
+
+            error_log($e->getMessage());
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Unable to download resume'
+            ]);
+        }
+    }
 
 
     // ========================================
     // COMPANY: DOWNLOAD APPLICANT RESUME
-    // GET /api/company/applications/resume?id=1
     // ========================================
 
     public static function downloadApplicantResume(): void
@@ -864,11 +1021,11 @@ public static function downloadResume(): void
             session_start();
         }
 
-        // Only company administrators can access applicant resumes.
         if (
             !isset($_SESSION['user_id']) ||
             ($_SESSION['role'] ?? '') !== 'COMPANY_ADMIN'
         ) {
+
             http_response_code(403);
 
             echo json_encode([
@@ -886,6 +1043,7 @@ public static function downloadResume(): void
         );
 
         if (!$applicationId || $applicationId <= 0) {
+
             http_response_code(422);
 
             echo json_encode([
@@ -897,14 +1055,9 @@ public static function downloadResume(): void
         }
 
         try {
+
             $db = Database::connect();
 
-            /*
-             * Security checks:
-             * 1. Application must exist.
-             * 2. Internship must belong to the logged-in company.
-             * 3. Resume must belong to the applicant.
-             */
             $stmt = $db->prepare(
                 "SELECT
                     rv.resume_id,
@@ -932,8 +1085,8 @@ public static function downloadResume(): void
 
             $resume = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            // Do not reveal whether another company's application exists.
             if (!$resume) {
+
                 http_response_code(404);
 
                 echo json_encode([
@@ -944,7 +1097,6 @@ public static function downloadResume(): void
                 return;
             }
 
-            // Resolve the protected storage directory.
             $storageDirectory = realpath(
                 dirname(__DIR__) . '/storage/resumes'
             );
@@ -953,7 +1105,6 @@ public static function downloadResume(): void
                 dirname(__DIR__) . '/' . $resume['file_path']
             );
 
-            // Prevent path traversal and unauthorized file access.
             if (
                 !$storageDirectory ||
                 !$filePath ||
@@ -964,6 +1115,7 @@ public static function downloadResume(): void
                 !is_file($filePath) ||
                 !is_readable($filePath)
             ) {
+
                 http_response_code(404);
 
                 echo json_encode([
@@ -974,15 +1126,19 @@ public static function downloadResume(): void
                 return;
             }
 
-            // Allow only supported resume formats.
             $fileType = strtoupper($resume['file_type']);
 
             if ($fileType === 'PDF') {
+
                 $mimeType = 'application/pdf';
+
             } elseif ($fileType === 'DOCX') {
+
                 $mimeType =
                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
             } else {
+
                 http_response_code(415);
 
                 echo json_encode([
@@ -993,21 +1149,28 @@ public static function downloadResume(): void
                 return;
             }
 
-            // Sanitize the original filename for download headers.
-            $filename = basename($resume['original_filename']);
-            $filename = preg_replace('/[\r\n"]/', '', $filename);
+            $filename = basename(
+                $resume['original_filename']
+            );
+
+            $filename = preg_replace(
+                '/[\r\n"]/',
+                '',
+                $filename
+            );
 
             if ($filename === '') {
                 $filename = 'applicant-resume.' .
                     strtolower($fileType);
             }
 
-            // Download response.
             header('Content-Type: ' . $mimeType);
+
             header(
                 'Content-Disposition: attachment; filename="' .
                 $filename . '"'
             );
+
             header('Content-Length: ' . filesize($filePath));
             header('X-Content-Type-Options: nosniff');
             header('Cache-Control: no-store, private');
@@ -1017,6 +1180,7 @@ public static function downloadResume(): void
             exit;
 
         } catch (Throwable $e) {
+
             error_log($e->getMessage());
 
             http_response_code(500);
@@ -1027,5 +1191,4 @@ public static function downloadResume(): void
             ]);
         }
     }
-
 }

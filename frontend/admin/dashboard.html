@@ -10,9 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -130,6 +128,18 @@
         .activity-icon {
             color: #5965c5;
             font-size: 20px;
+            min-width: 25px;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .loading-text {
+            color: #888;
+            font-size: 14px;
         }
 
         @media(max-width: 900px) {
@@ -166,9 +176,7 @@
         }
 
         @media(max-width: 576px) {
-            .main-content {
-                padding: 15px;
-            }
+            .main-content { padding: 15px; }
 
             .topbar {
                 align-items: flex-start;
@@ -176,9 +184,7 @@
                 flex-direction: column;
             }
 
-            .welcome-card {
-                padding: 22px;
-            }
+            .welcome-card { padding: 22px; }
         }
     </style>
 </head>
@@ -187,7 +193,6 @@
 
     <!-- Sidebar -->
     <div class="sidebar">
-
         <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
 
         <a href="dashboard.html" class="active">
@@ -221,7 +226,6 @@
         <a href="../index.html">
             <i class="bi bi-box-arrow-right"></i> Logout
         </a>
-
     </div>
 
     <!-- Main Content -->
@@ -258,7 +262,7 @@
                         <i class="bi bi-people"></i>
                     </div>
                     <p class="text-muted mb-1">Total Students</p>
-                    <h3>1,250</h3>
+                    <h3 id="totalStudents">--</h3>
                     <small class="text-success">Registered students</small>
                 </div>
             </div>
@@ -269,7 +273,7 @@
                         <i class="bi bi-building"></i>
                     </div>
                     <p class="text-muted mb-1">Total Companies</p>
-                    <h3>85</h3>
+                    <h3 id="totalCompanies">--</h3>
                     <small class="text-success">Registered companies</small>
                 </div>
             </div>
@@ -280,8 +284,8 @@
                         <i class="bi bi-briefcase"></i>
                     </div>
                     <p class="text-muted mb-1">Active Internships</p>
-                    <h3>142</h3>
-                    <small class="text-success">Available opportunities</small>
+                    <h3 id="activeInternships">--</h3>
+                    <small class="text-success">Published opportunities</small>
                 </div>
             </div>
 
@@ -291,7 +295,7 @@
                         <i class="bi bi-file-earmark-check"></i>
                     </div>
                     <p class="text-muted mb-1">Total Applications</p>
-                    <h3>3,480</h3>
+                    <h3 id="totalApplications">--</h3>
                     <small class="text-success">Applications submitted</small>
                 </div>
             </div>
@@ -305,46 +309,9 @@
                 <div class="content-card">
                     <h5 class="fw-bold mb-3">Recent Platform Activities</h5>
 
-                    <div class="activity-item">
-                        <div class="activity-icon">
-                            <i class="bi bi-person-plus-fill"></i>
-                        </div>
-                        <div>
-                            <strong>New Student Registered</strong>
-                            <p class="text-muted mb-0">A new student joined InternBridge.</p>
-                        </div>
+                    <div id="recentActivities">
+                        <p class="loading-text">Loading recent activities...</p>
                     </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">
-                            <i class="bi bi-building-add"></i>
-                        </div>
-                        <div>
-                            <strong>New Company Registered</strong>
-                            <p class="text-muted mb-0">A company created a new account.</p>
-                        </div>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">
-                            <i class="bi bi-briefcase-fill"></i>
-                        </div>
-                        <div>
-                            <strong>New Internship Posted</strong>
-                            <p class="text-muted mb-0">A new internship opportunity was posted.</p>
-                        </div>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">
-                            <i class="bi bi-patch-check-fill"></i>
-                        </div>
-                        <div>
-                            <strong>Certificate Submitted</strong>
-                            <p class="text-muted mb-0">A certificate is waiting for verification.</p>
-                        </div>
-                    </div>
-
                 </div>
             </div>
 
@@ -367,7 +334,6 @@
                     <a href="reports.html" class="btn btn-outline-primary w-100">
                         <i class="bi bi-bar-chart"></i> View Reports
                     </a>
-
                 </div>
             </div>
 
@@ -375,6 +341,188 @@
 
     </div>
 
+    <script>
+        const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, function (char) {
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                }[char];
+            });
+        }
+
+        function formatDate(value) {
+            if (!value) return "";
+
+            const date = new Date(String(value).replace(" ", "T"));
+
+            if (isNaN(date.getTime())) {
+                return escapeHTML(value);
+            }
+
+            return date.toLocaleString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        async function fetchAdminAPI(endpoint) {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to load dashboard data.");
+            }
+
+            return result.data || {};
+        }
+
+        async function loadOverview() {
+            try {
+                const data = await fetchAdminAPI("/admin/dashboard/overview");
+
+                document.getElementById("totalStudents").textContent =
+                    Number(data.users?.students ?? 0).toLocaleString("en-IN");
+
+                document.getElementById("totalCompanies").textContent =
+                    Number(data.companies?.total ?? 0).toLocaleString("en-IN");
+
+                document.getElementById("activeInternships").textContent =
+                    Number(data.internships?.published ?? 0).toLocaleString("en-IN");
+
+                document.getElementById("totalApplications").textContent =
+                    Number(data.applications?.total ?? 0).toLocaleString("en-IN");
+
+            } catch (error) {
+                console.error("Dashboard overview error:", error);
+
+                document.getElementById("totalStudents").textContent = "Error";
+                document.getElementById("totalCompanies").textContent = "Error";
+                document.getElementById("activeInternships").textContent = "Error";
+                document.getElementById("totalApplications").textContent = "Error";
+            }
+        }
+
+        function createActivity(icon, title, description, date, sortDate) {
+            return {
+                icon,
+                title,
+                description,
+                date: formatDate(date),
+                sortDate: date ? new Date(String(date).replace(" ", "T")).getTime() : 0
+            };
+        }
+
+        async function loadRecentActivities() {
+            const container = document.getElementById("recentActivities");
+
+            try {
+                const data = await fetchAdminAPI("/admin/dashboard/recent-activity?limit=10");
+
+                const activities = [];
+
+                // Student and company registrations
+                (data.recent_registrations || []).forEach(item => {
+                    const isStudent = item.role === "STUDENT";
+
+                    activities.push(createActivity(
+                        isStudent ? "bi-person-plus-fill" : "bi-building-add",
+                        isStudent ? "New Student Registered" : "New Company Registered",
+                        `${item.full_name || "User"} registered on InternBridge.`,
+                        item.created_at
+                    ));
+                });
+
+                // Recent applications
+                (data.recent_applications || []).forEach(item => {
+                    activities.push(createActivity(
+                        "bi-briefcase-fill",
+                        "New Application Submitted",
+                        `${item.student_name || "Student"} applied for ${item.internship_title || "an internship"} at ${item.company_name || "a company"}.`,
+                        item.applied_at
+                    ));
+                });
+
+                // Admin audit activities
+                (data.recent_admin_activity || []).forEach(item => {
+                    const details = item.details;
+                    let description = item.action || "Admin activity";
+
+                    if (details && typeof details === "object") {
+                        const detailText = Object.values(details)
+                            .filter(value => typeof value === "string" || typeof value === "number")
+                            .slice(0, 3)
+                            .join(" · ");
+
+                        if (detailText) {
+                            description += " — " + detailText;
+                        }
+                    }
+
+                    activities.push(createActivity(
+                        "bi-shield-check",
+                        item.action || "Admin Activity",
+                        description,
+                        item.created_at
+                    ));
+                });
+
+                activities.sort((a, b) => b.sortDate - a.sortDate);
+
+                const latestActivities = activities.slice(0, 8);
+
+                if (latestActivities.length === 0) {
+                    container.innerHTML = `
+                        <p class="text-muted mb-0">No platform activities available yet.</p>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = latestActivities.map(item => `
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="bi ${escapeHTML(item.icon)}"></i>
+                        </div>
+                        <div>
+                            <strong>${escapeHTML(item.title)}</strong>
+                            <p class="text-muted mb-0">${escapeHTML(item.description)}</p>
+                            <div class="activity-time">${escapeHTML(item.date)}</div>
+                        </div>
+                    </div>
+                `).join("");
+
+            } catch (error) {
+                console.error("Recent activities error:", error);
+
+                container.innerHTML = `
+                    <p class="text-danger mb-0">
+                        Unable to load recent activities.
+                        ${escapeHTML(error.message)}
+                    </p>
+                `;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadOverview();
+            loadRecentActivities();
+        });
+    </script>
+
 </body>
 </html>
-

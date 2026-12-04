@@ -18,12 +18,7 @@ class AdminVerificationController
             empty($_SESSION['user_id']) ||
             ($_SESSION['role'] ?? '') !== 'SUPER_ADMIN'
         ) {
-            self::respond(
-                403,
-                false,
-                'Super Admin access required.'
-            );
-
+            self::respond(403, false, 'Super Admin access required.');
             return null;
         }
 
@@ -101,9 +96,6 @@ class AdminVerificationController
 
     /**
      * GET /api/admin/companies
-     *
-     * Optional query:
-     * ?status=PENDING
      */
     public static function getCompanies(): void
     {
@@ -114,9 +106,7 @@ class AdminVerificationController
         }
 
         try {
-            $status = strtoupper(
-                trim($_GET['status'] ?? '')
-            );
+            $status = strtoupper(trim($_GET['status'] ?? ''));
 
             $allowedStatuses = [
                 '',
@@ -174,7 +164,9 @@ class AdminVerificationController
                 $params[] = $status;
             }
 
-            $sql .= " ORDER BY c.created_at DESC, c.company_id DESC";
+            $sql .= "
+                ORDER BY c.created_at DESC, c.company_id DESC
+            ";
 
             $stmt = $db->prepare($sql);
             $stmt->execute($params);
@@ -204,10 +196,6 @@ class AdminVerificationController
 
     /**
      * GET /api/admin/verification-documents
-     *
-     * Optional query:
-     * ?status=PENDING
-     * ?company_id=2
      */
     public static function getDocuments(): void
     {
@@ -218,9 +206,7 @@ class AdminVerificationController
         }
 
         try {
-            $status = strtoupper(
-                trim($_GET['status'] ?? '')
-            );
+            $status = strtoupper(trim($_GET['status'] ?? ''));
 
             $allowedStatuses = [
                 '',
@@ -355,9 +341,7 @@ class AdminVerificationController
             $db = Database::connect();
 
             $stmt = $db->prepare(
-                "SELECT
-                    original_filename,
-                    file_path
+                "SELECT original_filename, file_path
                  FROM company_verification_documents
                  WHERE document_id = ?
                  LIMIT 1"
@@ -487,12 +471,6 @@ class AdminVerificationController
 
     /**
      * PUT /api/admin/verification-documents/review?id=1
-     *
-     * JSON:
-     * {
-     *   "status": "APPROVED",
-     *   "review_notes": "Document reviewed successfully."
-     * }
      */
     public static function reviewDocument(): void
     {
@@ -518,13 +496,9 @@ class AdminVerificationController
 
         $input = self::getJsonInput();
 
-        $status = strtoupper(
-            trim($input['status'] ?? '')
-        );
+        $status = strtoupper(trim($input['status'] ?? ''));
 
-        $reviewNotes = trim(
-            $input['review_notes'] ?? ''
-        );
+        $reviewNotes = trim($input['review_notes'] ?? '');
 
         if (!in_array($status, ['APPROVED', 'REJECTED'], true)) {
             self::respond(
@@ -558,10 +532,7 @@ class AdminVerificationController
             $db->beginTransaction();
 
             $stmt = $db->prepare(
-                "SELECT
-                    document_id,
-                    company_id,
-                    verification_status
+                "SELECT document_id, company_id, verification_status
                  FROM company_verification_documents
                  WHERE document_id = ?
                  FOR UPDATE"
@@ -656,11 +627,11 @@ class AdminVerificationController
     /**
      * PUT /api/admin/companies/verify?id=2
      *
-     * JSON:
-     * {
-     *   "status": "APPROVED",
-     *   "review_notes": "Company verification completed."
-     * }
+     * Allows:
+     * PENDING  -> APPROVED or REJECTED
+     * REJECTED -> APPROVED (after an approved document exists)
+     *
+     * APPROVED companies cannot be reviewed again.
      */
     public static function verifyCompany(): void
     {
@@ -686,13 +657,9 @@ class AdminVerificationController
 
         $input = self::getJsonInput();
 
-        $status = strtoupper(
-            trim($input['status'] ?? '')
-        );
+        $status = strtoupper(trim($input['status'] ?? ''));
 
-        $reviewNotes = trim(
-            $input['review_notes'] ?? ''
-        );
+        $reviewNotes = trim($input['review_notes'] ?? '');
 
         if (!in_array($status, ['APPROVED', 'REJECTED'], true)) {
             self::respond(
@@ -747,16 +714,63 @@ class AdminVerificationController
                 return;
             }
 
-            if ($company['verification_status'] !== 'PENDING') {
+            /*
+             * PENDING companies can be approved or rejected.
+             * REJECTED companies can be approved again.
+             * Already APPROVED companies cannot be reviewed again.
+             */
+            $allowedPreviousStatuses = ['PENDING'];
+
+            if ($status === 'APPROVED') {
+                $allowedPreviousStatuses[] = 'REJECTED';
+            }
+
+            if (
+                !in_array(
+                    $company['verification_status'],
+                    $allowedPreviousStatuses,
+                    true
+                )
+            ) {
                 $db->rollBack();
 
                 self::respond(
                     409,
                     false,
-                    'Only pending companies can be reviewed.'
+                    'This company cannot be reviewed from its current status.'
                 );
                 return;
             }
+
+            /*
+             * Before approving a company, verify that at least one
+             * company verification document has been approved.
+             */
+            if ($status === 'APPROVED') {
+                $documentStmt = $db->prepare(
+                    "SELECT COUNT(*)
+                     FROM company_verification_documents
+                     WHERE company_id = ?
+                       AND verification_status = 'APPROVED'"
+                );
+
+                $documentStmt->execute([$companyId]);
+
+                $approvedDocumentCount = (int) $documentStmt->fetchColumn();
+
+                if ($approvedDocumentCount < 1) {
+                    $db->rollBack();
+
+                    self::respond(
+                        409,
+                        false,
+                        'Company must have at least one approved verification document.'
+                    );
+                    return;
+                }
+            }
+
+            $previousStatus = $company['verification_status'];
 
             $stmt = $db->prepare(
                 "UPDATE companies
@@ -777,7 +791,7 @@ class AdminVerificationController
                 (int) $companyId,
                 [
                     'company_name' => $company['company_name'],
-                    'previous_status' => $company['verification_status'],
+                    'previous_status' => $previousStatus,
                     'new_status' => $status,
                     'review_notes' => $reviewNotes
                 ]
@@ -792,6 +806,7 @@ class AdminVerificationController
                 [
                     'company_id' => (int) $companyId,
                     'company_name' => $company['company_name'],
+                    'previous_status' => $previousStatus,
                     'verification_status' => $status,
                     'reviewed_by' => $adminId,
                     'review_notes' => $reviewNotes

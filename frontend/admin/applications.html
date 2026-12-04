@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,9 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -69,6 +68,7 @@
         .student-avatar {
             width: 40px;
             height: 40px;
+            min-width: 40px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -83,27 +83,15 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
+            display: inline-block;
         }
 
-        .under-review {
-            background: #fff0cc;
-            color: #9a6800;
-        }
-
-        .shortlisted {
-            background: #d8f5e5;
-            color: #16834b;
-        }
-
-        .rejected {
-            background: #ffe0e0;
-            color: #c0392b;
-        }
-
-        .selected {
-            background: #dce8ff;
-            color: #2455a4;
-        }
+        .applied { background: #e8eaff; color: #414da5; }
+        .under-review { background: #fff0cc; color: #9a6800; }
+        .shortlisted { background: #d8f5e5; color: #16834b; }
+        .rejected { background: #ffe0e0; color: #c0392b; }
+        .selected { background: #dce8ff; color: #2455a4; }
+        .withdrawn { background: #eeeeee; color: #666; }
 
         .table th {
             color: #666;
@@ -114,6 +102,34 @@
         .table td {
             vertical-align: middle;
             white-space: nowrap;
+        }
+
+        .detail-label {
+            color: #777;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-section {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+
+        .history-item {
+            border-left: 3px solid #5146a5;
+            padding: 5px 0 12px 15px;
+            margin-left: 5px;
+        }
+
+        .pagination-info {
+            color: #777;
+            font-size: 13px;
         }
 
         @media(max-width: 900px) {
@@ -127,9 +143,7 @@
                 text-align: center;
             }
 
-            .sidebar h3 i {
-                font-size: 25px;
-            }
+            .sidebar h3 i { font-size: 25px; }
 
             .sidebar a {
                 text-align: center;
@@ -137,9 +151,7 @@
                 padding: 13px 5px;
             }
 
-            .sidebar a i {
-                font-size: 20px;
-            }
+            .sidebar a i { font-size: 20px; }
 
             .main-content {
                 margin-left: 75px;
@@ -149,18 +161,14 @@
         }
 
         @media(max-width: 576px) {
-            .main-content {
-                padding: 15px;
-            }
+            .main-content { padding: 15px; }
         }
     </style>
 </head>
 
 <body>
 
-<!-- Sidebar -->
 <div class="sidebar">
-
     <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
 
     <a href="dashboard.html">
@@ -191,13 +199,11 @@
         <i class="bi bi-bar-chart"></i> Reports
     </a>
 
-    <a href="../index.html">
+    <a href="#" id="logoutLink">
         <i class="bi bi-box-arrow-right"></i> Logout
     </a>
-
 </div>
 
-<!-- Main Content -->
 <div class="main-content">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -219,28 +225,28 @@
         <div class="col-sm-3">
             <div class="stat-card">
                 <p class="text-muted mb-1">Total Applications</p>
-                <h3 class="fw-bold" id="totalCount">3</h3>
+                <h3 class="fw-bold" id="totalCount">0</h3>
             </div>
         </div>
 
         <div class="col-sm-3">
             <div class="stat-card">
                 <p class="text-muted mb-1">Under Review</p>
-                <h3 class="fw-bold text-warning" id="reviewCount">1</h3>
+                <h3 class="fw-bold text-warning" id="reviewCount">0</h3>
             </div>
         </div>
 
         <div class="col-sm-3">
             <div class="stat-card">
                 <p class="text-muted mb-1">Shortlisted</p>
-                <h3 class="fw-bold text-success" id="shortlistedCount">1</h3>
+                <h3 class="fw-bold text-success" id="shortlistedCount">0</h3>
             </div>
         </div>
 
         <div class="col-sm-3">
             <div class="stat-card">
                 <p class="text-muted mb-1">Rejected</p>
-                <h3 class="fw-bold text-danger" id="rejectedCount">1</h3>
+                <h3 class="fw-bold text-danger" id="rejectedCount">0</h3>
             </div>
         </div>
 
@@ -250,11 +256,9 @@
     <div class="page-card">
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
             <h5 class="fw-bold mb-0">Application Records</h5>
 
             <div class="d-flex gap-2 flex-wrap">
-
                 <input
                     type="text"
                     class="form-control"
@@ -263,21 +267,27 @@
                     style="max-width: 230px;"
                 >
 
-                <select class="form-select" id="statusFilter" style="max-width: 170px;">
+                <select class="form-select" id="statusFilter" style="max-width: 180px;">
                     <option value="all">All Status</option>
-                    <option value="Under Review">Under Review</option>
-                    <option value="Shortlisted">Shortlisted</option>
-                    <option value="Rejected">Rejected</option>
-                    <option value="Selected">Selected</option>
+                    <option value="APPLIED">Applied</option>
+                    <option value="UNDER_REVIEW">Under Review</option>
+                    <option value="SHORTLISTED">Shortlisted</option>
+                    <option value="SELECTED">Selected</option>
+                    <option value="REJECTED">Rejected</option>
+                    <option value="WITHDRAWN">Withdrawn</option>
                 </select>
-
             </div>
         </div>
 
+        <div id="loadingMessage" class="text-center py-4 text-muted">
+            <div class="spinner-border spinner-border-sm text-primary"></div>
+            Loading applications...
+        </div>
+
+        <div id="errorMessage" class="alert alert-danger d-none"></div>
+
         <div class="table-responsive">
-
             <table class="table table-hover align-middle">
-
                 <thead>
                     <tr>
                         <th>STUDENT</th>
@@ -289,178 +299,843 @@
                     </tr>
                 </thead>
 
-                <tbody id="applicationTable">
-
-                    <tr data-status="Under Review"
-                        data-email="arun@gmail.com"
-                        data-description="Arun applied for the Frontend Developer internship at Tech Solutions.">
-
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="student-avatar">AK</div>
-                                <strong>Arun Kumar</strong>
-                            </div>
-                        </td>
-
-                        <td>Frontend Developer Intern</td>
-                        <td>Tech Solutions</td>
-                        <td>10 Nov 2026</td>
-
-                        <td>
-                            <span class="status-badge under-review">Under Review</span>
-                        </td>
-
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"
-                                onclick="viewApplication(this)">
-                                View
-                            </button>
-                        </td>
-
-                    </tr>
-
-                    <tr data-status="Shortlisted"
-                        data-email="priya@gmail.com"
-                        data-description="Priya applied for the Python Developer internship at Innovate Labs.">
-
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="student-avatar">PS</div>
-                                <strong>Priya Sharma</strong>
-                            </div>
-                        </td>
-
-                        <td>Python Developer Intern</td>
-                        <td>Innovate Labs</td>
-                        <td>09 Nov 2026</td>
-
-                        <td>
-                            <span class="status-badge shortlisted">Shortlisted</span>
-                        </td>
-
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"
-                                onclick="viewApplication(this)">
-                                View
-                            </button>
-                        </td>
-
-                    </tr>
-
-                    <tr data-status="Rejected"
-                        data-email="rahul@gmail.com"
-                        data-description="Rahul applied for the UI/UX Designer internship at Creative Studio.">
-
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="student-avatar">RK</div>
-                                <strong>Rahul Kumar</strong>
-                            </div>
-                        </td>
-
-                        <td>UI/UX Designer Intern</td>
-                        <td>Creative Studio</td>
-                        <td>08 Nov 2026</td>
-
-                        <td>
-                            <span class="status-badge rejected">Rejected</span>
-                        </td>
-
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"
-                                onclick="viewApplication(this)">
-                                View
-                            </button>
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
+                <tbody id="applicationTable"></tbody>
             </table>
+        </div>
 
-            <p id="noResults" class="text-center text-muted mt-3" style="display:none;">
-                No applications found.
-            </p>
+        <p id="noResults" class="text-center text-muted mt-3 d-none">
+            No applications found.
+        </p>
 
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+            <span class="pagination-info" id="paginationInfo">
+                Showing 0 applications
+            </span>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" id="previousPage" disabled>
+                    <i class="bi bi-chevron-left"></i> Previous
+                </button>
+
+                <button class="btn btn-outline-primary btn-sm" id="nextPage" disabled>
+                    Next <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
         </div>
 
     </div>
 
-    <div class="alert alert-info mt-4">
-        <i class="bi bi-info-circle"></i>
-        These are sample demo records. Actual applications will be loaded from the
-        database after backend integration.
-    </div>
-
 </div>
+
+<!-- Application Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-file-earmark-text text-primary"></i>
+                    Application Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body" id="detailsContent">
+                Loading details...
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+                <button type="button" class="btn btn-primary d-none" id="openStatusModal">
+                    <i class="bi bi-pencil-square"></i> Update Status
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Admin Status Update Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Administrative Status Update</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Admin can move an eligible application to Under Review or Rejected.
+                    Remarks are mandatory.
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">New Status</label>
+                    <select class="form-select" id="newApplicationStatus">
+                        <option value="UNDER_REVIEW">Under Review</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Remarks</label>
+                    <textarea
+                        class="form-control"
+                        id="adminRemarks"
+                        rows="4"
+                        maxlength="5000"
+                        placeholder="Enter the reason for this administrative action..."
+                        required
+                    ></textarea>
+                    <small class="text-muted">Maximum 5000 characters.</small>
+                </div>
+
+                <div id="statusError" class="alert alert-danger d-none"></div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-primary" id="saveStatusButton">
+                    <span id="saveStatusText">Update Status</span>
+                    <span id="saveStatusSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
 
-    const searchInput = document.getElementById("searchInput");
-    const statusFilter = document.getElementById("statusFilter");
+const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
 
-    function filterApplications() {
+const searchInput = document.getElementById("searchInput");
+const statusFilter = document.getElementById("statusFilter");
+const applicationTable = document.getElementById("applicationTable");
 
-        const searchValue = searchInput.value.toLowerCase();
-        const selectedStatus = statusFilter.value;
+const detailsModal = new bootstrap.Modal(document.getElementById("detailsModal"));
+const statusModal = new bootstrap.Modal(document.getElementById("statusModal"));
 
-        const rows = document.querySelectorAll("#applicationTable tr");
+let allApplications = [];
+let filteredApplications = [];
+let currentPage = 1;
+const pageSize = 10;
 
-        let visibleCount = 0;
+let selectedApplicationId = null;
+let selectedApplication = null;
 
-        rows.forEach(function(row) {
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
 
-            const rowText = row.innerText.toLowerCase();
-            const rowStatus = row.dataset.status;
+function formatStatus(status) {
+    const labels = {
+        APPLIED: "Applied",
+        UNDER_REVIEW: "Under Review",
+        SHORTLISTED: "Shortlisted",
+        SELECTED: "Selected",
+        REJECTED: "Rejected",
+        WITHDRAWN: "Withdrawn"
+    };
 
-            const matchesSearch = rowText.includes(searchValue);
+    return labels[status] || status || "Unknown";
+}
 
-            const matchesStatus =
-                selectedStatus === "all" ||
-                selectedStatus === rowStatus;
+function statusClass(status) {
+    const classes = {
+        APPLIED: "applied",
+        UNDER_REVIEW: "under-review",
+        SHORTLISTED: "shortlisted",
+        SELECTED: "selected",
+        REJECTED: "rejected",
+        WITHDRAWN: "withdrawn"
+    };
 
-            if (matchesSearch && matchesStatus) {
-                row.style.display = "";
-                visibleCount++;
-            } else {
-                row.style.display = "none";
-            }
+    return classes[status] || "applied";
+}
 
+function formatDate(dateValue) {
+    if (!dateValue) return "—";
+
+    const date = new Date(String(dateValue).replace(" ", "T"));
+
+    if (isNaN(date.getTime())) return dateValue;
+
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function getInitials(name) {
+    return String(name || "NA")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part.charAt(0).toUpperCase())
+        .join("");
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(API_BASE + url, {
+        credentials: "include",
+        ...options,
+        headers: {
+            ...(options.headers || {})
+        }
+    });
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error("Server returned an invalid response.");
+    }
+
+    if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Request failed.");
+    }
+
+    return result;
+}
+
+async function loadApplications() {
+    const loadingMessage = document.getElementById("loadingMessage");
+    const errorMessage = document.getElementById("errorMessage");
+
+    loadingMessage.classList.remove("d-none");
+    errorMessage.classList.add("d-none");
+
+    applicationTable.innerHTML = "";
+
+    try {
+        let page = 1;
+        let totalPages = 1;
+        let records = [];
+
+        do {
+            const result = await apiRequest(
+                `/admin/applications?page=${page}&limit=100`
+            );
+
+            const data = result.data || {};
+
+            records = records.concat(data.applications || []);
+            totalPages = Number(data.pagination?.total_pages || 1);
+
+            page++;
+
+        } while (page <= totalPages);
+
+        allApplications = records;
+
+        updateStatistics();
+        applyFilters();
+
+    } catch (error) {
+        errorMessage.textContent = error.message;
+        errorMessage.classList.remove("d-none");
+
+        document.getElementById("noResults").classList.remove("d-none");
+        document.getElementById("noResults").textContent =
+            "Unable to load applications. Please check your admin login and try again.";
+
+    } finally {
+        loadingMessage.classList.add("d-none");
+    }
+}
+
+function updateStatistics() {
+    document.getElementById("totalCount").textContent =
+        allApplications.length;
+
+    document.getElementById("reviewCount").textContent =
+        allApplications.filter(app =>
+            app.application_status === "UNDER_REVIEW"
+        ).length;
+
+    document.getElementById("shortlistedCount").textContent =
+        allApplications.filter(app =>
+            app.application_status === "SHORTLISTED"
+        ).length;
+
+    document.getElementById("rejectedCount").textContent =
+        allApplications.filter(app =>
+            app.application_status === "REJECTED"
+        ).length;
+}
+
+function applyFilters() {
+    const searchValue = searchInput.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+
+    filteredApplications = allApplications.filter(app => {
+        const searchableText = [
+            app.application_id,
+            app.student_name,
+            app.student_email,
+            app.internship_title,
+            app.company_name,
+            app.application_status
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(searchValue);
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            app.application_status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    currentPage = 1;
+    renderApplications();
+}
+
+function renderApplications() {
+    applicationTable.innerHTML = "";
+
+    const startIndex = (currentPage - 1) * pageSize;
+
+    const pageRecords = filteredApplications.slice(
+        startIndex,
+        startIndex + pageSize
+    );
+
+    document.getElementById("noResults").classList.toggle(
+        "d-none",
+        filteredApplications.length !== 0
+    );
+
+    pageRecords.forEach(app => {
+        const status = app.application_status || "APPLIED";
+        const studentName = app.student_name || "Unknown Student";
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="student-avatar">
+                        ${escapeHTML(getInitials(studentName))}
+                    </div>
+                    <div>
+                        <strong>${escapeHTML(studentName)}</strong>
+                        <div class="small text-muted">
+                            ID: ${escapeHTML(app.application_id)}
+                        </div>
+                    </div>
+                </div>
+            </td>
+
+            <td>${escapeHTML(app.internship_title || "—")}</td>
+            <td>${escapeHTML(app.company_name || "—")}</td>
+            <td>${escapeHTML(formatDate(app.applied_at))}</td>
+
+            <td>
+                <span class="status-badge ${statusClass(status)}">
+                    ${escapeHTML(formatStatus(status))}
+                </span>
+            </td>
+
+            <td>
+                <button class="btn btn-sm btn-outline-primary view-button">
+                    <i class="bi bi-eye"></i> View
+                </button>
+            </td>
+        `;
+
+        row.querySelector(".view-button").addEventListener("click", () => {
+            viewApplication(app.application_id);
         });
 
-        document.getElementById("noResults").style.display =
-            visibleCount === 0 ? "block" : "none";
+        applicationTable.appendChild(row);
+    });
 
-    }
+    const total = filteredApplications.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-    searchInput.addEventListener("input", filterApplications);
-    statusFilter.addEventListener("change", filterApplications);
+    const showingFrom = total === 0 ? 0 : startIndex + 1;
+    const showingTo = Math.min(startIndex + pageSize, total);
 
-    function viewApplication(button) {
+    document.getElementById("paginationInfo").textContent =
+        `Showing ${showingFrom}-${showingTo} of ${total} applications`;
 
-        const row = button.closest("tr");
+    document.getElementById("previousPage").disabled = currentPage <= 1;
+    document.getElementById("nextPage").disabled = currentPage >= totalPages;
+}
 
-        const student = row.cells[0].innerText.trim();
-        const internship = row.cells[1].innerText;
-        const company = row.cells[2].innerText;
-        const appliedDate = row.cells[3].innerText;
-        const status = row.dataset.status;
-        const email = row.dataset.email;
-        const description = row.dataset.description;
+async function viewApplication(applicationId) {
+    selectedApplicationId = applicationId;
+    selectedApplication = null;
 
-        alert(
-            "Application Details\n\n" +
-            "Student: " + student + "\n" +
-            "Email: " + email + "\n" +
-            "Internship: " + internship + "\n" +
-            "Company: " + company + "\n" +
-            "Applied Date: " + appliedDate + "\n" +
-            "Status: " + status + "\n\n" +
-            description
+    document.getElementById("detailsContent").innerHTML = `
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary"></div>
+            <p class="text-muted mt-2">Loading application details...</p>
+        </div>
+    `;
+
+    document.getElementById("openStatusModal").classList.add("d-none");
+
+    detailsModal.show();
+
+    try {
+        const result = await apiRequest(
+            `/admin/applications/view?id=${encodeURIComponent(applicationId)}`
         );
 
+        selectedApplication = result.data;
+        renderApplicationDetails(selectedApplication);
+
+    } catch (error) {
+        document.getElementById("detailsContent").innerHTML = `
+            <div class="alert alert-danger">${escapeHTML(error.message)}</div>
+        `;
     }
+}
+
+function renderApplicationDetails(app) {
+    const status = app.application_status || "APPLIED";
+
+    // REJECTED is now restorable. Only SELECTED and WITHDRAWN are final.
+    const finalStatuses = ["SELECTED", "WITHDRAWN"];
+    const canUpdate = !finalStatuses.includes(status);
+
+    const updateButton = document.getElementById("openStatusModal");
+
+    updateButton.classList.toggle("d-none", !canUpdate);
+
+    // Change button label for rejected applications.
+    updateButton.innerHTML = status === "REJECTED"
+        ? '<i class="bi bi-arrow-counterclockwise"></i> Restore to Under Review'
+        : '<i class="bi bi-pencil-square"></i> Update Status';
+
+    const history = app.status_history || [];
+    const attempts = app.assessment_attempts || [];
+
+    const historyHTML = history.length
+        ? history.map(item => `
+            <div class="history-item">
+                <strong>${escapeHTML(formatStatus(item.new_status))}</strong>
+
+                <div class="small text-muted">
+                    ${escapeHTML(formatDate(item.changed_at))}
+                    ${item.changed_by_name
+                        ? " · " + escapeHTML(item.changed_by_name)
+                        : ""}
+                    ${item.changed_by_role
+                        ? " (" + escapeHTML(item.changed_by_role) + ")"
+                        : ""}
+                </div>
+
+                ${item.remarks
+                    ? `<div class="small mt-1">${escapeHTML(item.remarks)}</div>`
+                    : ""}
+            </div>
+        `).join("")
+        : `<p class="text-muted">No status history available.</p>`;
+
+    const assessmentHTML = attempts.length
+        ? attempts.map(attempt => `
+            <div class="border rounded p-3 mb-2">
+                <strong>${escapeHTML(attempt.assessment_title || "Assessment")}</strong>
+
+                <div class="small text-muted mt-1">
+                    Status: ${escapeHTML(attempt.attempt_status || "—")}
+                </div>
+
+                <div class="small mt-1">
+                    Score: ${escapeHTML(attempt.score ?? "Not evaluated")}
+                    / ${escapeHTML(attempt.total_marks ?? "—")}
+                </div>
+
+                <div class="small text-muted">
+                    Passing Marks: ${escapeHTML(attempt.passing_marks ?? "—")}
+                </div>
+
+                <div class="small text-muted">
+                    Submitted: ${escapeHTML(formatDate(attempt.submitted_at))}
+                </div>
+            </div>
+        `).join("")
+        : `<p class="text-muted">No assessment attempts found.</p>`;
+
+    document.getElementById("detailsContent").innerHTML = `
+
+        <div class="detail-section">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <div class="detail-label">Application ID</div>
+                    <div class="detail-value">#${escapeHTML(app.application_id)}</div>
+                </div>
+
+                <div>
+                    <div class="detail-label">Application Status</div>
+                    <span class="status-badge ${statusClass(status)}">
+                        ${escapeHTML(formatStatus(status))}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-person text-primary"></i> Student Information
+            </h6>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="detail-label">Full Name</div>
+                    <div class="detail-value">${escapeHTML(app.student_name)}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">${escapeHTML(app.student_email)}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Phone</div>
+                    <div class="detail-value">${escapeHTML(app.student_phone || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Account Status</div>
+                    <div class="detail-value">${escapeHTML(app.student_account_status || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">College</div>
+                    <div class="detail-value">${escapeHTML(app.college_name || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Degree</div>
+                    <div class="detail-value">${escapeHTML(app.degree || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value">${escapeHTML(app.department || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Graduation Year</div>
+                    <div class="detail-value">${escapeHTML(app.graduation_year || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Location</div>
+                    <div class="detail-value">
+                        ${escapeHTML([app.current_city, app.current_state].filter(Boolean).join(", ") || "—")}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-briefcase text-primary"></i> Internship Information
+            </h6>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="detail-label">Internship Title</div>
+                    <div class="detail-value">${escapeHTML(app.internship_title)}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Company</div>
+                    <div class="detail-value">${escapeHTML(app.company_name)}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Work Mode</div>
+                    <div class="detail-value">${escapeHTML(app.work_mode || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Employment Type</div>
+                    <div class="detail-value">${escapeHTML(app.employment_type || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Compensation</div>
+                    <div class="detail-value">
+                        ${escapeHTML(app.compensation_type || "—")}
+                        ${app.compensation_amount
+                            ? " · " + escapeHTML(app.compensation_amount)
+                            : ""}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Duration</div>
+                    <div class="detail-value">
+                        ${app.duration_weeks
+                            ? escapeHTML(app.duration_weeks) + " weeks"
+                            : "—"}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Company Verification</div>
+                    <div class="detail-value">${escapeHTML(app.verification_status || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Internship Status</div>
+                    <div class="detail-value">${escapeHTML(app.internship_status || "—")}</div>
+                </div>
+
+                <div class="col-12">
+                    <div class="detail-label">Internship Description</div>
+                    <div>${escapeHTML(app.internship_description || "—")}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-file-earmark-text text-primary"></i> Resume Information
+            </h6>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="detail-label">Resume File</div>
+                    <div class="detail-value">${escapeHTML(app.resume_filename || "No resume attached")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">File Type</div>
+                    <div class="detail-value">${escapeHTML(app.resume_file_type || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Resume Analysis Status</div>
+                    <div class="detail-value">${escapeHTML(app.resume_analysis_status || "—")}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Resume Uploaded</div>
+                    <div class="detail-value">${escapeHTML(formatDate(app.resume_uploaded_at))}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-calendar-check text-primary"></i> Application Information
+            </h6>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="detail-label">Applied Date</div>
+                    <div class="detail-value">${escapeHTML(formatDate(app.applied_at))}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Last Updated</div>
+                    <div class="detail-value">${escapeHTML(formatDate(app.updated_at))}</div>
+                </div>
+
+                <div class="col-12">
+                    <div class="detail-label">Cover Letter</div>
+                    <div>${escapeHTML(app.cover_letter || "No cover letter provided.")}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-clock-history text-primary"></i> Status History
+            </h6>
+            ${historyHTML}
+        </div>
+
+        <div>
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-journal-check text-primary"></i> Assessment Results
+            </h6>
+            ${assessmentHTML}
+        </div>
+    `;
+}
+
+// Open status update modal.
+document.getElementById("openStatusModal").addEventListener("click", function() {
+    if (!selectedApplication) return;
+
+    const currentStatus = selectedApplication.application_status;
+
+    const statusSelect = document.getElementById("newApplicationStatus");
+    const remarksField = document.getElementById("adminRemarks");
+    const errorBox = document.getElementById("statusError");
+
+    remarksField.value = "";
+    errorBox.classList.add("d-none");
+
+    // Rejected applications can ONLY be restored to Under Review.
+    if (currentStatus === "REJECTED") {
+        statusSelect.innerHTML = `
+            <option value="UNDER_REVIEW">Under Review (Restore)</option>
+        `;
+
+        document.getElementById("saveStatusText").textContent =
+            "Restore Application";
+
+    } else {
+        statusSelect.innerHTML = `
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="REJECTED">Rejected</option>
+        `;
+
+        statusSelect.value =
+            currentStatus === "UNDER_REVIEW"
+                ? "REJECTED"
+                : "UNDER_REVIEW";
+
+        document.getElementById("saveStatusText").textContent =
+            "Update Status";
+    }
+
+    detailsModal.hide();
+    statusModal.show();
+});
+
+// Save administrative status update or restoration.
+document.getElementById("saveStatusButton").addEventListener("click", async function() {
+    if (!selectedApplicationId || !selectedApplication) return;
+
+    const newStatus = document.getElementById("newApplicationStatus").value;
+    const remarks = document.getElementById("adminRemarks").value.trim();
+
+    const errorBox = document.getElementById("statusError");
+
+    if (!remarks) {
+        errorBox.textContent = "Please enter remarks.";
+        errorBox.classList.remove("d-none");
+        return;
+    }
+
+    const button = document.getElementById("saveStatusButton");
+    const saveText = document.getElementById("saveStatusText");
+    const spinner = document.getElementById("saveStatusSpinner");
+
+    button.disabled = true;
+    spinner.classList.remove("d-none");
+    errorBox.classList.add("d-none");
+
+    const isRestoration =
+        selectedApplication.application_status === "REJECTED" &&
+        newStatus === "UNDER_REVIEW";
+
+    saveText.textContent = isRestoration
+        ? "Restoring..."
+        : "Updating...";
+
+    try {
+        await apiRequest(
+            `/admin/applications/status?id=${encodeURIComponent(selectedApplicationId)}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    application_status: newStatus,
+                    remarks: remarks
+                })
+            }
+        );
+
+        statusModal.hide();
+
+        await loadApplications();
+
+        alert(
+            isRestoration
+                ? "Application restored to Under Review successfully!"
+                : "Application status updated successfully."
+        );
+
+        await viewApplication(selectedApplicationId);
+
+    } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.classList.remove("d-none");
+
+    } finally {
+        button.disabled = false;
+        spinner.classList.add("d-none");
+
+        saveText.textContent = isRestoration
+            ? "Restore Application"
+            : "Update Status";
+    }
+});
+
+// Pagination.
+document.getElementById("previousPage").addEventListener("click", function() {
+    if (currentPage > 1) {
+        currentPage--;
+        renderApplications();
+    }
+});
+
+document.getElementById("nextPage").addEventListener("click", function() {
+    const totalPages = Math.ceil(filteredApplications.length / pageSize);
+
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderApplications();
+    }
+});
+
+// Search and filter.
+searchInput.addEventListener("input", applyFilters);
+statusFilter.addEventListener("change", applyFilters);
+
+// Logout.
+document.getElementById("logoutLink").addEventListener("click", async function(event) {
+    event.preventDefault();
+
+    try {
+        await fetch(API_BASE + "/logout", {
+            method: "POST",
+            credentials: "include"
+        });
+    } catch (error) {
+        console.error("Logout error:", error);
+    }
+
+    localStorage.removeItem("user");
+    window.location.href = "../login.html";
+});
+
+// Initial load.
+loadApplications();
 
 </script>
 

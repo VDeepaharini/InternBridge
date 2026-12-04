@@ -104,10 +104,6 @@ class CertificateController
                 continue;
             }
 
-            // Match complete skill names, ignoring case.
-            // This avoids matching short skills inside
-            // unrelated words.
-
             $pattern = '~(?<![\p{L}\p{N}])'
                 . preg_quote($skillName, '~')
                 . '(?![\p{L}\p{N}])~iu';
@@ -127,6 +123,224 @@ class CertificateController
         }
 
         return $matchedSkills;
+    }
+
+    // ========================================
+    // AUTOMATIC ISSUER AND TITLE EXTRACTION
+    // ========================================
+
+    private static function extractCertificateDetails(
+        string $extractedText
+    ): array {
+
+        $issuerName = null;
+        $certificateTitle = null;
+
+        // Normalize OCR text.
+        $lines = preg_split(
+            '/\r\n|\r|\n/',
+            $extractedText
+        );
+
+        $cleanLines = [];
+
+        foreach ($lines as $line) {
+
+            $line = trim(
+                preg_replace('/\s+/', ' ', $line)
+            );
+
+            if ($line !== '') {
+                $cleanLines[] = $line;
+            }
+        }
+
+        // Common certificate text to ignore.
+        $ignoredPatterns = [
+            '/^certificate\b/i',
+            '/^this certificate\b/i',
+            '/^presented to\b/i',
+            '/^awarded to\b/i',
+            '/^proudly presented\b/i',
+            '/^for successfully\b/i',
+            '/^successfully completed\b/i',
+            '/^authorized signatory\b/i',
+            '/^authorised signatory\b/i',
+            '/^signature\b/i',
+            '/^date\b/i',
+            '/^issued on\b/i',
+            '/^certificate number\b/i',
+            '/^verification\b/i',
+            '/^sample only\b/i',
+            '/^not an official certificate\b/i',
+            '/^internship training program\b/i'
+        ];
+
+        // STEP 1: Find explicitly labelled issuer.
+        $issuerLabels = [
+            'issuer',
+            'issued by',
+            'organization',
+            'organisation',
+            'company',
+            'institution',
+            'provider'
+        ];
+
+        foreach ($cleanLines as $line) {
+
+            $labels = implode('|', array_map(
+                fn($label) => preg_quote($label, '/'),
+                $issuerLabels
+            ));
+
+            if (preg_match(
+                '/^(?:' . $labels . ')\s*[:\-]\s*(.+)$/i',
+                $line,
+                $matches
+            )) {
+
+                $candidate = trim($matches[1]);
+
+                if ($candidate !== '') {
+                    $issuerName = $candidate;
+                    break;
+                }
+            }
+        }
+
+        // STEP 2: Detect organization name automatically.
+        if ($issuerName === null) {
+
+            $organizationKeywords = [
+                'technologies',
+                'technology',
+                'tech',
+                'solutions',
+                'systems',
+                'software',
+                'services',
+                'company',
+                'corporation',
+                'corporate',
+                'institute',
+                'university',
+                'college',
+                'academy',
+                'foundation',
+                'limited',
+                'ltd',
+                'inc',
+                'llp',
+                'pvt',
+                'school',
+                'organisation',
+                'organization',
+                'industries',
+                'consultancy',
+                'consultants',
+                'labs',
+                'laboratories',
+                'group'
+            ];
+
+            foreach ($cleanLines as $line) {
+
+                $isIgnored = false;
+
+                foreach ($ignoredPatterns as $pattern) {
+                    if (preg_match($pattern, $line)) {
+                        $isIgnored = true;
+                        break;
+                    }
+                }
+
+                if ($isIgnored) {
+                    continue;
+                }
+
+                // Ignore very long sentences.
+                if (str_word_count($line) > 8) {
+                    continue;
+                }
+
+                // Ignore lines containing only numbers.
+                if (preg_match('/^[\d\s\/.,-]+$/', $line)) {
+                    continue;
+                }
+
+                foreach ($organizationKeywords as $keyword) {
+
+                    $pattern = '/\b'
+                        . preg_quote($keyword, '/')
+                        . '\b/i';
+
+                    if (preg_match($pattern, $line)) {
+
+                        $issuerName = trim($line);
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        // STEP 3: Fallback for organization names without suffixes.
+        // Look near the beginning of the certificate.
+        if ($issuerName === null) {
+
+            $checkedLines = 0;
+
+            foreach ($cleanLines as $line) {
+
+                if ($checkedLines >= 5) {
+                    break;
+                }
+
+                $checkedLines++;
+
+                $isIgnored = false;
+
+                foreach ($ignoredPatterns as $pattern) {
+                    if (preg_match($pattern, $line)) {
+                        $isIgnored = true;
+                        break;
+                    }
+                }
+
+                if ($isIgnored) {
+                    continue;
+                }
+
+                // Avoid selecting personal names or long sentences.
+                if (
+                    str_word_count($line) <= 4 &&
+                    strlen($line) >= 3 &&
+                    !preg_match('/\d{2,}/', $line)
+                ) {
+                    $issuerName = trim($line);
+                    break;
+                }
+            }
+        }
+
+        // STEP 4: Extract certificate title.
+        foreach ($cleanLines as $line) {
+
+            if (preg_match(
+                '/^(CERTIFICATE OF [A-Z ]+|CERTIFICATE)$/i',
+                $line,
+                $matches
+            )) {
+
+                $certificateTitle = trim($matches[1]);
+                break;
+            }
+        }
+
+        return [
+            'issuer_name' => $issuerName,
+            'certificate_title' => $certificateTitle
+        ];
     }
 
     // ========================================
@@ -166,8 +380,6 @@ class CertificateController
             return;
         }
 
-        // Maximum file size: 10 MB
-
         $maxSize = 10 * 1024 * 1024;
 
         if ($file['size'] <= 0 || $file['size'] > $maxSize) {
@@ -206,7 +418,6 @@ class CertificateController
         }
 
         // Validate actual MIME type.
-
         $finfo = new finfo(FILEINFO_MIME_TYPE);
 
         $mimeType = $finfo->file($file['tmp_name']);
@@ -241,8 +452,6 @@ class CertificateController
         try {
             $db = Database::connect();
 
-            // Store outside the public directory.
-
             $storageDirectory = dirname(__DIR__)
                 . '/storage/certificates';
 
@@ -256,8 +465,7 @@ class CertificateController
                 );
             }
 
-            // Generate a random filename.
-
+            // Generate random filename.
             $storedFilename = bin2hex(random_bytes(24))
                 . '.' . $extension;
 
@@ -279,7 +487,6 @@ class CertificateController
                 . $storedFilename;
 
             // Send certificate to Python OCR service.
-
             $aiService = new CertificateAIService();
 
             $aiResult = $aiService->analyzeCertificate(
@@ -297,36 +504,18 @@ class CertificateController
             }
 
             // Extract issuer and certificate title.
+            $certificateDetails = self::extractCertificateDetails(
+                $extractedText
+            );
 
-            $issuerName = null;
-            $certificateTitle = null;
+            $issuerName = $certificateDetails['issuer_name'];
 
-            if (
-                preg_match(
-                    '/^Issuer\s*:\s*(.+)$/im',
-                    $extractedText,
-                    $matches
-                )
-            ) {
-                $issuerName = trim($matches[1]);
-            }
-
-            if (
-                preg_match(
-                    '/^(CERTIFICATE OF [A-Z ]+|CERTIFICATE)$/im',
-                    $extractedText,
-                    $matches
-                )
-            ) {
-                $certificateTitle = trim($matches[1]);
-            }
+            $certificateTitle = $certificateDetails['certificate_title'];
 
             // Begin database transaction.
-
             $db->beginTransaction();
 
             // Save certificate record.
-
             $insert = $db->prepare(
                 "INSERT INTO certificates (
                     student_id,
@@ -362,7 +551,6 @@ class CertificateController
             $certificateId = (int) $db->lastInsertId();
 
             // Automatically match OCR text with master skills.
-
             $matchedSkills = self::mapCertificateSkills(
                 $db,
                 $certificateId,
@@ -370,7 +558,6 @@ class CertificateController
             );
 
             // Commit certificate and skill mappings.
-
             $db->commit();
 
             http_response_code(201);
@@ -399,8 +586,6 @@ class CertificateController
             }
 
             error_log($e->getMessage());
-
-            // Remove stored file if processing fails.
 
             if (
                 $storedPath !== null &&
@@ -549,8 +734,7 @@ class CertificateController
                 return;
             }
 
-            // Retrieve skills mapped to this certificate.
-
+            // Retrieve matched skills.
             $skillStmt = $pdo->prepare(
                 "SELECT
                     s.skill_id,
@@ -676,7 +860,6 @@ class CertificateController
             }
 
             // Delete relationship records first.
-
             $deleteMappings = $pdo->prepare(
                 "DELETE FROM certificate_skills
                  WHERE certificate_id = ?"
@@ -685,7 +868,6 @@ class CertificateController
             $deleteMappings->execute([$certificateId]);
 
             // Delete certificate database record.
-
             $delete = $pdo->prepare(
                 "DELETE FROM certificates
                  WHERE certificate_id = ?
@@ -706,7 +888,6 @@ class CertificateController
             $pdo->commit();
 
             // Delete physical file after database commit.
-
             $fileDeleted = @unlink($realFilePath);
 
             http_response_code(200);

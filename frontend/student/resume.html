@@ -10,9 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -21,7 +19,6 @@
             color: #263451;
         }
 
-        /* Same Student Dashboard Sidebar */
         .sidebar {
             width: 250px;
             min-height: 100vh;
@@ -60,11 +57,8 @@
             color: white;
         }
 
-        .sidebar a i {
-            font-size: 19px;
-        }
+        .sidebar a i { font-size: 19px; }
 
-        /* Main Content */
         .main-content {
             margin-left: 250px;
             width: calc(100% - 250px);
@@ -72,9 +66,7 @@
             padding: 30px;
         }
 
-        .topbar {
-            margin-bottom: 30px;
-        }
+        .topbar { margin-bottom: 30px; }
 
         .topbar h2 {
             font-size: 25px;
@@ -82,7 +74,6 @@
             color: #1b2d53;
         }
 
-        /* Page Header */
         .page-header {
             background: linear-gradient(110deg, #2458bd, #6846c4);
             color: white;
@@ -91,7 +82,6 @@
             margin-bottom: 25px;
         }
 
-        /* Cards */
         .upload-card,
         .resume-card,
         .analysis-card {
@@ -108,6 +98,11 @@
             border-radius: 14px;
             padding: 45px 20px;
             text-align: center;
+        }
+
+        .upload-area.drag-over {
+            background: #e8efff;
+            border-color: #6846c4;
         }
 
         .upload-icon {
@@ -135,6 +130,11 @@
             color: white;
         }
 
+        .upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .resume-icon {
             font-size: 45px;
             color: #315dc2;
@@ -145,9 +145,11 @@
             background: #f4f6fc;
             border-radius: 10px;
             margin-bottom: 12px;
+            overflow-wrap: anywhere;
         }
 
         .status {
+            display: inline-block;
             background: #fff3cd;
             color: #856404;
             padding: 7px 12px;
@@ -155,7 +157,25 @@
             font-size: 13px;
         }
 
-        /* Responsive */
+        .status.completed {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status.failed {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .analysis-list {
+            padding-left: 22px;
+            margin-bottom: 0;
+        }
+
+        .analysis-list li {
+            margin-bottom: 7px;
+        }
+
         @media(max-width: 900px) {
             .sidebar {
                 width: 75px;
@@ -168,9 +188,7 @@
                 padding: 0;
             }
 
-            .brand i {
-                font-size: 25px;
-            }
+            .brand i { font-size: 25px; }
 
             .sidebar a {
                 justify-content: center;
@@ -178,9 +196,7 @@
                 padding: 13px 8px;
             }
 
-            .sidebar a i {
-                font-size: 21px;
-            }
+            .sidebar a i { font-size: 21px; }
 
             .main-content {
                 margin-left: 75px;
@@ -190,13 +206,8 @@
         }
 
         @media(max-width: 576px) {
-            .main-content {
-                padding: 15px;
-            }
-
-            .page-header {
-                padding: 22px;
-            }
+            .main-content { padding: 15px; }
+            .page-header { padding: 22px; }
 
             .upload-card,
             .resume-card,
@@ -209,274 +220,1130 @@
 
 <body>
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+<aside class="sidebar">
 
-        <div class="brand">
-            <i class="bi bi-briefcase-fill"></i> InternBridge
-        </div>
+    <div class="brand">
+        <i class="bi bi-briefcase-fill"></i> InternBridge
+    </div>
 
-        <a href="dashboard.html">
-            <i class="bi bi-grid"></i> Dashboard
-        </a>
+    <a href="dashboard.html">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
 
-        <a href="profile.html">
-            <i class="bi bi-person"></i> My Profile
-        </a>
+    <a href="profile.html">
+        <i class="bi bi-person"></i> My Profile
+    </a>
 
-        <a href="resume.html" class="active">
-            <i class="bi bi-file-earmark-person"></i> Resume
-        </a>
+    <a href="resume.html" class="active">
+        <i class="bi bi-file-earmark-person"></i> Resume
+    </a>
 
-        <a href="certificates.html">
-            <i class="bi bi-patch-check"></i> Certificates
-        </a>
+    <a href="certificates.html">
+        <i class="bi bi-patch-check"></i> Certificates
+    </a>
 
-        <a href="internships.html">
-            <i class="bi bi-search"></i> Find Internships
-        </a>
+    <a href="internships.html">
+        <i class="bi bi-search"></i> Find Internships
+    </a>
 
-        <a href="applications.html">
-            <i class="bi bi-send"></i> My Applications
-        </a>
+    <a href="applications.html">
+        <i class="bi bi-send"></i> My Applications
+    </a>
 
-        <a href="assessment.html">
-            <i class="bi bi-journal-check"></i> Assessments
-        </a>
+    <a href="assessment.html">
+        <i class="bi bi-journal-check"></i> Assessments
+    </a>
 
-        <a href="../index.html">
-            <i class="bi bi-box-arrow-right"></i> Logout
-        </a>
+    <a href="../index.html">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
 
-    </aside>
+</aside>
 
-    <!-- Main Content -->
-    <main class="main-content">
 
-        <div class="topbar">
-            <h2>My Resume</h2>
-            <small class="text-muted">Upload and manage your professional resume.</small>
-        </div>
+<main class="main-content">
 
-        <!-- Header -->
-        <div class="page-header">
-            <h2>
-                <i class="bi bi-file-earmark-person me-2"></i>
-                My Resume
-            </h2>
+    <div class="topbar">
+        <h2>My Resume</h2>
+        <small class="text-muted">Upload and manage your professional resume.</small>
+    </div>
 
-            <p class="mb-0">
-                Upload your resume and showcase your skills to companies.
+    <div class="page-header">
+        <h2>
+            <i class="bi bi-file-earmark-person me-2"></i>
+            My Resume
+        </h2>
+
+        <p class="mb-0">
+            Upload your resume and showcase your skills to companies.
+        </p>
+    </div>
+
+
+    <!-- Upload Section -->
+
+    <div class="upload-card">
+
+        <h4 class="section-title">Upload Your Resume</h4>
+
+        <div class="upload-area" id="uploadArea">
+
+            <i class="bi bi-cloud-arrow-up upload-icon"></i>
+
+            <h5 class="mt-3">Drag and drop your resume here</h5>
+
+            <p class="text-muted">
+                or click below to browse your files
             </p>
-        </div>
 
-        <!-- Upload Section -->
-        <div class="upload-card">
+            <input
+                type="file"
+                id="resumeFile"
+                accept=".pdf,.docx"
+                hidden
+            >
 
-            <h4 class="section-title">Upload Your Resume</h4>
+            <button
+                type="button"
+                class="upload-btn"
+                id="chooseButton"
+            >
+                <i class="bi bi-upload me-2"></i>
+                Choose Resume
+            </button>
 
-            <div class="upload-area">
+            <p class="text-muted mt-3 mb-0">
+                Supported formats: PDF, DOCX | Maximum size: 5 MB
+            </p>
 
-                <i class="bi bi-cloud-arrow-up upload-icon"></i>
+            <p id="fileMessage" class="mt-3 mb-0"></p>
 
-                <h5 class="mt-3">Drag and drop your resume here</h5>
+            <div id="selectedFileActions" class="d-none mt-3">
 
-                <p class="text-muted">
-                    or click below to browse your files
-                </p>
-
-                <input type="file"
-                       id="resumeFile"
-                       accept=".pdf,.doc,.docx"
-                       hidden>
-
-                <button type="button"
-                        class="upload-btn"
-                        onclick="document.getElementById('resumeFile').click()">
-                    <i class="bi bi-upload me-2"></i>
-                    Choose Resume
+                <button
+                    type="button"
+                    class="btn btn-success me-2"
+                    id="uploadButton"
+                >
+                    <i class="bi bi-cloud-upload me-1"></i>
+                    Upload Resume
                 </button>
 
-                <p class="text-muted mt-3 mb-0">
-                    Supported formats: PDF, DOC, DOCX | Maximum size: 5 MB
-                </p>
-
-                <p id="fileMessage" class="mt-3"></p>
+                <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    id="cancelButton"
+                >
+                    Cancel
+                </button>
 
             </div>
 
         </div>
 
-        <!-- Uploaded Resume -->
-        <div class="resume-card">
+    </div>
 
-            <h4 class="section-title">Uploaded Resume</h4>
 
-            <div id="resumeDetails" class="text-center text-muted py-3">
-                <i class="bi bi-file-earmark-x display-4"></i>
-                <p class="mt-2">No resume uploaded yet.</p>
-            </div>
+    <!-- Uploaded Resume -->
 
-            <div id="resumeActions" class="d-none">
+    <div class="resume-card">
 
-                <div class="d-flex align-items-center gap-3 flex-wrap">
+        <h4 class="section-title">Uploaded Resume</h4>
 
-                    <i class="bi bi-file-earmark-pdf resume-icon"></i>
+        <div id="resumeDetails" class="text-center text-muted py-3">
 
-                    <div class="flex-grow-1">
-                        <h6 id="fileName" class="mb-1"></h6>
-                        <small id="fileSize" class="text-muted"></small>
-                    </div>
+            <i class="bi bi-file-earmark-x display-4"></i>
 
-                    <button type="button"
-                            class="btn btn-outline-primary"
-                            onclick="previewResume()">
-                        <i class="bi bi-eye me-1"></i> Preview
-                    </button>
+            <p class="mt-2">No resume uploaded yet.</p>
 
-                    <button type="button"
-                            class="btn btn-outline-danger"
-                            onclick="removeResume()">
-                        <i class="bi bi-trash me-1"></i> Remove
-                    </button>
+        </div>
+
+        <div id="resumeActions" class="d-none">
+
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                <i class="bi bi-file-earmark-pdf resume-icon"></i>
+
+                <div class="flex-grow-1">
+
+                    <h6 id="fileName" class="mb-1"></h6>
+
+                    <small id="fileSize" class="text-muted"></small>
+
+                    <br>
+
+                    <small id="uploadedDate" class="text-muted"></small>
+
+                    <br>
+
+                    <span id="resumeStatus" class="status mt-2">
+                        Awaiting Analysis
+                    </span>
 
                 </div>
 
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    id="previewButton"
+                >
+                    <i class="bi bi-eye me-1"></i>
+                    Preview
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-outline-success"
+                    id="downloadButton"
+                >
+                    <i class="bi bi-download me-1"></i>
+                    Download
+                </button>
+
             </div>
 
         </div>
 
-        <!-- AI Analysis -->
-        <div class="analysis-card">
+    </div>
+    
+    <!-- Resume History -->
 
-            <h4 class="section-title">
-                <i class="bi bi-robot me-2"></i>
-                AI Resume Analysis
-            </h4>
+<div class="resume-card">
 
-            <p class="text-muted">
-                Your resume will be analysed to identify skills,
-                education and areas for improvement.
-            </p>
+    <h4 class="section-title">
+        <i class="bi bi-clock-history me-2"></i>
+        Resume History
+    </h4>
 
-            <div class="analysis-item">
-                <h6>
-                    <i class="bi bi-lightbulb me-2"></i>
-                    Skills Identification
-                </h6>
+    <div id="resumeHistory" class="text-muted text-center py-3">
+        Loading resume history...
+    </div>
 
-                <p class="text-muted mb-0">
-                    Skills extracted from your resume will appear here.
-                </p>
+</div>
+
+    <!-- AI Analysis -->
+
+    <div class="analysis-card">
+
+        <h4 class="section-title">
+            <i class="bi bi-robot me-2"></i>
+            AI Resume Analysis
+        </h4>
+
+        <p class="text-muted">
+            Your resume is analysed to identify skills,
+            education, experience and projects.
+        </p>
+
+        <div class="analysis-item">
+
+            <h6>
+                <i class="bi bi-lightbulb me-2"></i>
+                Skills Identification
+            </h6>
+
+            <div id="skillsResult" class="text-muted">
+                Skills extracted from your resume will appear here.
             </div>
-
-            <div class="analysis-item">
-                <h6>
-                    <i class="bi bi-mortarboard me-2"></i>
-                    Education Analysis
-                </h6>
-
-                <p class="text-muted mb-0">
-                    Your educational details will appear here.
-                </p>
-            </div>
-
-            <div class="analysis-item">
-                <h6>
-                    <i class="bi bi-graph-up me-2"></i>
-                    Improvement Suggestions
-                </h6>
-
-                <p class="text-muted mb-0">
-                    Suggestions to improve your resume will appear here.
-                </p>
-            </div>
-
-            <span class="status">
-                <i class="bi bi-clock me-1"></i>
-                Awaiting AI Analysis
-            </span>
 
         </div>
 
-    </main>
+        <div class="analysis-item">
 
-    <script>
+            <h6>
+                <i class="bi bi-mortarboard me-2"></i>
+                Education Analysis
+            </h6>
 
-        let selectedResume = null;
+            <div id="educationResult" class="text-muted">
+                Your educational details will appear here.
+            </div>
 
-        const resumeInput = document.getElementById("resumeFile");
+        </div>
 
-        resumeInput.addEventListener("change", function() {
+        <div class="analysis-item">
 
-            const file = this.files[0];
+            <h6>
+                <i class="bi bi-briefcase me-2"></i>
+                Experience Analysis
+            </h6>
 
-            if (!file) {
-                return;
+            <div id="experienceResult" class="text-muted">
+                Your experience details will appear here.
+            </div>
+
+        </div>
+
+        <div class="analysis-item">
+
+            <h6>
+                <i class="bi bi-kanban me-2"></i>
+                Projects
+            </h6>
+
+            <div id="projectsResult" class="text-muted">
+                Your project details will appear here.
+            </div>
+
+        </div>
+
+        <div class="analysis-item">
+
+            <h6>
+                <i class="bi bi-file-text me-2"></i>
+                Extracted Resume Summary
+            </h6>
+
+            <div id="summaryResult" class="text-muted">
+                Resume summary will appear here.
+            </div>
+
+        </div>
+
+        <span id="analysisStatus" class="status">
+            <i class="bi bi-clock me-1"></i>
+            Awaiting AI Analysis
+        </span>
+
+    </div>
+
+</main>
+
+
+<script>
+
+    // =====================================
+    // API CONFIGURATION
+    // =====================================
+
+    const API_BASE =
+        "http://127.0.0.1/internbridge-git/backend/public/api";
+
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+    let selectedResume = null;
+    let currentResumeId = null;
+    let currentFilename = null;
+
+
+    // =====================================
+    // HTML ELEMENTS
+    // =====================================
+
+    const resumeInput = document.getElementById("resumeFile");
+
+    const uploadArea = document.getElementById("uploadArea");
+
+    const chooseButton = document.getElementById("chooseButton");
+
+    const uploadButton = document.getElementById("uploadButton");
+
+    const cancelButton = document.getElementById("cancelButton");
+
+    const selectedFileActions =
+        document.getElementById("selectedFileActions");
+
+
+    // =====================================
+    // API REQUEST HELPER
+    // =====================================
+
+    async function apiRequest(endpoint, options = {}) {
+
+        const response = await fetch(
+            API_BASE + endpoint,
+            {
+                ...options,
+                credentials: "include"
+            }
+        );
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        if (contentType.includes("application/json")) {
+
+            const result = await response.json();
+
+            if (!response.ok || result.success === false) {
+
+                throw new Error(
+                    result.message || "Something went wrong."
+                );
+
             }
 
-            const allowedTypes = [
-                "application/pdf",
-                "application/msword",
-                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            ];
-
-            if (!allowedTypes.includes(file.type)) {
-                alert("Please upload only PDF, DOC or DOCX files.");
-                this.value = "";
-                return;
-            }
-
-            if (file.size > 5 * 1024 * 1024) {
-                alert("File size must be less than 5 MB.");
-                this.value = "";
-                return;
-            }
-
-            selectedResume = file;
-
-            document.getElementById("fileName").textContent = file.name;
-
-            document.getElementById("fileSize").textContent =
-                (file.size / (1024 * 1024)).toFixed(2) + " MB";
-
-            document.getElementById("resumeDetails").classList.add("d-none");
-
-            document.getElementById("resumeActions").classList.remove("d-none");
-
-            document.getElementById("fileMessage").textContent =
-                "Resume selected successfully!";
-
-        });
-
-        function previewResume() {
-
-            if (!selectedResume) {
-                return;
-            }
-
-            const fileURL = URL.createObjectURL(selectedResume);
-
-            window.open(fileURL, "_blank");
+            return result;
 
         }
 
-        function removeResume() {
+        if (!response.ok) {
+            throw new Error("Request failed. Please try again.");
+        }
+
+        return response;
+
+    }
+
+
+    // =====================================
+    // MESSAGE DISPLAY
+    // =====================================
+
+    function showMessage(message, type = "info") {
+
+        const messageElement =
+            document.getElementById("fileMessage");
+
+        messageElement.textContent = message;
+
+        messageElement.className = "mt-3 mb-0";
+
+        if (type === "success") {
+            messageElement.classList.add("text-success");
+        } else if (type === "error") {
+            messageElement.classList.add("text-danger");
+        } else {
+            messageElement.classList.add("text-muted");
+        }
+
+    }
+
+
+    // =====================================
+    // FILE SELECTION
+    // =====================================
+
+    chooseButton.addEventListener("click", function () {
+
+        resumeInput.click();
+
+    });
+
+
+    resumeInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        validateSelectedFile(file);
+
+    });
+
+
+    function validateSelectedFile(file) {
+
+        const extension =
+            file.name.split(".").pop().toLowerCase();
+
+        if (!["pdf", "docx"].includes(extension)) {
+
+            showMessage(
+                "Please select only PDF or DOCX files.",
+                "error"
+            );
+
+            resumeInput.value = "";
+
+            return;
+
+        }
+
+        if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
+
+            showMessage(
+                "Resume must be between 1 byte and 5 MB.",
+                "error"
+            );
+
+            resumeInput.value = "";
+
+            return;
+
+        }
+
+        selectedResume = file;
+
+        showMessage(
+            file.name + " selected. Click Upload Resume to continue.",
+            "success"
+        );
+
+        selectedFileActions.classList.remove("d-none");
+
+    }
+
+
+    // =====================================
+    // DRAG AND DROP
+    // =====================================
+
+    uploadArea.addEventListener("dragover", function (event) {
+
+        event.preventDefault();
+
+        uploadArea.classList.add("drag-over");
+
+    });
+
+
+    uploadArea.addEventListener("dragleave", function () {
+
+        uploadArea.classList.remove("drag-over");
+
+    });
+
+
+    uploadArea.addEventListener("drop", function (event) {
+
+        event.preventDefault();
+
+        uploadArea.classList.remove("drag-over");
+
+        const file = event.dataTransfer.files[0];
+
+        if (!file) return;
+
+        resumeInput.files = event.dataTransfer.files;
+
+        validateSelectedFile(file);
+
+    });
+
+
+    // =====================================
+    // CANCEL SELECTED FILE
+    // =====================================
+
+    cancelButton.addEventListener("click", function () {
+
+        selectedResume = null;
+
+        resumeInput.value = "";
+
+        selectedFileActions.classList.add("d-none");
+
+        showMessage("Selected file cancelled.");
+
+    });
+
+
+    // =====================================
+    // UPLOAD RESUME
+    // =====================================
+
+    uploadButton.addEventListener("click", uploadResume);
+    console.log("UPLOAD BUTTON EVENT CONNECTED");
+
+
+    async function uploadResume() {
+
+        if (!selectedResume) {
+
+            showMessage(
+                "Please select a resume first.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        const formData = new FormData();
+
+        formData.append("resume", selectedResume);
+
+        uploadButton.disabled = true;
+
+        uploadButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span>Uploading and analysing...';
+
+        try {
+
+            const result = await apiRequest(
+                "/resume/upload",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            showMessage(
+                result.message || "Resume uploaded successfully!",
+                "success"
+            );
 
             selectedResume = null;
 
             resumeInput.value = "";
 
-            document.getElementById("resumeDetails").classList.remove("d-none");
+            selectedFileActions.classList.add("d-none");
 
-            document.getElementById("resumeActions").classList.add("d-none");
+            // Refresh current resume and analysis
+            await loadCurrentResume();
 
-            document.getElementById("fileMessage").textContent =
-                "Resume removed successfully.";
+            await loadResumeAnalysis();
+
+        } catch (error) {
+
+            console.error("Resume upload error:", error);
+
+            showMessage(
+                error.message || "Resume upload failed.",
+                "error"
+            );
+
+        } finally {
+
+            uploadButton.disabled = false;
+
+            uploadButton.innerHTML =
+                '<i class="bi bi-cloud-upload me-1"></i> Upload Resume';
 
         }
 
-    </script>
+    }
+
+
+    // =====================================
+    // LOAD CURRENT RESUME
+    // =====================================
+
+    async function loadCurrentResume() {
+
+        const details =
+            document.getElementById("resumeDetails");
+
+        const actions =
+            document.getElementById("resumeActions");
+
+        try {
+
+            const result = await apiRequest("/resume/current");
+
+            const resume = result.data;
+
+            currentResumeId = Number(resume.resume_id);
+
+            currentFilename = resume.original_filename;
+
+            details.classList.add("d-none");
+
+            actions.classList.remove("d-none");
+
+            document.getElementById("fileName").textContent =
+                resume.original_filename;
+
+            document.getElementById("fileSize").textContent =
+                formatFileSize(resume.file_size);
+
+            document.getElementById("uploadedDate").textContent =
+                resume.uploaded_at
+                    ? "Uploaded: " + resume.uploaded_at
+                    : "";
+
+            const status =
+                document.getElementById("resumeStatus");
+
+            status.textContent = resume.analysis_status;
+
+            status.className = "status mt-2";
+
+            if (resume.analysis_status === "COMPLETED") {
+                status.classList.add("completed");
+            } else if (resume.analysis_status === "FAILED") {
+                status.classList.add("failed");
+            }
+
+        } catch (error) {
+
+            if (
+                error.message.includes("No current resume found")
+            ) {
+
+                currentResumeId = null;
+
+                currentFilename = null;
+
+                actions.classList.add("d-none");
+
+                details.classList.remove("d-none");
+
+                return;
+
+            }
+
+            console.error("Current resume error:", error);
+
+            details.classList.remove("d-none");
+
+            details.innerHTML =
+                '<i class="bi bi-exclamation-circle display-4 text-danger"></i>' +
+                '<p class="mt-2">Unable to load resume. Please check your login.</p>';
+
+        }
+
+    }
+
+
+    // =====================================
+    // LOAD RESUME ANALYSIS
+    // =====================================
+
+    async function loadResumeAnalysis() {
+
+        try {
+
+            const result =
+                await apiRequest("/resume/analysis");
+
+            const analysis = result.data;
+
+            renderList(
+                "skillsResult",
+                analysis.extracted_skills,
+                "No matching skills found in your resume."
+            );
+
+            renderList(
+                "educationResult",
+                analysis.extracted_education,
+                "No education details found."
+            );
+
+            renderList(
+                "experienceResult",
+                analysis.extracted_experience,
+                "No experience details found."
+            );
+
+            renderList(
+                "projectsResult",
+                analysis.extracted_projects,
+                "No project details found."
+            );
+
+            document.getElementById("summaryResult").textContent =
+                analysis.analysis_summary
+                    ? analysis.analysis_summary.substring(0, 1500)
+                    : "No summary available.";
+
+            const status =
+                document.getElementById("analysisStatus");
+
+            status.textContent = "AI Analysis Completed";
+
+            status.className = "status completed";
+
+            status.innerHTML =
+                '<i class="bi bi-check-circle me-1"></i> AI Analysis Completed';
+
+        } catch (error) {
+
+            console.error("Resume analysis error:", error);
+
+            document.getElementById("analysisStatus").textContent =
+                "Awaiting AI Analysis";
+
+        }
+
+    }
+
+
+    // =====================================
+    // DISPLAY ARRAY DATA SAFELY
+    // =====================================
+
+    function renderList(elementId, items, emptyMessage) {
+
+        const container =
+            document.getElementById(elementId);
+
+        container.replaceChildren();
+
+        if (!Array.isArray(items) || items.length === 0) {
+
+            container.textContent = emptyMessage;
+
+            return;
+
+        }
+
+        const list = document.createElement("ul");
+
+        list.className = "analysis-list";
+
+        items.forEach(function (item) {
+
+            const listItem = document.createElement("li");
+
+            listItem.textContent = String(item);
+
+            list.appendChild(listItem);
+
+        });
+
+        container.appendChild(list);
+
+    }
+    
+
+    // =====================================
+// LOAD RESUME HISTORY
+// =====================================
+
+async function loadResumeHistory() {
+
+    const historyContainer =
+        document.getElementById("resumeHistory");
+
+    try {
+
+        const result =
+            await apiRequest("/resume/history");
+
+        const history = result.data;
+
+        historyContainer.replaceChildren();
+
+        if (!Array.isArray(history) || history.length === 0) {
+
+            historyContainer.textContent =
+                "No resume history available.";
+
+            return;
+
+        }
+
+        history.forEach(function (resume) {
+
+            const card = document.createElement("div");
+
+            card.className =
+                "analysis-item d-flex align-items-center justify-content-between flex-wrap gap-3";
+
+            const details = document.createElement("div");
+
+            details.className = "text-start";
+
+            const filename = document.createElement("h6");
+
+            filename.className = "mb-1";
+
+            filename.textContent =
+                resume.original_filename || "Resume";
+
+            const info = document.createElement("small");
+
+            info.className = "text-muted";
+
+            info.textContent =
+                (resume.file_type || "File") +
+                " | " +
+                (resume.uploaded_at || "Date unavailable");
+
+            const status = document.createElement("div");
+
+            status.className = "mt-2";
+
+            const statusBadge = document.createElement("span");
+
+            statusBadge.className = "status";
+
+            statusBadge.textContent =
+                resume.analysis_status || "UNKNOWN";
+
+            if (resume.analysis_status === "COMPLETED") {
+                statusBadge.classList.add("completed");
+            } else if (resume.analysis_status === "FAILED") {
+                statusBadge.classList.add("failed");
+            }
+
+            status.appendChild(statusBadge);
+
+            details.appendChild(filename);
+            details.appendChild(info);
+            details.appendChild(status);
+
+            card.appendChild(details);
+
+            const downloadBtn = document.createElement("button");
+
+            downloadBtn.type = "button";
+
+            downloadBtn.className =
+                "btn btn-outline-success btn-sm";
+
+            downloadBtn.innerHTML =
+                '<i class="bi bi-download me-1"></i> Download';
+
+            downloadBtn.addEventListener("click", function () {
+
+                downloadHistoricalResume(resume.resume_id);
+
+            });
+
+            card.appendChild(downloadBtn);
+
+            historyContainer.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Resume history error:", error);
+
+        historyContainer.textContent =
+            "Unable to load resume history.";
+
+    }
+
+}
+
+
+// =====================================
+// DOWNLOAD HISTORICAL RESUME
+// =====================================
+
+async function downloadHistoricalResume(resumeId) {
+
+    try {
+
+        const response = await fetch(
+            API_BASE + "/resume/download?id=" +
+            encodeURIComponent(resumeId),
+            {
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to download this resume.");
+        }
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download = "resume";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(function () {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+    // =====================================
+    // FILE SIZE FORMAT
+    // =====================================
+
+    function formatFileSize(bytes) {
+
+        const size = Number(bytes);
+
+        if (!Number.isFinite(size)) {
+            return "";
+        }
+
+        return (size / (1024 * 1024)).toFixed(2) + " MB";
+
+    }
+
+
+    // =====================================
+    // DOWNLOAD RESUME
+    // =====================================
+
+    document.getElementById("downloadButton")
+        .addEventListener("click", downloadResume);
+
+
+    async function downloadResume() {
+
+        if (!currentResumeId) {
+
+            showMessage(
+                "No uploaded resume available.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        try {
+
+            const response = await fetch(
+                API_BASE + "/resume/download?id=" +
+                encodeURIComponent(currentResumeId),
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+
+            if (!response.ok) {
+
+                let message = "Resume download failed.";
+
+                try {
+
+                    const errorResult = await response.json();
+
+                    message =
+                        errorResult.message || message;
+
+                } catch (e) {}
+
+                throw new Error(message);
+
+            }
+
+            const blob = await response.blob();
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                currentFilename || "resume";
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+        } catch (error) {
+
+            console.error("Download error:", error);
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    // =====================================
+    // PREVIEW RESUME
+    // =====================================
+
+    document.getElementById("previewButton")
+        .addEventListener("click", previewResume);
+
+
+    async function previewResume() {
+
+        if (!currentResumeId) {
+
+            alert("Please upload a resume first.");
+
+            return;
+
+        }
+
+        const extension =
+            currentFilename.split(".").pop().toLowerCase();
+
+        if (extension !== "pdf") {
+
+            alert(
+                "Browser preview is available for PDF files. Please use Download for DOCX resumes."
+            );
+
+            return;
+
+        }
+
+        // Open a window immediately to avoid popup blocking
+        const previewWindow = window.open("about:blank", "_blank");
+
+        if (!previewWindow) {
+
+            alert("Please allow pop-ups to preview your resume.");
+
+            return;
+
+        }
+
+        try {
+
+            const response = await fetch(
+                API_BASE + "/resume/download?id=" +
+                encodeURIComponent(currentResumeId),
+                {
+                    credentials: "include"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to preview resume.");
+            }
+
+            const blob = await response.blob();
+
+            const url = URL.createObjectURL(blob);
+
+            previewWindow.location.href = url;
+
+            setTimeout(function () {
+                URL.revokeObjectURL(url);
+            }, 60000);
+
+        } catch (error) {
+
+            previewWindow.close();
+
+            alert(error.message);
+
+        }
+
+    }
+
+
+    // =====================================
+    // PAGE INITIALIZATION
+    // =====================================
+
+   async function initializeResumePage() {
+
+    await loadCurrentResume();
+
+    if (currentResumeId) {
+
+        await loadResumeAnalysis();
+
+    }
+
+    await loadResumeHistory();
+
+}
+
+initializeResumePage();
+
+</script>
 
 </body>
 </html>

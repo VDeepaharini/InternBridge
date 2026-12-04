@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Internships | InternBridge</title>
+    <title>Manage Internships - InternBridge</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -21,6 +21,7 @@
             color: #263451;
         }
 
+        /* SAME SIDEBAR AS COMPANY DASHBOARD */
         .sidebar {
             width: 250px;
             min-height: 100vh;
@@ -30,6 +31,7 @@
             padding: 28px 18px;
             color: white;
             background: linear-gradient(180deg, #174ea6, #5536a7);
+            z-index: 1000;
         }
 
         .brand {
@@ -49,6 +51,7 @@
             border-radius: 10px;
             margin-bottom: 9px;
             transition: 0.3s;
+            font-size: 16px;
         }
 
         .sidebar a:hover,
@@ -61,115 +64,261 @@
             font-size: 19px;
         }
 
+        /* SAME MAIN CONTENT LAYOUT AS DASHBOARD */
         .main-content {
             margin-left: 250px;
             padding: 30px;
         }
 
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            gap: 15px;
+        .page-heading {
+            font-size: 32px;
+            font-weight: 600;
+            color: #263451;
         }
 
-        .topbar h2 {
-            font-size: 25px;
-            font-weight: 800;
-            color: #1b2d53;
+        .page-subtitle {
+            font-size: 16px;
         }
 
-        .page-card {
-            background: white;
+        /* SAME WELCOME CARD STYLE */
+        .welcome-card {
+            background: linear-gradient(120deg, #5366c5, #8050b8);
+            color: white;
             border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 4px 18px rgba(30,45,100,0.05);
+            padding: 30px;
             margin-bottom: 25px;
         }
 
-        .section-title {
-            font-size: 20px;
-            font-weight: 800;
-            color: #1b2d53;
-            margin-bottom: 22px;
+        /* SAME STAT CARD STYLE */
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            height: 100%;
         }
 
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background: #eef0ff;
+            color: #5366c5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #263451;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: #6c757d;
+        }
+
+        /* SAME CONTENT CARD STYLE */
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-top: 25px;
+        }
+
+        .section-title {
+            font-size: 21px;
+            font-weight: 700;
+            color: #263451;
+        }
+
+        .section-subtitle {
+            font-size: 15px;
+            color: #6c757d;
+        }
+
+        /* FORM */
         .form-label {
-            font-weight: 650;
-            color: #34415e;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
         }
 
         .form-control,
         .form-select {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
             padding: 11px 13px;
-            border-radius: 9px;
-            border: 1px solid #dce2ee;
+            font-size: 15px;
         }
 
         .form-control:focus,
         .form-select:focus {
-            border-color: #5275d2;
-            box-shadow: 0 0 0 3px rgba(82,117,210,0.12);
+            border-color: #5366c5;
+            box-shadow: 0 0 0 0.2rem rgba(83,102,197,0.15);
         }
 
-        textarea {
-            resize: vertical;
+        textarea.form-control {
+            min-height: 110px;
         }
 
         .primary-btn {
-            background: linear-gradient(110deg, #2458bd, #6846c4);
+            background: #5366c5;
             color: white;
             border: none;
-            border-radius: 9px;
-            padding: 12px 23px;
-            font-weight: 700;
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 15px;
+            font-weight: 600;
         }
 
         .primary-btn:hover {
+            background: #3d4fa8;
             color: white;
-            opacity: 0.9;
         }
 
+        .secondary-btn {
+            background: #eef0ff;
+            color: #5366c5;
+            border: 1px solid #e1e5ff;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .secondary-btn:hover {
+            background: #e1e5ff;
+            color: #3d4fa8;
+        }
+
+        .form-divider {
+            border-top: 1px solid #eee;
+            margin: 24px 0;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        /* INTERNSHIP LIST */
         .internship-card {
-            background: white;
-            border-radius: 14px;
-            padding: 21px;
-            box-shadow: 0 4px 18px rgba(30,45,100,0.05);
+            padding: 20px;
+            border: 1px solid #e9eaf2;
+            border-radius: 13px;
             margin-bottom: 16px;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .internship-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
 
         .internship-card h5 {
-            font-weight: 750;
-            color: #1b2d53;
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #263451;
         }
 
-        .detail-tag {
-            display: inline-block;
-            background: #edf1ff;
-            color: #315dc2;
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 650;
-            margin: 4px 3px 4px 0;
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 13px 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .meta i {
+            color: #5366c5;
         }
 
         .status {
-            background: #e2f8ed;
-            color: #22975a;
+            background: #fff3d9;
+            color: #946200;
             padding: 6px 12px;
             border-radius: 20px;
-            font-size: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status.published {
+            background: #e6f7ed;
+            color: #16834a;
+        }
+
+        .status.closed {
+            background: #f1f1f5;
+            color: #686b78;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-sm-custom {
+            border: 1px solid #e1e3ee;
+            background: white;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-sm-custom:hover {
+            background: #eef0ff;
+        }
+
+        .btn-publish {
+            color: #16804b;
+            border-color: #bde8ce;
+        }
+
+        .btn-delete {
+            color: #d14343;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: #6c757d;
+            font-size: 15px;
+        }
+
+        .empty-state i {
+            font-size: 42px;
+            color: #b7b4e9;
+        }
+
+        .empty-state h5 {
+            color: #263451;
+            margin-top: 13px;
             font-weight: 700;
         }
 
-        .empty-message {
-            color: #8790a5;
+        .loading {
             text-align: center;
-            padding: 25px;
+            color: #6c757d;
+            padding: 30px;
+            font-size: 15px;
         }
 
+        .required {
+            color: #dc3545;
+        }
+
+        /* RESPONSIVE - SAME AS DASHBOARD */
         @media(max-width: 900px) {
             .sidebar {
                 width: 75px;
@@ -205,12 +354,20 @@
                 padding: 15px;
             }
 
-            .topbar h2 {
-                font-size: 20px;
+            .page-heading {
+                font-size: 25px;
             }
 
-            .page-card {
-                padding: 18px;
+            .welcome-card {
+                padding: 22px;
+            }
+
+            .content-card {
+                padding: 17px;
+            }
+
+            .section-title {
+                font-size: 19px;
             }
         }
     </style>
@@ -218,6 +375,7 @@
 
 <body>
 
+    <!-- SAME SIDEBAR AS DASHBOARD -->
     <aside class="sidebar">
 
         <div class="brand">
@@ -244,229 +402,753 @@
             <i class="bi bi-journal-check"></i> Assessments
         </a>
 
-        <a href="../index.html">
+        <a href="../index.html" id="logoutLink">
             <i class="bi bi-box-arrow-right"></i> Logout
         </a>
 
     </aside>
 
-
     <main class="main-content">
 
-        <div class="topbar">
+        <!-- PAGE HEADING -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
             <div>
-                <h2>Manage Internships</h2>
-                <small class="text-muted">Create and manage your internship opportunities.</small>
+                <h2 class="page-heading">Manage Internships</h2>
+                <p class="text-muted page-subtitle mb-0">
+                    Create, manage and publish your internship opportunities.
+                </p>
             </div>
+
+            <div class="stat-icon">
+                <i class="bi bi-briefcase"></i>
+            </div>
+
         </div>
 
+        <!-- WELCOME CARD -->
+        <div class="welcome-card">
+            <h3>Build your next generation workforce! <i class="bi bi-stars"></i></h3>
+            <p class="mb-0">
+                Post internship opportunities and connect with talented students.
+            </p>
+        </div>
 
-        <!-- Post Internship Form -->
+        <!-- STATISTICS -->
+        <div class="row g-3">
 
-        <section class="page-card">
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1 stat-label">Total Internships</p>
+                    <h3 class="stat-number" id="totalCount">0</h3>
+                </div>
+            </div>
 
-            <h3 class="section-title">
-                <i class="bi bi-plus-circle me-2"></i>
-                Post a New Internship
-            </h3>
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-file-earmark"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1 stat-label">Drafts</p>
+                    <h3 class="stat-number" id="draftCount">0</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-globe"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1 stat-label">Published</p>
+                    <h3 class="stat-number" id="publishedCount">0</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-1 stat-label">Company Offices</p>
+                    <h3 class="stat-number" id="officeCount">0</h3>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- POST INTERNSHIP FORM -->
+        <section class="content-card" id="formSection">
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h4 class="section-title" id="formTitle">Post a New Internship</h4>
+                    <p class="section-subtitle text-muted mb-3" id="formSubtitle">
+                        Enter the internship details below. Your internship will be saved as a draft.
+                    </p>
+                </div>
+
+                <span class="badge text-bg-light" id="formMode">NEW INTERNSHIP</span>
+            </div>
 
             <form id="internshipForm">
 
                 <div class="row g-3">
 
-                    <div class="col-md-6">
-                        <label class="form-label">Internship Title</label>
-                        <input type="text" class="form-control"
-                               id="title" placeholder="e.g. Frontend Developer Intern" required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Department / Field</label>
-                        <input type="text" class="form-control"
-                               id="department" placeholder="e.g. Software Development" required>
+                    <div class="col-12">
+                        <label class="form-label">Internship Title <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="title"
+                               maxlength="200" placeholder="e.g. Frontend Developer Intern" required>
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label">Internship Description</label>
+                        <label class="form-label">Description <span class="required">*</span></label>
                         <textarea class="form-control" id="description"
-                                  rows="4" placeholder="Describe the internship responsibilities and requirements..." required></textarea>
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label">Required Skills</label>
-                        <input type="text" class="form-control"
-                               id="skills" placeholder="e.g. HTML, CSS, JavaScript, Bootstrap" required>
-                        <small class="text-muted">Separate skills using commas.</small>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Compensation Type</label>
-                        <select class="form-select" id="compensation" required>
-                            <option value="">Select Compensation</option>
-                            <option>Paid</option>
-                            <option>Unpaid</option>
-                            <option>Stipend</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Employment Type</label>
-                        <select class="form-select" id="employment" required>
-                            <option value="">Select Employment Type</option>
-                            <option>Full-time</option>
-                            <option>Part-time</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Work Mode</label>
-                        <select class="form-select" id="workMode" required>
-                            <option value="">Select Work Mode</option>
-                            <option>Remote</option>
-                            <option>Hybrid</option>
-                            <option>On-site</option>
-                        </select>
+                                  placeholder="Describe the internship opportunity..." required></textarea>
                     </div>
 
                     <div class="col-md-6">
+                        <label class="form-label">Responsibilities</label>
+                        <textarea class="form-control" id="responsibilities"
+                                  placeholder="Describe the intern's responsibilities..."></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Eligibility</label>
+                        <textarea class="form-control" id="eligibility"
+                                  placeholder="Mention eligibility requirements..."></textarea>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Number of Vacancies</label>
+                        <input type="number" class="form-control" id="vacancies"
+                               min="1" max="10000" value="1">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Employment Type <span class="required">*</span></label>
+                        <select class="form-select" id="employmentType" required>
+                            <option value="FULL_TIME">Full-time</option>
+                            <option value="PART_TIME">Part-time</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Work Mode <span class="required">*</span></label>
+                        <select class="form-select" id="workMode" required>
+                            <option value="REMOTE">Remote</option>
+                            <option value="HYBRID">Hybrid</option>
+                            <option value="ON_SITE">On-site</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6" id="officeField">
                         <label class="form-label">Office Location</label>
-                        <input type="text" class="form-control"
-                               id="location" placeholder="e.g. Chennai, Tamil Nadu" required>
+                        <select class="form-select" id="officeId">
+                            <option value="">Loading company offices...</option>
+                        </select>
+                        <small class="text-muted">Required for Hybrid and On-site internships.</small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Duration (Weeks)</label>
+                        <input type="number" class="form-control" id="durationWeeks"
+                               min="1" max="260" placeholder="e.g. 12">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Compensation Type <span class="required">*</span></label>
+                        <select class="form-select" id="compensationType" required>
+                            <option value="PAID">Paid</option>
+                            <option value="UNPAID">Unpaid</option>
+                            <option value="STIPEND">Stipend</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4" id="amountField">
+                        <label class="form-label">Compensation Amount</label>
+                        <input type="number" class="form-control" id="compensationAmount"
+                               min="0" step="0.01" placeholder="e.g. 10000">
+                    </div>
+
+                    <div class="col-md-4" id="periodField">
+                        <label class="form-label">Compensation Period</label>
+                        <select class="form-select" id="compensationPeriod">
+                            <option value="">Select period</option>
+                            <option value="HOURLY">Hourly</option>
+                            <option value="WEEKLY">Weekly</option>
+                            <option value="MONTHLY">Monthly</option>
+                            <option value="TOTAL">Total</option>
+                        </select>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Application Deadline</label>
-                        <input type="date" class="form-control"
-                               id="deadline" required>
-                    </div>
-
-                    <div class="col-12">
-                        <button type="submit" class="primary-btn">
-                            <i class="bi bi-plus-lg me-2"></i>
-                            Post Internship
-                        </button>
+                        <input type="date" class="form-control" id="applicationDeadline">
                     </div>
 
                 </div>
 
-            </form>
+                <div class="form-divider"></div>
 
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                    <button type="button" class="secondary-btn" id="cancelEditBtn" style="display:none;">
+                        Cancel Edit
+                    </button>
+
+                    <button type="reset" class="secondary-btn" id="resetBtn">
+                        <i class="bi bi-arrow-counterclockwise"></i> Clear
+                    </button>
+
+                    <button type="submit" class="primary-btn" id="submitBtn">
+                        <i class="bi bi-plus-circle"></i> Save Internship
+                    </button>
+
+                </div>
+
+            </form>
         </section>
 
+        <!-- INTERNSHIP LIST -->
+        <section class="content-card">
 
-        <!-- Existing Internships -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
-        <section>
+                <div>
+                    <h4 class="section-title mb-1">Your Internships</h4>
+                    <p class="text-muted section-subtitle mb-0">
+                        Manage your existing internship postings.
+                    </p>
+                </div>
 
-            <h3 class="section-title">Your Posted Internships</h3>
+                <button class="secondary-btn" id="refreshBtn" type="button">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+
+            </div>
 
             <div id="internshipList">
-
-                <p class="empty-message" id="emptyMessage">
-                    No internships posted yet. Create your first internship above.
-                </p>
-
+                <div class="loading">
+                    <div class="spinner-border spinner-border-sm me-2"></div>
+                    Loading internships...
+                </div>
             </div>
 
         </section>
 
     </main>
 
+    <!-- TOAST -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="messageToast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto" id="toastTitle">InternBridge</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+    const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
 
-        const internshipForm = document.getElementById("internshipForm");
-        const internshipList = document.getElementById("internshipList");
-        const emptyMessage = document.getElementById("emptyMessage");
+    let internships = [];
+    let offices = [];
+    let editingInternshipId = null;
 
-        // Set minimum deadline as today's date
-        const today = new Date().toISOString().split("T")[0];
-        document.getElementById("deadline").min = today;
+    const form = document.getElementById("internshipForm");
+    const internshipList = document.getElementById("internshipList");
 
-        internshipForm.addEventListener("submit", function(event) {
+    function showMessage(message, type = "success") {
+        document.getElementById("toastTitle").textContent =
+            type === "success" ? "Success" : "Notice";
 
-            event.preventDefault();
+        document.getElementById("toastMessage").textContent = message;
 
-            const title = document.getElementById("title").value.trim();
-            const department = document.getElementById("department").value.trim();
-            const description = document.getElementById("description").value.trim();
-            const skills = document.getElementById("skills").value.trim();
-            const compensation = document.getElementById("compensation").value;
-            const employment = document.getElementById("employment").value;
-            const workMode = document.getElementById("workMode").value;
-            const location = document.getElementById("location").value.trim();
-            const deadline = document.getElementById("deadline").value;
+        const toastElement = document.getElementById("messageToast");
+        toastElement.className = "toast " +
+            (type === "success" ? "text-bg-success" : "text-bg-danger");
 
-            if (!internshipForm.checkValidity()) {
-                internshipForm.reportValidity();
-                return;
+        bootstrap.Toast.getOrCreateInstance(toastElement).show();
+    }
+
+    async function apiRequest(path, options = {}) {
+        const config = {
+            credentials: "include",
+            ...options,
+            headers: {
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...(options.headers || {})
+            }
+        };
+
+        const response = await fetch(`${API_BASE}${path}`, config);
+
+        let result;
+
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("Server returned an invalid response.");
+        }
+
+        if (!response.ok || result.success === false) {
+            throw new Error(result.message || `Request failed (${response.status})`);
+        }
+
+        return result;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function formatValue(value) {
+        if (!value) return "Not specified";
+
+        return String(value)
+            .toLowerCase()
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    function updateStats() {
+        document.getElementById("totalCount").textContent = internships.length;
+
+        document.getElementById("draftCount").textContent =
+            internships.filter(item => item.status === "DRAFT").length;
+
+        document.getElementById("publishedCount").textContent =
+            internships.filter(item => item.status === "PUBLISHED").length;
+
+        document.getElementById("officeCount").textContent = offices.length;
+    }
+
+    async function loadOffices() {
+        const select = document.getElementById("officeId");
+
+        try {
+            const result = await apiRequest("/company/offices");
+            offices = result.data?.offices || [];
+
+            select.innerHTML = '<option value="">Select an office</option>';
+
+            if (offices.length === 0) {
+                select.innerHTML = '<option value="">No company offices found</option>';
             }
 
-            const internshipCard = document.createElement("div");
-            internshipCard.className = "internship-card";
+            offices.forEach(office => {
+                const option = document.createElement("option");
+                option.value = office.office_id;
 
-            const heading = document.createElement("h5");
-            heading.textContent = title;
+                const location = [
+                    office.office_name,
+                    office.city,
+                    office.state,
+                    office.country
+                ].filter(Boolean).join(" - ");
 
-            const departmentText = document.createElement("p");
-            departmentText.className = "text-muted mb-2";
-            departmentText.textContent = department;
-
-            const descriptionText = document.createElement("p");
-            descriptionText.textContent = description;
-
-            const skillsText = document.createElement("p");
-            skillsText.innerHTML = "<strong>Required Skills:</strong> ";
-
-            skillsText.appendChild(document.createTextNode(skills));
-
-            const tags = document.createElement("div");
-
-            [compensation, employment, workMode, location].forEach(function(item) {
-                const tag = document.createElement("span");
-                tag.className = "detail-tag";
-                tag.textContent = item;
-                tags.appendChild(tag);
+                option.textContent = location;
+                select.appendChild(option);
             });
 
-            const deadlineText = document.createElement("p");
-            deadlineText.className = "text-muted small mt-3 mb-2";
-            deadlineText.textContent = "Application Deadline: " + deadline;
+        } catch (error) {
+            offices = [];
+            select.innerHTML = '<option value="">Unable to load offices</option>';
+            console.error("Office loading error:", error);
+        }
 
-            const status = document.createElement("span");
-            status.className = "status";
-            status.textContent = "Active";
+        updateStats();
+    }
 
-            const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
-            deleteButton.className = "btn btn-outline-danger btn-sm ms-2";
-            deleteButton.innerHTML = '<i class="bi bi-trash"></i> Remove';
+    async function loadInternships() {
+        internshipList.innerHTML = `
+            <div class="loading">
+                <div class="spinner-border spinner-border-sm me-2"></div>
+                Loading internships...
+            </div>`;
 
-            deleteButton.addEventListener("click", function() {
-                internshipCard.remove();
+        try {
+            const result = await apiRequest("/company/internships");
+            internships = result.data?.internships || [];
 
-                if (internshipList.querySelectorAll(".internship-card").length === 0) {
-                    emptyMessage.style.display = "block";
-                }
-            });
+            renderInternships();
+            updateStats();
 
-            internshipCard.appendChild(heading);
-            internshipCard.appendChild(departmentText);
-            internshipCard.appendChild(descriptionText);
-            internshipCard.appendChild(skillsText);
-            internshipCard.appendChild(tags);
-            internshipCard.appendChild(deadlineText);
-            internshipCard.appendChild(status);
-            internshipCard.appendChild(deleteButton);
+        } catch (error) {
+            internships = [];
+            updateStats();
 
-            emptyMessage.style.display = "none";
-            internshipList.appendChild(internshipCard);
+            internshipList.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <h5>Unable to load internships</h5>
+                    <p>${escapeHTML(error.message)}</p>
+                    <button class="secondary-btn mt-2" onclick="loadInternships()">
+                        Try Again
+                    </button>
+                </div>`;
+        }
+    }
 
-            internshipForm.reset();
+    function renderInternships() {
+        if (internships.length === 0) {
+            internshipList.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-briefcase"></i>
+                    <h5>No internships posted yet</h5>
+                    <p>Create your first internship using the form above.</p>
+                </div>`;
+            return;
+        }
 
-            alert("Internship posted successfully! (Frontend demo only)");
+        internshipList.innerHTML = internships.map(item => {
+            const status = String(item.status || "DRAFT").toUpperCase();
+
+            const statusClass = status === "PUBLISHED"
+                ? "published"
+                : status === "CLOSED"
+                    ? "closed"
+                    : "";
+
+            const office = [
+                item.office_name,
+                item.city,
+                item.state,
+                item.country
+            ].filter(Boolean).join(", ");
+
+            const compensation = item.compensation_type === "UNPAID"
+                ? "Unpaid"
+                : item.compensation_amount
+                    ? `${item.compensation_amount} / ${formatValue(item.compensation_period || "TOTAL")}`
+                    : formatValue(item.compensation_type);
+
+            const draftActions = status === "DRAFT" ? `
+                <button class="btn-sm-custom" onclick="editInternship(${Number(item.internship_id)})">
+                    <i class="bi bi-pencil"></i> Edit
+                </button>
+                <button class="btn-sm-custom btn-publish" onclick="publishInternship(${Number(item.internship_id)})">
+                    <i class="bi bi-globe"></i> Publish
+                </button>
+                <button class="btn-sm-custom btn-delete" onclick="deleteInternship(${Number(item.internship_id)})">
+                    <i class="bi bi-trash"></i> Delete
+                </button>` : `
+                <span class="text-muted small">
+                    <i class="bi bi-lock"></i> Only draft internships can be edited or deleted.
+                </span>`;
+
+            return `
+                <article class="internship-card">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <h5>${escapeHTML(item.title)}</h5>
+                            <div class="text-muted small">
+                                Internship ID: ${escapeHTML(item.internship_id)}
+                            </div>
+                        </div>
+
+                        <span class="status ${statusClass}">
+                            ${escapeHTML(formatValue(status))}
+                        </span>
+                    </div>
+
+                    <div class="meta">
+                        <span><i class="bi bi-briefcase"></i> ${escapeHTML(formatValue(item.employment_type))}</span>
+                        <span><i class="bi bi-laptop"></i> ${escapeHTML(formatValue(item.work_mode))}</span>
+                        <span><i class="bi bi-cash"></i> ${escapeHTML(compensation)}</span>
+                        <span><i class="bi bi-people"></i> ${escapeHTML(item.vacancies ?? 1)} vacancies</span>
+                        ${item.duration_weeks ? `<span><i class="bi bi-clock"></i> ${escapeHTML(item.duration_weeks)} weeks</span>` : ""}
+                        ${office ? `<span><i class="bi bi-geo-alt"></i> ${escapeHTML(office)}</span>` : ""}
+                    </div>
+
+                    <p class="text-muted small mb-3">
+                        ${escapeHTML(item.description || "No description provided.")}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <small class="text-muted">
+                            Deadline: ${escapeHTML(item.application_deadline || "Not specified")}
+                        </small>
+
+                        <div class="card-actions">${draftActions}</div>
+                    </div>
+
+                </article>`;
+        }).join("");
+    }
+
+    function updateOfficeRequirement() {
+        const workMode = document.getElementById("workMode").value;
+        const officeSelect = document.getElementById("officeId");
+
+        const required = workMode === "HYBRID" || workMode === "ON_SITE";
+
+        officeSelect.required = required;
+
+        document.getElementById("officeField").style.opacity =
+            workMode === "REMOTE" ? "0.65" : "1";
+    }
+
+    function updateCompensationFields() {
+        const type = document.getElementById("compensationType").value;
+        const unpaid = type === "UNPAID";
+
+        document.getElementById("amountField").style.opacity = unpaid ? "0.5" : "1";
+        document.getElementById("periodField").style.opacity = unpaid ? "0.5" : "1";
+
+        document.getElementById("compensationAmount").disabled = unpaid;
+        document.getElementById("compensationPeriod").disabled = unpaid;
+
+        if (unpaid) {
+            document.getElementById("compensationAmount").value = "";
+            document.getElementById("compensationPeriod").value = "";
+        }
+    }
+
+    function getFormPayload() {
+        const workMode = document.getElementById("workMode").value;
+        const compensationType = document.getElementById("compensationType").value;
+
+        const officeId = document.getElementById("officeId").value;
+
+        if (
+            (workMode === "HYBRID" || workMode === "ON_SITE") &&
+            !officeId
+        ) {
+            throw new Error("Please add/select a company office for Hybrid or On-site internships.");
+        }
+
+        const amount = document.getElementById("compensationAmount").value;
+        const period = document.getElementById("compensationPeriod").value;
+
+        if (compensationType !== "UNPAID" && amount !== "" && Number(amount) < 0) {
+            throw new Error("Compensation amount cannot be negative.");
+        }
+
+        return {
+            title: document.getElementById("title").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            responsibilities: document.getElementById("responsibilities").value.trim(),
+            eligibility: document.getElementById("eligibility").value.trim(),
+            vacancies: Number(document.getElementById("vacancies").value || 1),
+            compensation_type: compensationType,
+            compensation_amount: compensationType === "UNPAID" || amount === ""
+                ? null : Number(amount),
+            compensation_period: compensationType === "UNPAID" || period === ""
+                ? null : period,
+            employment_type: document.getElementById("employmentType").value,
+            work_mode: workMode,
+            duration_weeks: document.getElementById("durationWeeks").value === ""
+                ? null : Number(document.getElementById("durationWeeks").value),
+            application_deadline: document.getElementById("applicationDeadline").value || null,
+            office_id: officeId && workMode !== "REMOTE" ? Number(officeId) : null,
+            required_skills: []
+        };
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const submitButton = document.getElementById("submitBtn");
+        const originalText = submitButton.innerHTML;
+
+        try {
+            const payload = getFormPayload();
+
+            if (!payload.title || !payload.description) {
+                throw new Error("Internship title and description are required.");
+            }
+
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+            if (editingInternshipId !== null) {
+                await apiRequest(`/company/internships?id=${editingInternshipId}`, {
+                    method: "PUT",
+                    body: JSON.stringify(payload)
+                });
+
+                showMessage("Internship updated successfully.");
+            } else {
+                await apiRequest("/company/internships", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                showMessage("Internship saved as draft successfully.");
+            }
+
+            resetForm();
+            await loadInternships();
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        } finally {
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
+        }
+    });
+
+    function editInternship(id) {
+        const item = internships.find(internship =>
+            Number(internship.internship_id) === Number(id)
+        );
+
+        if (!item) {
+            showMessage("Internship not found.", "error");
+            return;
+        }
+
+        if (item.status !== "DRAFT") {
+            showMessage("Only draft internships can be edited.", "error");
+            return;
+        }
+
+        editingInternshipId = Number(id);
+
+        document.getElementById("title").value = item.title || "";
+        document.getElementById("description").value = item.description || "";
+        document.getElementById("responsibilities").value = item.responsibilities || "";
+        document.getElementById("eligibility").value = item.eligibility || "";
+        document.getElementById("vacancies").value = item.vacancies || 1;
+        document.getElementById("employmentType").value = item.employment_type || "FULL_TIME";
+        document.getElementById("workMode").value = item.work_mode || "REMOTE";
+        document.getElementById("durationWeeks").value = item.duration_weeks || "";
+        document.getElementById("compensationType").value = item.compensation_type || "PAID";
+        document.getElementById("compensationAmount").value = item.compensation_amount ?? "";
+        document.getElementById("compensationPeriod").value = item.compensation_period || "";
+        document.getElementById("applicationDeadline").value = item.application_deadline || "";
+        document.getElementById("officeId").value = item.office_id || "";
+
+        updateOfficeRequirement();
+        updateCompensationFields();
+
+        document.getElementById("formTitle").textContent = "Edit Internship";
+        document.getElementById("formSubtitle").textContent = "Update the details of your draft internship.";
+        document.getElementById("formMode").textContent = "EDITING DRAFT";
+        document.getElementById("submitBtn").innerHTML = '<i class="bi bi-check-circle"></i> Update Internship';
+        document.getElementById("cancelEditBtn").style.display = "inline-block";
+
+        document.getElementById("formSection").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
         });
+    }
 
+    async function deleteInternship(id) {
+        const item = internships.find(internship =>
+            Number(internship.internship_id) === Number(id)
+        );
+
+        if (!item || item.status !== "DRAFT") {
+            showMessage("Only draft internships can be deleted.", "error");
+            return;
+        }
+
+        if (!confirm(`Delete "${item.title}"? This action cannot be undone.`)) {
+            return;
+        }
+
+        try {
+            await apiRequest(`/company/internships?id=${id}`, {
+                method: "DELETE"
+            });
+
+            showMessage("Internship deleted successfully.");
+            await loadInternships();
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    async function publishInternship(id) {
+        const item = internships.find(internship =>
+            Number(internship.internship_id) === Number(id)
+        );
+
+        if (!item || item.status !== "DRAFT") {
+            showMessage("Only draft internships can be published.", "error");
+            return;
+        }
+
+        if (!confirm(`Publish "${item.title}"?`)) {
+            return;
+        }
+
+        try {
+            await apiRequest(`/company/internships/publish?id=${id}`, {
+                method: "PUT"
+            });
+
+            showMessage("Internship published successfully.");
+            await loadInternships();
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    function resetForm() {
+        form.reset();
+        editingInternshipId = null;
+
+        document.getElementById("formTitle").textContent = "Post a New Internship";
+        document.getElementById("formSubtitle").textContent =
+            "Enter the internship details below. Your internship will be saved as a draft.";
+        document.getElementById("formMode").textContent = "NEW INTERNSHIP";
+        document.getElementById("submitBtn").innerHTML =
+            '<i class="bi bi-plus-circle"></i> Save Internship';
+        document.getElementById("cancelEditBtn").style.display = "none";
+
+        updateOfficeRequirement();
+        updateCompensationFields();
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+        setTimeout(resetForm, 0);
+    });
+
+    document.getElementById("workMode").addEventListener("change", updateOfficeRequirement);
+    document.getElementById("compensationType").addEventListener("change", updateCompensationFields);
+
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+        await loadOffices();
+        await loadInternships();
+    });
+
+    document.getElementById("logoutLink").addEventListener("click", () => {
+        localStorage.removeItem("user");
+    });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        const today = new Date();
+        const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+            .toISOString().split("T")[0];
+
+        document.getElementById("applicationDeadline").min = localDate;
+
+        updateOfficeRequirement();
+        updateCompensationFields();
+
+        await loadOffices();
+        await loadInternships();
+    });
     </script>
 
 </body>

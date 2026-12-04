@@ -10,9 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -21,6 +19,7 @@
             color: #263451;
         }
 
+        /* Dashboard-style sidebar */
         .sidebar {
             width: 250px;
             min-height: 100vh;
@@ -58,9 +57,7 @@
             color: white;
         }
 
-        .sidebar a i {
-            font-size: 19px;
-        }
+        .sidebar a i { font-size: 19px; }
 
         .main-content {
             margin-left: 250px;
@@ -109,15 +106,41 @@
             background: white;
         }
 
-        .assessment-card h5 {
-            font-weight: bold;
-        }
+        .assessment-card h5 { font-weight: bold; }
 
         .assessment-status {
-            background: #d1e7dd;
-            color: #0f5132;
+            display: inline-block;
             padding: 6px 12px;
             border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-published {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-draft {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .question-card {
+            border: 1px solid #e7e9f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .option-row {
+            border: 1px solid #e7e9f0;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .muted-small {
+            color: #75809a;
             font-size: 13px;
         }
 
@@ -133,18 +156,14 @@
                 padding-left: 0;
             }
 
-            .brand i {
-                font-size: 25px;
-            }
+            .brand i { font-size: 25px; }
 
             .sidebar a {
                 justify-content: center;
                 font-size: 0;
             }
 
-            .sidebar a i {
-                font-size: 21px;
-            }
+            .sidebar a i { font-size: 21px; }
 
             .main-content {
                 margin-left: 75px;
@@ -153,22 +172,15 @@
         }
 
         @media(max-width: 576px) {
-            .main-content {
-                padding: 15px 12px;
-            }
-
-            .content-card {
-                padding: 18px;
-            }
+            .main-content { padding: 15px 12px; }
+            .content-card { padding: 18px; }
         }
     </style>
 </head>
 
 <body>
 
-<!-- Sidebar -->
 <aside class="sidebar">
-
     <div class="brand">
         <i class="bi bi-briefcase-fill"></i> InternBridge
     </div>
@@ -193,13 +205,11 @@
         <i class="bi bi-journal-check"></i> Assessments
     </a>
 
-    <a href="../index.html">
+    <a href="#" id="logoutLink">
         <i class="bi bi-box-arrow-right"></i> Logout
     </a>
-
 </aside>
 
-<!-- Main Content -->
 <main class="main-content">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -215,344 +225,933 @@
 
     <!-- Statistics -->
     <div class="row g-3 mb-4">
-
         <div class="col-md-4">
             <div class="stat-card">
                 <p class="text-muted mb-1">Total Assessments</p>
-                <h3 id="totalCount">03</h3>
+                <h3 id="totalCount">0</h3>
                 <small class="text-muted">Created assessments</small>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="stat-card">
-                <p class="text-muted mb-1">Active Assessments</p>
-                <h3 id="activeCount">02</h3>
-                <small class="text-muted">Currently available</small>
+                <p class="text-muted mb-1">Published Assessments</p>
+                <h3 id="publishedCount">0</h3>
+                <small class="text-muted">Published assessments</small>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="stat-card">
                 <p class="text-muted mb-1">Completed Attempts</p>
-                <h3>45</h3>
-                <small class="text-muted">Sample completed attempts</small>
+                <h3 id="attemptCount">0</h3>
+                <small class="text-muted">Recorded attempts</small>
             </div>
         </div>
-
     </div>
 
-    <!-- Create Assessment Form -->
+    <!-- Create Assessment -->
     <div class="content-card" id="createForm" style="display:none;">
-
         <h4 class="mb-4">Create New Assessment</h4>
 
         <form id="assessmentForm">
-
             <div class="mb-3">
                 <label class="form-label">Assessment Title</label>
                 <input type="text" id="assessmentTitle" class="form-control"
-                       placeholder="Example: Java Programming Test" required>
+                       maxlength="200" placeholder="Example: Java Programming Test" required>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Related Internship</label>
                 <select id="relatedInternship" class="form-select" required>
-                    <option value="">Select Internship</option>
-                    <option>Frontend Developer Intern</option>
-                    <option>Python Developer Intern</option>
-                    <option>UI/UX Designer Intern</option>
+                    <option value="">Loading internships...</option>
                 </select>
             </div>
 
             <div class="row">
-
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Duration (Minutes)</label>
                     <input type="number" id="duration" class="form-control"
-                           min="1" placeholder="30" required>
+                           min="1" max="600" placeholder="30" required>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">Total Questions</label>
-                    <input type="number" id="questions" class="form-control"
-                           min="1" placeholder="20" required>
+                    <label class="form-label">Passing Marks (Optional)</label>
+                    <input type="number" id="passingMarks" class="form-control"
+                           min="0" step="0.5" placeholder="Example: 10">
                 </div>
-
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Instructions</label>
+                <label class="form-label">Instructions / Description</label>
                 <textarea id="instructions" class="form-control" rows="3"
                           placeholder="Enter assessment instructions"></textarea>
             </div>
 
-            <button type="submit" class="primary-btn">Create Assessment</button>
+            <button type="submit" class="primary-btn" id="createButton">
+                Create Assessment
+            </button>
 
-            <button type="button" class="btn btn-secondary ms-2"
-                    onclick="hideCreateForm()">Cancel</button>
-
+            <button type="button" class="btn btn-secondary ms-2" onclick="hideCreateForm()">
+                Cancel
+            </button>
         </form>
-
     </div>
 
     <!-- Assessment List -->
     <div class="content-card">
-
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
             <h4 class="mb-0">Manage Assessments</h4>
 
-            <select id="assessmentFilter" class="form-select" style="width:180px;">
+            <select id="assessmentFilter" class="form-select" style="width:190px;">
                 <option value="all">All Assessments</option>
-                <option value="active">Active</option>
-                <option value="closed">Closed</option>
+                <option value="PUBLISHED">Published</option>
+                <option value="DRAFT">Draft</option>
             </select>
         </div>
 
-        <div id="assessmentList">
-
-            <div class="assessment-card" data-status="active">
-                <div class="d-flex justify-content-between flex-wrap gap-3">
-
-                    <div>
-                        <h5>Frontend Development Test</h5>
-                        <p class="text-muted mb-2">Frontend Developer Intern</p>
-                        <span class="assessment-status">Active</span>
-                    </div>
-
-                    <div class="text-md-end">
-                        <p class="mb-1"><i class="bi bi-clock"></i> 30 Minutes</p>
-                        <p class="mb-1"><i class="bi bi-question-circle"></i> 20 Questions</p>
-                        <small class="text-muted">25 Attempts</small>
-                    </div>
-
-                </div>
-                <hr>
-
-                <button class="btn btn-outline-primary btn-sm"
-                        onclick="viewAssessment('Frontend Development Test')">
-                    View Details
-                </button>
-
-                <button class="btn btn-outline-danger btn-sm"
-                        onclick="closeAssessment(this)">
-                    Close Assessment
-                </button>
-            </div>
-
-            <div class="assessment-card" data-status="active">
-                <div class="d-flex justify-content-between flex-wrap gap-3">
-
-                    <div>
-                        <h5>Python Programming Test</h5>
-                        <p class="text-muted mb-2">Python Developer Intern</p>
-                        <span class="assessment-status">Active</span>
-                    </div>
-
-                    <div class="text-md-end">
-                        <p class="mb-1"><i class="bi bi-clock"></i> 45 Minutes</p>
-                        <p class="mb-1"><i class="bi bi-question-circle"></i> 25 Questions</p>
-                        <small class="text-muted">15 Attempts</small>
-                    </div>
-
-                </div>
-                <hr>
-
-                <button class="btn btn-outline-primary btn-sm"
-                        onclick="viewAssessment('Python Programming Test')">
-                    View Details
-                </button>
-
-                <button class="btn btn-outline-danger btn-sm"
-                        onclick="closeAssessment(this)">
-                    Close Assessment
-                </button>
-            </div>
-
-            <div class="assessment-card" data-status="closed">
-                <div class="d-flex justify-content-between flex-wrap gap-3">
-
-                    <div>
-                        <h5>UI/UX Design Test</h5>
-                        <p class="text-muted mb-2">UI/UX Designer Intern</p>
-                        <span class="badge bg-secondary">Closed</span>
-                    </div>
-
-                    <div class="text-md-end">
-                        <p class="mb-1"><i class="bi bi-clock"></i> 20 Minutes</p>
-                        <p class="mb-1"><i class="bi bi-question-circle"></i> 15 Questions</p>
-                        <small class="text-muted">5 Attempts</small>
-                    </div>
-
-                </div>
-                <hr>
-
-                <button class="btn btn-outline-primary btn-sm"
-                        onclick="viewAssessment('UI/UX Design Test')">
-                    View Details
-                </button>
-            </div>
-
+        <div id="loadingMessage" class="text-center text-muted py-4">
+            <div class="spinner-border spinner-border-sm me-2"></div>
+            Loading assessments...
         </div>
 
-        <p id="noAssessments" class="text-center text-muted mt-3"
-           style="display:none;">
+        <div id="assessmentList"></div>
+
+        <p id="noAssessments" class="text-center text-muted mt-3" style="display:none;">
             No assessments found.
         </p>
-
     </div>
 
 </main>
 
+<!-- Questions Modal -->
+<div class="modal fade" id="questionsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Manage Questions</h5>
+                    <small class="text-muted" id="questionAssessmentTitle"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="questionFormArea" style="display:none;">
+                    <h6 class="mb-3">Add New Question</h6>
+
+                    <form id="questionForm">
+                        <div class="mb-3">
+                            <label class="form-label">Question</label>
+                            <textarea id="questionText" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Question Type</label>
+                                <select id="questionType" class="form-select">
+                                    <option value="MCQ">Multiple Choice (MCQ)</option>
+                                    <option value="TEXT">Written Answer (TEXT)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Marks</label>
+                                <input type="number" id="questionMarks" class="form-control"
+                                       min="0.5" step="0.5" required>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Question Order</label>
+                                <input type="number" id="questionOrder" class="form-control"
+                                       min="1" value="1" required>
+                            </div>
+                        </div>
+
+                        <div id="mcqOptionsArea">
+                            <label class="form-label">Options</label>
+                            <p class="muted-small">Enter at least two options and select exactly one correct answer.</p>
+                            <div id="optionsContainer"></div>
+
+                            <button type="button" class="btn btn-outline-primary btn-sm mt-2"
+                                    id="addOptionButton">
+                                <i class="bi bi-plus"></i> Add Option
+                            </button>
+                        </div>
+
+                        <button type="submit" class="primary-btn mt-3" id="addQuestionButton">
+                            Add Question
+                        </button>
+                    </form>
+
+                    <hr>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0">Questions</h6>
+                    <span class="badge bg-primary" id="questionCount">0 Questions</span>
+                </div>
+
+                <div id="questionsLoading" class="text-muted">Loading questions...</div>
+                <div id="questionsList"></div>
+
+                <p id="noQuestions" class="text-muted text-center" style="display:none;">
+                    No questions added yet.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal fade" id="resultsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Assessment Results</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="resultsLoading" class="text-muted">Loading results...</div>
+                <div id="resultsContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
-    function showCreateForm() {
-        document.getElementById("createForm").style.display = "block";
+const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
 
-        document.getElementById("createForm").scrollIntoView({
-            behavior: "smooth"
-        });
-    }
+let assessments = [];
+let companyInternships = [];
+let currentAssessmentId = null;
+let currentAssessmentStatus = null;
+let questionsModal;
+let resultsModal;
 
-    function hideCreateForm() {
-        document.getElementById("createForm").style.display = "none";
-        document.getElementById("assessmentForm").reset();
-    }
+const assessmentList = document.getElementById("assessmentList");
+const internshipSelect = document.getElementById("relatedInternship");
 
-    document.getElementById("assessmentForm").addEventListener("submit", function(event) {
-        event.preventDefault();
+document.addEventListener("DOMContentLoaded", async function () {
+    questionsModal = new bootstrap.Modal(document.getElementById("questionsModal"));
+    resultsModal = new bootstrap.Modal(document.getElementById("resultsModal"));
 
-        const title = document.getElementById("assessmentTitle").value.trim();
-        const internship = document.getElementById("relatedInternship").value;
-        const duration = document.getElementById("duration").value;
-        const questions = document.getElementById("questions").value;
+    document.getElementById("assessmentForm").addEventListener("submit", createAssessment);
+    document.getElementById("questionForm").addEventListener("submit", addQuestion);
+    document.getElementById("questionType").addEventListener("change", toggleQuestionType);
+    document.getElementById("addOptionButton").addEventListener("click", addOptionField);
+    document.getElementById("assessmentFilter").addEventListener("change", renderAssessments);
 
-        if (!title || !internship || !duration || !questions) {
-            alert("Please fill in all required fields.");
-            return;
+    await loadInternships();
+    await loadAssessments();
+});
+
+async function apiRequest(endpoint, options = {}) {
+    const response = await fetch(API_BASE + endpoint, {
+        ...options,
+        credentials: "include",
+        headers: {
+            Accept: "application/json",
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...(options.headers || {})
         }
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Request failed. Please try again.");
+    }
+
+    return result;
+}
+
+function showMessage(message, type = "info") {
+    const alertArea = document.createElement("div");
+    alertArea.className = `alert alert-${type} alert-dismissible fade show`;
+    alertArea.setAttribute("role", "alert");
+    alertArea.textContent = message;
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "btn-close";
+    close.setAttribute("data-bs-dismiss", "alert");
+
+    alertArea.appendChild(close);
+    document.querySelector(".main-content").prepend(alertArea);
+
+    setTimeout(() => alertArea.remove(), 5000);
+}
+
+function showCreateForm() {
+    document.getElementById("createForm").style.display = "block";
+    document.getElementById("createForm").scrollIntoView({ behavior: "smooth" });
+}
+
+function hideCreateForm() {
+    document.getElementById("createForm").style.display = "none";
+    document.getElementById("assessmentForm").reset();
+}
+
+async function loadInternships() {
+    internshipSelect.innerHTML = '<option value="">Loading internships...</option>';
+
+    try {
+        const result = await apiRequest("/company/internships");
+        const data = result.data || {};
+
+        companyInternships = Array.isArray(data.internships) ? data.internships : [];
+        internshipSelect.innerHTML = '<option value="">Select Internship</option>';
+
+        companyInternships.forEach(internship => {
+            const id = internship.internship_id;
+            const title = internship.title || internship.internship_title || "Untitled Internship";
+
+            if (!id) return;
+
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = title;
+
+            const status = String(internship.status || "").toUpperCase();
+            if (status && status !== "PUBLISHED") {
+                option.textContent += ` (${status})`;
+                option.disabled = true;
+            }
+
+            internshipSelect.appendChild(option);
+        });
+
+        if (companyInternships.length === 0) {
+            internshipSelect.innerHTML =
+                '<option value="">No internships found. Create an internship first.</option>';
+        }
+
+    } catch (error) {
+        internshipSelect.innerHTML = '<option value="">Unable to load internships</option>';
+        showMessage("Internship loading failed: " + error.message, "danger");
+    }
+}
+
+async function loadAssessments() {
+    document.getElementById("loadingMessage").style.display = "block";
+    assessmentList.innerHTML = "";
+
+    try {
+        const result = await apiRequest("/company/assessments");
+        const data = result.data || {};
+
+        assessments = Array.isArray(data.assessments) ? data.assessments : [];
+
+        await loadAssessmentStatistics();
+        renderAssessments();
+
+    } catch (error) {
+        assessmentList.innerHTML = "";
+        showMessage("Assessment loading failed: " + error.message, "danger");
+    } finally {
+        document.getElementById("loadingMessage").style.display = "none";
+    }
+}
+
+async function loadAssessmentStatistics() {
+    const total = assessments.length;
+    const published = assessments.filter(item =>
+        String(item.status).toUpperCase() === "PUBLISHED"
+    ).length;
+
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("publishedCount").textContent = published;
+
+    let attempts = 0;
+
+    const publishedAssessments = assessments.filter(item =>
+        String(item.status).toUpperCase() === "PUBLISHED"
+    );
+
+    const results = await Promise.allSettled(
+        publishedAssessments.map(item =>
+            apiRequest("/company/assessments/results?id=" +
+                encodeURIComponent(item.assessment_id))
+        )
+    );
+
+    results.forEach(result => {
+        if (result.status === "fulfilled") {
+            const data = result.value.data || {};
+            attempts += Number(data.total_attempts || 0);
+        }
+    });
+
+    document.getElementById("attemptCount").textContent = attempts;
+}
+
+function renderAssessments() {
+    const filter = document.getElementById("assessmentFilter").value;
+
+    assessmentList.innerHTML = "";
+
+    const filtered = assessments.filter(item => {
+        const status = String(item.status || "").toUpperCase();
+        return filter === "all" || status === filter;
+    });
+
+    document.getElementById("noAssessments").style.display =
+        filtered.length === 0 ? "block" : "none";
+
+    filtered.forEach(item => {
+        const status = String(item.status || "").toUpperCase();
+        const isPublished = status === "PUBLISHED";
 
         const card = document.createElement("div");
         card.className = "assessment-card";
-        card.dataset.status = "active";
 
-        const heading = document.createElement("h5");
-        heading.textContent = title;
+        const top = document.createElement("div");
+        top.className = "d-flex justify-content-between flex-wrap gap-3";
 
-        const internshipText = document.createElement("p");
-        internshipText.className = "text-muted mb-2";
-        internshipText.textContent = internship;
+        const left = document.createElement("div");
 
-        const status = document.createElement("span");
-        status.className = "assessment-status";
-        status.textContent = "Active";
+        const title = document.createElement("h5");
+        title.textContent = item.title || "Untitled Assessment";
 
-        const details = document.createElement("p");
-        details.className = "mt-3 mb-2";
-        details.textContent = duration + " Minutes | " + questions + " Questions";
+        const internship = document.createElement("p");
+        internship.className = "text-muted mb-2";
+        internship.textContent = item.internship_title || "Internship information unavailable";
 
-        const closeButton = document.createElement("button");
-        closeButton.className = "btn btn-outline-danger btn-sm mt-2";
-        closeButton.textContent = "Close Assessment";
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "assessment-status " +
+            (isPublished ? "status-published" : "status-draft");
+        statusBadge.textContent = isPublished ? "Published" : "Draft";
 
-        closeButton.onclick = function() {
-            closeAssessment(closeButton);
-        };
+        left.append(title, internship, statusBadge);
 
-        const viewButton = document.createElement("button");
-        viewButton.className = "btn btn-outline-primary btn-sm mt-2 me-2";
-        viewButton.textContent = "View Details";
+        const right = document.createElement("div");
+        right.className = "text-md-end";
 
-        viewButton.onclick = function() {
-            viewAssessment(title);
-        };
+        const duration = document.createElement("p");
+        duration.className = "mb-1";
+        duration.innerHTML = '<i class="bi bi-clock"></i> ';
+        duration.append(document.createTextNode(`${item.duration_minutes || 0} Minutes`));
 
-        card.appendChild(heading);
-        card.appendChild(internshipText);
-        card.appendChild(status);
-        card.appendChild(details);
-        card.appendChild(document.createElement("hr"));
-        card.appendChild(viewButton);
-        card.appendChild(closeButton);
+        const questions = document.createElement("p");
+        questions.className = "mb-1";
+        questions.innerHTML = '<i class="bi bi-question-circle"></i> ';
+        questions.append(document.createTextNode(`${Number(item.question_count || 0)} Questions`));
 
-        document.getElementById("assessmentList").prepend(card);
+        const marks = document.createElement("small");
+        marks.className = "text-muted";
+        marks.textContent = `Total Marks: ${Number(item.total_marks || 0)}`;
 
-        updateCounts();
-        filterAssessments();
+        right.append(duration, questions, marks);
+        top.append(left, right);
 
-        document.getElementById("assessmentForm").reset();
+        const divider = document.createElement("hr");
+        const actions = document.createElement("div");
+        actions.className = "d-flex flex-wrap gap-2";
+
+        const questionButton = document.createElement("button");
+        questionButton.className = "btn btn-outline-primary btn-sm";
+        questionButton.innerHTML = '<i class="bi bi-list-check"></i> Manage Questions';
+        questionButton.addEventListener("click", () => openQuestions(item));
+
+        actions.appendChild(questionButton);
+
+        if (!isPublished) {
+            const publishButton = document.createElement("button");
+            publishButton.className = "btn btn-success btn-sm";
+            publishButton.innerHTML = '<i class="bi bi-send"></i> Publish';
+            publishButton.addEventListener("click", () => publishAssessment(item));
+            actions.appendChild(publishButton);
+        } else {
+            const resultsButton = document.createElement("button");
+            resultsButton.className = "btn btn-outline-secondary btn-sm";
+            resultsButton.innerHTML = '<i class="bi bi-bar-chart"></i> View Results';
+            resultsButton.addEventListener("click", () => viewResults(item));
+            actions.appendChild(resultsButton);
+        }
+
+        card.append(top, divider, actions);
+        assessmentList.appendChild(card);
+    });
+}
+
+async function createAssessment(event) {
+    event.preventDefault();
+
+    const title = document.getElementById("assessmentTitle").value.trim();
+    const internshipId = internshipSelect.value;
+    const duration = Number(document.getElementById("duration").value);
+    const passingValue = document.getElementById("passingMarks").value;
+    const description = document.getElementById("instructions").value.trim();
+
+    if (!title || !internshipId || !duration) {
+        showMessage("Please fill in the required fields.", "warning");
+        return;
+    }
+
+    if (duration < 1 || duration > 600) {
+        showMessage("Duration must be between 1 and 600 minutes.", "warning");
+        return;
+    }
+
+    const payload = {
+        internship_id: Number(internshipId),
+        title,
+        duration_minutes: duration,
+        description
+    };
+
+    if (passingValue !== "") {
+        payload.passing_marks = Number(passingValue);
+    }
+
+    const button = document.getElementById("createButton");
+    button.disabled = true;
+    button.textContent = "Creating...";
+
+    try {
+        await apiRequest("/company/assessments", {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+
         hideCreateForm();
+        await loadAssessments();
+        showMessage("Assessment draft created successfully. Add questions before publishing.", "success");
 
-        alert("Assessment created successfully in this demo!");
+    } catch (error) {
+        showMessage("Assessment creation failed: " + error.message, "danger");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Assessment";
+    }
+}
+
+async function openQuestions(assessment) {
+    currentAssessmentId = assessment.assessment_id;
+    currentAssessmentStatus = String(assessment.status || "").toUpperCase();
+
+    document.getElementById("questionAssessmentTitle").textContent = assessment.title || "";
+    document.getElementById("questionFormArea").style.display =
+        currentAssessmentStatus === "DRAFT" ? "block" : "none";
+
+    document.getElementById("questionForm").reset();
+    document.getElementById("questionOrder").value = "1";
+    document.getElementById("optionsContainer").innerHTML = "";
+
+    addOptionField();
+    addOptionField();
+
+    toggleQuestionType();
+    questionsModal.show();
+
+    await loadQuestions();
+}
+
+async function loadQuestions() {
+    const list = document.getElementById("questionsList");
+
+    list.innerHTML = "";
+    document.getElementById("questionsLoading").style.display = "block";
+    document.getElementById("noQuestions").style.display = "none";
+
+    try {
+        const result = await apiRequest(
+            "/company/assessments/questions?id=" +
+            encodeURIComponent(currentAssessmentId)
+        );
+
+        const data = result.data || {};
+        const questions = Array.isArray(data.questions) ? data.questions : [];
+
+        document.getElementById("questionCount").textContent =
+            `${questions.length} Questions`;
+
+        document.getElementById("questionsLoading").style.display = "none";
+        document.getElementById("noQuestions").style.display =
+            questions.length === 0 ? "block" : "none";
+
+        questions.forEach((question, index) => {
+            const card = document.createElement("div");
+            card.className = "question-card";
+
+            const heading = document.createElement("div");
+            heading.className = "d-flex justify-content-between align-items-start gap-2";
+
+            const questionText = document.createElement("div");
+
+            const title = document.createElement("strong");
+            title.textContent = `${index + 1}. ${question.question_text}`;
+
+            const meta = document.createElement("div");
+            meta.className = "muted-small mt-1";
+            meta.textContent = `${question.question_type} | ${question.marks} Marks`;
+
+            questionText.append(title, meta);
+            heading.appendChild(questionText);
+
+            if (currentAssessmentStatus === "DRAFT") {
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "btn btn-outline-danger btn-sm";
+                deleteButton.innerHTML = '<i class="bi bi-trash"></i>';
+                deleteButton.title = "Delete question";
+                deleteButton.addEventListener("click", () =>
+                    deleteQuestion(question.question_id)
+                );
+                heading.appendChild(deleteButton);
+            }
+
+            card.appendChild(heading);
+
+            if (Array.isArray(question.options) && question.options.length > 0) {
+                question.options.forEach(option => {
+                    const optionElement = document.createElement("div");
+                    optionElement.className = "option-row mt-2";
+                    optionElement.textContent = option.option_text;
+
+                    if (Number(option.is_correct) === 1 || option.is_correct === true) {
+                        const correct = document.createElement("span");
+                        correct.className = "badge bg-success ms-2";
+                        correct.textContent = "Correct Answer";
+                        optionElement.appendChild(correct);
+                    }
+
+                    card.appendChild(optionElement);
+                });
+            }
+
+            list.appendChild(card);
+        });
+
+        await loadAssessments();
+
+    } catch (error) {
+        document.getElementById("questionsLoading").style.display = "none";
+        showMessage("Unable to load questions: " + error.message, "danger");
+    }
+}
+
+function toggleQuestionType() {
+    const type = document.getElementById("questionType").value;
+    document.getElementById("mcqOptionsArea").style.display =
+        type === "MCQ" ? "block" : "none";
+}
+
+function addOptionField() {
+    const container = document.getElementById("optionsContainer");
+
+    if (container.children.length >= 6) {
+        showMessage("Maximum 6 options are allowed.", "warning");
+        return;
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "row align-items-center mb-2";
+
+    const radioColumn = document.createElement("div");
+    radioColumn.className = "col-auto";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "correctOption";
+    radio.className = "form-check-input";
+    radio.title = "Mark as correct answer";
+    radioColumn.appendChild(radio);
+
+    const inputColumn = document.createElement("div");
+    inputColumn.className = "col";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "form-control option-input";
+    input.placeholder = `Option ${container.children.length + 1}`;
+    input.maxLength = 500;
+    inputColumn.appendChild(input);
+
+    const removeColumn = document.createElement("div");
+    removeColumn.className = "col-auto";
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "btn btn-outline-danger btn-sm";
+    removeButton.innerHTML = '<i class="bi bi-x"></i>';
+
+    removeButton.addEventListener("click", () => {
+        wrapper.remove();
+        updateOptionPlaceholders();
     });
 
-    function closeAssessment(button) {
-        const card = button.closest(".assessment-card");
+    removeColumn.appendChild(removeButton);
+    wrapper.append(radioColumn, inputColumn, removeColumn);
+    container.appendChild(wrapper);
+}
 
-        if (card.dataset.status === "closed") {
+function updateOptionPlaceholders() {
+    document.querySelectorAll(".option-input").forEach((input, index) => {
+        input.placeholder = `Option ${index + 1}`;
+    });
+}
+
+async function addQuestion(event) {
+    event.preventDefault();
+
+    if (!currentAssessmentId || currentAssessmentStatus !== "DRAFT") {
+        showMessage("Questions can only be added to draft assessments.", "warning");
+        return;
+    }
+
+    const type = document.getElementById("questionType").value;
+    const questionText = document.getElementById("questionText").value.trim();
+    const marks = Number(document.getElementById("questionMarks").value);
+    const order = Number(document.getElementById("questionOrder").value);
+
+    if (!questionText || marks <= 0 || order <= 0) {
+        showMessage("Enter a valid question, marks and question order.", "warning");
+        return;
+    }
+
+    const payload = {
+        question_text: questionText,
+        question_type: type,
+        marks,
+        question_order: order
+    };
+
+    if (type === "MCQ") {
+        const rows = Array.from(document.querySelectorAll("#optionsContainer .row"));
+
+        const options = rows.map(row => ({
+            option_text: row.querySelector(".option-input").value.trim(),
+            is_correct: row.querySelector('input[type="radio"]').checked
+        }));
+
+        if (options.length < 2 || options.length > 6 ||
+            options.some(option => !option.option_text)) {
+            showMessage("MCQ must have 2 to 6 non-empty options.", "warning");
             return;
         }
 
-        card.dataset.status = "closed";
-
-        const status = card.querySelector(".assessment-status");
-
-        if (status) {
-            status.className = "badge bg-secondary";
-            status.textContent = "Closed";
+        if (options.filter(option => option.is_correct).length !== 1) {
+            showMessage("Select exactly one correct answer.", "warning");
+            return;
         }
 
-        button.remove();
-
-        updateCounts();
-        filterAssessments();
-
-        alert("Assessment closed in this demo!");
+        payload.options = options;
     }
 
-    function viewAssessment(title) {
-        alert("Assessment: " + title +
-              "\nQuestion management and student results will be added during backend integration.");
-    }
+    const button = document.getElementById("addQuestionButton");
+    button.disabled = true;
+    button.textContent = "Adding...";
 
-    function updateCounts() {
-        const cards = document.querySelectorAll(".assessment-card");
-
-        let active = 0;
-
-        cards.forEach(function(card) {
-            if (card.dataset.status === "active") {
-                active++;
+    try {
+        await apiRequest(
+            "/company/assessments/questions?id=" +
+            encodeURIComponent(currentAssessmentId),
+            {
+                method: "POST",
+                body: JSON.stringify(payload)
             }
+        );
+
+        document.getElementById("questionForm").reset();
+        document.getElementById("questionOrder").value = "1";
+        document.getElementById("optionsContainer").innerHTML = "";
+
+        addOptionField();
+        addOptionField();
+        toggleQuestionType();
+
+        await loadQuestions();
+        showMessage("Question added successfully.", "success");
+
+    } catch (error) {
+        showMessage("Question addition failed: " + error.message, "danger");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Add Question";
+    }
+}
+
+async function deleteQuestion(questionId) {
+    if (!confirm("Are you sure you want to delete this question?")) return;
+
+    try {
+        await apiRequest(
+            "/company/assessments/questions?id=" + encodeURIComponent(questionId),
+            { method: "DELETE" }
+        );
+
+        await loadQuestions();
+        showMessage("Question deleted successfully.", "success");
+
+    } catch (error) {
+        showMessage("Question deletion failed: " + error.message, "danger");
+    }
+}
+
+async function publishAssessment(assessment) {
+    const questionCount = Number(assessment.question_count || 0);
+
+    if (questionCount < 1) {
+        showMessage("Add at least one question before publishing.", "warning");
+        return;
+    }
+
+    if (!confirm(`Publish "${assessment.title}"? Students who meet the eligibility requirements can access it.`)) {
+        return;
+    }
+
+    try {
+        await apiRequest(
+            "/company/assessments/publish?id=" +
+            encodeURIComponent(assessment.assessment_id),
+            { method: "PUT" }
+        );
+
+        await loadAssessments();
+        showMessage("Assessment published successfully.", "success");
+
+    } catch (error) {
+        showMessage("Publishing failed: " + error.message, "danger");
+    }
+}
+
+async function viewResults(assessment) {
+    document.getElementById("resultsContent").innerHTML = "";
+    document.getElementById("resultsLoading").style.display = "block";
+    document.getElementById("resultsLoading").textContent = "Loading results...";
+
+    resultsModal.show();
+
+    try {
+        const result = await apiRequest(
+            "/company/assessments/results?id=" +
+            encodeURIComponent(assessment.assessment_id)
+        );
+
+        const data = result.data || {};
+        const content = document.getElementById("resultsContent");
+
+        document.getElementById("resultsLoading").style.display = "none";
+
+        const summary = document.createElement("div");
+        summary.className = "row g-3 mb-4";
+
+        const values = [
+            ["Assessment", data.title || assessment.title || "Assessment"],
+            ["Total Attempts", data.total_attempts ?? 0],
+            ["Total Marks", data.total_marks ?? 0],
+            ["Passing Marks", data.passing_marks ?? "Not set"]
+        ];
+
+        values.forEach(([label, value]) => {
+            const col = document.createElement("div");
+            col.className = "col-md-6";
+
+            const box = document.createElement("div");
+            box.className = "border rounded p-3 h-100";
+
+            const small = document.createElement("small");
+            small.className = "text-muted d-block";
+            small.textContent = label;
+
+            const strong = document.createElement("strong");
+            strong.textContent = value;
+
+            box.append(small, strong);
+            col.appendChild(box);
+            summary.appendChild(col);
         });
 
-        document.getElementById("totalCount").textContent =
-            String(cards.length).padStart(2, "0");
+        content.appendChild(summary);
 
-        document.getElementById("activeCount").textContent =
-            String(active).padStart(2, "0");
-    }
+        const heading = document.createElement("h6");
+        heading.textContent = "Student Results";
+        content.appendChild(heading);
 
-    function filterAssessments() {
-        const filter = document.getElementById("assessmentFilter").value;
-        const cards = document.querySelectorAll(".assessment-card");
+        const results = Array.isArray(data.results) ? data.results : [];
 
-        let visible = 0;
+        if (results.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "text-muted";
+            empty.textContent = "No student attempts are available yet.";
+            content.appendChild(empty);
+            return;
+        }
 
-        cards.forEach(function(card) {
-            const matches = filter === "all" || card.dataset.status === filter;
+        const tableWrapper = document.createElement("div");
+        tableWrapper.className = "table-responsive";
 
-            card.style.display = matches ? "block" : "none";
+        const table = document.createElement("table");
+        table.className = "table table-bordered table-striped";
 
-            if (matches) {
-                visible++;
-            }
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        ["Student", "Score", "Status"].forEach(label => {
+            const th = document.createElement("th");
+            th.textContent = label;
+            headerRow.appendChild(th);
         });
 
-        document.getElementById("noAssessments").style.display =
-            visible === 0 ? "block" : "none";
+        thead.appendChild(headerRow);
+
+        const tbody = document.createElement("tbody");
+
+        results.forEach(student => {
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent =
+                student.student_name || student.full_name || student.name || "Student";
+
+            const scoreCell = document.createElement("td");
+            scoreCell.textContent =
+                student.marks_obtained ?? student.score ?? student.total_marks_obtained ?? "-";
+
+            const statusCell = document.createElement("td");
+            statusCell.textContent =
+                student.status || student.result_status || "-";
+
+            row.append(nameCell, scoreCell, statusCell);
+            tbody.appendChild(row);
+        });
+
+        table.append(thead, tbody);
+        tableWrapper.appendChild(table);
+        content.appendChild(tableWrapper);
+
+    } catch (error) {
+        document.getElementById("resultsLoading").textContent =
+            "Unable to load results: " + error.message;
+    }
+}
+
+// Dashboard-style logout
+document.getElementById("logoutLink").addEventListener("click", async function(event) {
+    event.preventDefault();
+
+    try {
+        await fetch(`${API_BASE}/logout`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+    } catch (error) {
+        console.error("Logout error:", error);
     }
 
-    document.getElementById("assessmentFilter").addEventListener("change", filterAssessments);
+    localStorage.removeItem("user");
+    window.location.href = "../login.html";
+});
 </script>
 
 </body>

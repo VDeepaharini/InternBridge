@@ -10,9 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -84,6 +82,7 @@
             background: #edf0ff;
             color: #4655b8;
             font-weight: bold;
+            flex-shrink: 0;
         }
 
         .status-badge {
@@ -91,6 +90,7 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
+            display: inline-block;
         }
 
         .active-status {
@@ -98,7 +98,12 @@
             color: #16834b;
         }
 
-        .blocked-status {
+        .inactive-status {
+            background: #fff0cc;
+            color: #946200;
+        }
+
+        .suspended-status {
             background: #ffe0e0;
             color: #c0392b;
         }
@@ -126,9 +131,7 @@
                 padding: 0;
             }
 
-            .sidebar h3 i {
-                font-size: 24px;
-            }
+            .sidebar h3 i { font-size: 24px; }
 
             .sidebar a {
                 justify-content: center;
@@ -136,9 +139,7 @@
                 padding: 13px 5px;
             }
 
-            .sidebar a i {
-                font-size: 20px;
-            }
+            .sidebar a i { font-size: 20px; }
 
             .main-content {
                 margin-left: 75px;
@@ -148,9 +149,7 @@
         }
 
         @media(max-width: 576px) {
-            .main-content {
-                padding: 15px;
-            }
+            .main-content { padding: 15px; }
         }
     </style>
 </head>
@@ -210,27 +209,36 @@
             </span>
         </div>
 
+        <div id="alertBox"></div>
+
         <!-- Statistics -->
         <div class="row g-3 mb-4">
 
-            <div class="col-sm-4">
+            <div class="col-sm-6 col-xl-3">
                 <div class="page-card">
                     <p class="text-muted mb-1">Total Students</p>
-                    <h3 class="fw-bold">1,250</h3>
+                    <h3 class="fw-bold" id="totalCount">0</h3>
                 </div>
             </div>
 
-            <div class="col-sm-4">
+            <div class="col-sm-6 col-xl-3">
                 <div class="page-card">
                     <p class="text-muted mb-1">Active Students</p>
-                    <h3 class="fw-bold text-success" id="activeCount">2</h3>
+                    <h3 class="fw-bold text-success" id="activeCount">0</h3>
                 </div>
             </div>
 
-            <div class="col-sm-4">
+            <div class="col-sm-6 col-xl-3">
                 <div class="page-card">
-                    <p class="text-muted mb-1">Blocked Students</p>
-                    <h3 class="fw-bold text-danger" id="blockedCount">1</h3>
+                    <p class="text-muted mb-1">Inactive Students</p>
+                    <h3 class="fw-bold text-warning" id="inactiveCount">0</h3>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="page-card">
+                    <p class="text-muted mb-1">Suspended Students</p>
+                    <h3 class="fw-bold text-danger" id="suspendedCount">0</h3>
                 </div>
             </div>
 
@@ -252,11 +260,16 @@
                         style="max-width: 230px;"
                     >
 
-                    <select class="form-select" id="statusFilter" style="max-width: 160px;">
+                    <select class="form-select" id="statusFilter" style="max-width: 170px;">
                         <option value="all">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="blocked">Blocked</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+                        <option value="SUSPENDED">Suspended</option>
                     </select>
+
+                    <button class="btn btn-outline-primary" id="refreshButton" type="button">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
 
                 </div>
             </div>
@@ -276,64 +289,12 @@
                     </thead>
 
                     <tbody id="studentTable">
-
-                        <tr data-status="active">
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="student-avatar">AK</div>
-                                    <strong>Arun Kumar</strong>
-                                </div>
-                            </td>
-                            <td>arun@gmail.com</td>
-                            <td>ABC Engineering College</td>
-                            <td>
-                                <span class="status-badge active-status">Active</span>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-danger" onclick="toggleStatus(this)">
-                                    Block
-                                </button>
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <div class="spinner-border spinner-border-sm me-2"></div>
+                                Loading students...
                             </td>
                         </tr>
-
-                        <tr data-status="active">
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="student-avatar">PS</div>
-                                    <strong>Priya Sharma</strong>
-                                </div>
-                            </td>
-                            <td>priya@gmail.com</td>
-                            <td>XYZ Institute of Technology</td>
-                            <td>
-                                <span class="status-badge active-status">Active</span>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-danger" onclick="toggleStatus(this)">
-                                    Block
-                                </button>
-                            </td>
-                        </tr>
-
-                        <tr data-status="blocked">
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="student-avatar">RK</div>
-                                    <strong>Rahul Kumar</strong>
-                                </div>
-                            </td>
-                            <td>rahul@gmail.com</td>
-                            <td>National Engineering College</td>
-                            <td>
-                                <span class="status-badge blocked-status">Blocked</span>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-success" onclick="toggleStatus(this)">
-                                    Activate
-                                </button>
-                            </td>
-                        </tr>
-
                     </tbody>
 
                 </table>
@@ -344,107 +305,297 @@
 
             </div>
 
+            <div class="text-muted small mt-2" id="resultCount"></div>
+
         </div>
 
     </div>
 
 <script>
+    const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
 
+    const studentTable = document.getElementById("studentTable");
     const searchInput = document.getElementById("searchInput");
     const statusFilter = document.getElementById("statusFilter");
+    const alertBox = document.getElementById("alertBox");
+
+    let allStudents = [];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    function showAlert(message, type = "danger") {
+        alertBox.innerHTML = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${escapeHTML(message)}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+    }
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "include",
+            ...options,
+            headers: {
+                "Accept": "application/json",
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Something went wrong.");
+        }
+
+        return result;
+    }
+
+    // Fetch every page because backend allows maximum 100 records per page.
+    async function loadStudents() {
+        studentTable.innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                    <div class="spinner-border spinner-border-sm me-2"></div>
+                    Loading students...
+                </td>
+            </tr>
+        `;
+
+        alertBox.innerHTML = "";
+
+        try {
+            let page = 1;
+            let totalPages = 1;
+            let students = [];
+
+            do {
+                const result = await apiRequest(
+                    `${API_BASE}/admin/students?page=${page}&limit=100`
+                );
+
+                const data = result.data || {};
+                students = students.concat(data.students || []);
+                totalPages = Number(data.total_pages || 1);
+                page++;
+
+            } while (page <= totalPages);
+
+            allStudents = students;
+
+            updateCounts();
+            filterStudents();
+
+        } catch (error) {
+            studentTable.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-danger py-4">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById("totalCount").textContent = "0";
+            document.getElementById("activeCount").textContent = "0";
+            document.getElementById("inactiveCount").textContent = "0";
+            document.getElementById("suspendedCount").textContent = "0";
+
+            document.getElementById("noResults").style.display = "none";
+
+            showAlert(
+                error.message + " Please check whether you are logged in as Super Admin."
+            );
+        }
+    }
+
+    function getStatusLabel(status) {
+        const normalized = String(status || "").toUpperCase();
+
+        if (normalized === "ACTIVE") return "Active";
+        if (normalized === "INACTIVE") return "Inactive";
+        if (normalized === "SUSPENDED") return "Suspended";
+
+        return normalized || "Unknown";
+    }
+
+    function getStatusClass(status) {
+        const normalized = String(status || "").toUpperCase();
+
+        if (normalized === "ACTIVE") return "active-status";
+        if (normalized === "INACTIVE") return "inactive-status";
+
+        return "suspended-status";
+    }
+
+    function updateCounts() {
+        document.getElementById("totalCount").textContent = allStudents.length;
+
+        document.getElementById("activeCount").textContent =
+            allStudents.filter(s => String(s.account_status).toUpperCase() === "ACTIVE").length;
+
+        document.getElementById("inactiveCount").textContent =
+            allStudents.filter(s => String(s.account_status).toUpperCase() === "INACTIVE").length;
+
+        document.getElementById("suspendedCount").textContent =
+            allStudents.filter(s => String(s.account_status).toUpperCase() === "SUSPENDED").length;
+    }
 
     function filterStudents() {
-
-        const searchValue = searchInput.value.toLowerCase();
+        const searchValue = searchInput.value.trim().toLowerCase();
         const selectedStatus = statusFilter.value;
 
-        const rows = document.querySelectorAll("#studentTable tr");
+        const filteredStudents = allStudents.filter(student => {
+            const searchableText = [
+                student.full_name,
+                student.email,
+                student.phone,
+                student.college_name,
+                student.degree,
+                student.department
+            ].join(" ").toLowerCase();
 
-        let visibleCount = 0;
-
-        rows.forEach(function(row) {
-
-            const rowText = row.innerText.toLowerCase();
-            const rowStatus = row.dataset.status;
-
-            const matchesSearch = rowText.includes(searchValue);
+            const matchesSearch = searchableText.includes(searchValue);
 
             const matchesStatus =
                 selectedStatus === "all" ||
-                selectedStatus === rowStatus;
+                String(student.account_status).toUpperCase() === selectedStatus;
 
-            if (matchesSearch && matchesStatus) {
-                row.style.display = "";
-                visibleCount++;
-            } else {
-                row.style.display = "none";
-            }
-
+            return matchesSearch && matchesStatus;
         });
 
-        document.getElementById("noResults").style.display =
-            visibleCount === 0 ? "block" : "none";
+        renderStudents(filteredStudents);
 
+        document.getElementById("resultCount").textContent =
+            `Showing ${filteredStudents.length} of ${allStudents.length} students`;
+    }
+
+    function renderStudents(students) {
+        studentTable.innerHTML = "";
+
+        if (students.length === 0) {
+            document.getElementById("noResults").style.display = "block";
+            return;
+        }
+
+        document.getElementById("noResults").style.display = "none";
+
+        students.forEach(student => {
+            const name = student.full_name || "Unknown Student";
+            const initials = name
+                .trim()
+                .split(/\s+/)
+                .map(part => part.charAt(0))
+                .join("")
+                .substring(0, 2)
+                .toUpperCase();
+
+            const status = String(student.account_status || "").toUpperCase();
+            const studentId = Number(student.student_id || 0);
+
+            let actionButton = "";
+
+            if (!studentId) {
+                actionButton = `
+                    <button class="btn btn-sm btn-secondary" disabled>
+                        Profile unavailable
+                    </button>
+                `;
+            } else if (status === "ACTIVE") {
+                actionButton = `
+                    <button class="btn btn-sm btn-danger"
+                        onclick="changeStudentStatus(${studentId}, 'SUSPENDED', this)">
+                        Suspend
+                    </button>
+                `;
+            } else {
+                actionButton = `
+                    <button class="btn btn-sm btn-success"
+                        onclick="changeStudentStatus(${studentId}, 'ACTIVE', this)">
+                        Activate
+                    </button>
+                `;
+            }
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="student-avatar">${escapeHTML(initials)}</div>
+                        <strong>${escapeHTML(name)}</strong>
+                    </div>
+                </td>
+
+                <td>${escapeHTML(student.email || "Not provided")}</td>
+
+                <td>${escapeHTML(student.college_name || "Not provided")}</td>
+
+                <td>
+                    <span class="status-badge ${getStatusClass(status)}">
+                        ${escapeHTML(getStatusLabel(status))}
+                    </span>
+                </td>
+
+                <td>${actionButton}</td>
+            `;
+
+            studentTable.appendChild(row);
+        });
+    }
+
+    async function changeStudentStatus(studentId, newStatus, button) {
+        const actionText = newStatus === "SUSPENDED" ? "suspend" : "activate";
+
+        if (!confirm(`Are you sure you want to ${actionText} this student?`)) {
+            return;
+        }
+
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        try {
+            const result = await apiRequest(
+                `${API_BASE}/admin/students/status?id=${studentId}`,
+                {
+                    method: "PUT",
+                    body: JSON.stringify({
+                        account_status: newStatus
+                    })
+                }
+            );
+
+            showAlert(result.message || "Student status updated successfully.", "success");
+
+            // Reload from backend so displayed status always matches database.
+            await loadStudents();
+
+        } catch (error) {
+            showAlert(error.message);
+            button.disabled = false;
+            button.textContent = originalText;
+        }
     }
 
     searchInput.addEventListener("input", filterStudents);
     statusFilter.addEventListener("change", filterStudents);
+    document.getElementById("refreshButton").addEventListener("click", loadStudents);
 
-    function toggleStatus(button) {
-
-        const row = button.closest("tr");
-        const statusBadge = row.querySelector(".status-badge");
-
-        if (row.dataset.status === "active") {
-
-            row.dataset.status = "blocked";
-
-            statusBadge.textContent = "Blocked";
-            statusBadge.className = "status-badge blocked-status";
-
-            button.textContent = "Activate";
-            button.className = "btn btn-sm btn-success";
-
-        } else {
-
-            row.dataset.status = "active";
-
-            statusBadge.textContent = "Active";
-            statusBadge.className = "status-badge active-status";
-
-            button.textContent = "Block";
-            button.className = "btn btn-sm btn-danger";
-
-        }
-
-        updateCounts();
-        filterStudents();
-
-    }
-
-    function updateCounts() {
-
-        const rows = document.querySelectorAll("#studentTable tr");
-
-        let active = 0;
-        let blocked = 0;
-
-        rows.forEach(function(row) {
-
-            if (row.dataset.status === "active") {
-                active++;
-            } else {
-                blocked++;
-            }
-
-        });
-
-        document.getElementById("activeCount").textContent = active;
-        document.getElementById("blockedCount").textContent = blocked;
-
-    }
-
+    loadStudents();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

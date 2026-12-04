@@ -4,193 +4,389 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register | InternBridge</title>
+    <title>Register - InternBridge</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
+            margin: 0;
             min-height: 100vh;
-            background: #f3f5ff;
-            font-family: 'Segoe UI', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 25px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f7ff;
         }
 
-        .register-container {
-            display: flex;
-            width: 100%;
-            max-width: 1100px;
-            background: white;
-            border-radius: 25px;
+        .page-wrapper {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* LEFT PANEL */
+
+        .hero-panel {
+            position: relative;
             overflow: hidden;
-            box-shadow: 0 20px 60px rgba(30,45,100,0.15);
-        }
-
-        .welcome-section {
-            width: 42%;
-            padding: 60px 45px;
-            color: white;
-            background: linear-gradient(145deg, #174ea6, #6039b7);
+            min-height: 100vh;
+            padding: 55px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
+            color: white;
+            background: linear-gradient(145deg, #302c91, #5146c8 55%, #7966e9);
+        }
+
+        .hero-panel::before,
+        .hero-panel::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-panel::before {
+            width: 420px;
+            height: 420px;
+            right: -130px;
+            top: -120px;
+            background: rgba(255,255,255,0.09);
+        }
+
+        .hero-panel::after {
+            width: 350px;
+            height: 350px;
+            left: -160px;
+            bottom: -100px;
+            background: rgba(111, 224, 255, 0.12);
+        }
+
+        .hero-content,
+        .hero-footer,
+        .brand {
+            position: relative;
+            z-index: 2;
         }
 
         .brand {
-            font-size: 27px;
+            font-size: 29px;
             font-weight: 800;
-            margin-bottom: 55px;
+            letter-spacing: -1px;
         }
 
-        .welcome-section h1 {
-            font-size: 40px;
-            font-weight: 800;
-            line-height: 1.2;
-            margin-bottom: 20px;
+        .brand i {
+            margin-right: 9px;
+            color: #a8efff;
         }
 
-        .welcome-section p {
-            color: #e1e7ff;
-            line-height: 1.8;
+        .hero-content {
+            max-width: 550px;
+            margin: 50px auto;
         }
 
-        .welcome-icon {
-            font-size: 95px;
-            margin-top: 35px;
-            text-align: center;
-        }
-
-        .form-section {
-            width: 58%;
-            padding: 45px 55px;
-        }
-
-        .form-section h2 {
-            color: #172b59;
-            font-size: 30px;
-            font-weight: 800;
-        }
-
-        .subtitle {
-            color: #858da3;
+        .hero-tag {
+            display: inline-block;
+            padding: 9px 15px;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 30px;
+            background: rgba(255,255,255,0.12);
+            font-size: 12px;
+            letter-spacing: 1px;
             margin-bottom: 25px;
         }
 
+        .hero-content h1 {
+            font-size: clamp(36px, 4vw, 56px);
+            line-height: 1.15;
+            font-weight: 800;
+            margin-bottom: 22px;
+        }
+
+        .hero-content h1 span {
+            color: #a8efff;
+        }
+
+        .hero-content p {
+            color: rgba(255,255,255,0.8);
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 430px;
+        }
+
+        /* FLOATING ILLUSTRATION */
+
+        .illustration {
+            position: relative;
+            height: 260px;
+            max-width: 440px;
+            margin: 35px auto 0;
+        }
+
+        .main-orb {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #91e9ff, #b5a3ff);
+            box-shadow: 0 20px 70px rgba(0,0,0,0.2);
+        }
+
+        .main-orb::before {
+            content: "";
+            position: absolute;
+            inset: 17px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .floating-card {
+            position: absolute;
+            z-index: 2;
+            background: rgba(255,255,255,0.95);
+            color: #34345f;
+            border-radius: 15px;
+            padding: 15px 17px;
+            box-shadow: 0 15px 35px rgba(20,20,80,0.2);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .floating-card i {
+            color: #6658dc;
+            font-size: 22px;
+        }
+
+        .floating-card strong {
+            display: block;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .floating-card small {
+            color: #888ba2;
+            font-size: 10px;
+        }
+
+        .card-one {
+            left: 0;
+            top: 25px;
+        }
+
+        .card-two {
+            right: 0;
+            top: 110px;
+            animation-delay: 1s;
+        }
+
+        .card-three {
+            left: 65px;
+            bottom: 0;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .hero-footer {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* RIGHT PANEL */
+
+        .form-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 45px 35px;
+            background: #ffffff;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .form-heading h2 {
+            color: #25294b;
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: #85899c;
+            font-size: 14px;
+            margin-bottom: 27px;
+        }
+
         .form-label {
-            color: #34415f;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 650;
+            color: #414660;
             margin-bottom: 7px;
-        }
-
-        .input-group {
-            border: 1px solid #dce1ed;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 17px;
-        }
-
-        .input-group-text {
-            background: white;
-            border: none;
-            color: #6479ad;
-            padding-left: 14px;
         }
 
         .form-control,
         .form-select {
-            border: none;
-            padding: 12px 10px;
-            box-shadow: none !important;
+            min-height: 46px;
+            border: 1px solid #e5e7f0;
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-size: 13px;
+            background: #fafbfe;
         }
 
-        .input-group:focus-within {
-            border-color: #4268ce;
-            box-shadow: 0 0 0 3px rgba(66,104,206,0.1);
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #7165df;
+            box-shadow: 0 0 0 3px rgba(113,101,223,0.12);
+            background: #fff;
         }
 
-        .password-toggle {
-            border: none;
-            background: white;
-            color: #6479ad;
-            padding: 0 14px;
+        textarea.form-control {
+            min-height: 85px;
         }
 
-        .register-btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 11px;
-            color: white;
-            font-size: 16px;
+        .input-group .form-control {
+            border-radius: 9px 0 0 9px;
+        }
+
+        .input-group .btn {
+            border-radius: 0 9px 9px 0;
+        }
+
+        .input-group .btn-outline-secondary {
+            border-color: #e5e7f0;
+            color: #6257c9;
+            background: #f7f7fc;
+            font-size: 12px;
+        }
+
+        #companyFields {
+            display: none;
+            padding: 17px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            background: #f7f6ff;
+            border: 1px solid #e8e5ff;
+        }
+
+        #companyFields h6 {
+            color: #5549c4;
+            font-size: 13px;
             font-weight: 700;
-            background: linear-gradient(100deg, #2458bd, #6745c4);
-            transition: 0.3s;
-            margin-top: 12px;
         }
 
-        .register-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(55,75,180,0.25);
+        .form-check-label {
+            color: #73788c;
+            font-size: 12px;
         }
 
-        .login-link {
-            text-align: center;
-            color: #7e879d;
-            margin-top: 22px;
+        .form-check-input:checked {
+            background-color: #6659d6;
+            border-color: #6659d6;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            color: white;
             font-size: 14px;
+            font-weight: 700;
+            background: linear-gradient(110deg, #5146c8, #8170ed);
+            box-shadow: 0 7px 18px rgba(81,70,200,0.2);
+            transition: 0.25s;
         }
 
-        .login-link a,
-        .back-home a {
-            color: #315dc2;
-            font-weight: 600;
+        .btn-register:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(81,70,200,0.3);
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 22px;
+            color: #85899c;
+            font-size: 13px;
+        }
+
+        .login-text a {
+            color: #5d52ce;
+            font-weight: 700;
             text-decoration: none;
         }
 
-        .back-home {
-            text-align: center;
-            margin-top: 15px;
+        .login-text a:hover {
+            text-decoration: underline;
         }
 
-        @media(max-width: 768px) {
-            .register-container {
-                flex-direction: column;
+        @media (max-width: 900px) {
+            .page-wrapper {
+                grid-template-columns: 1fr;
             }
 
-            .welcome-section,
-            .form-section {
-                width: 100%;
+            .hero-panel {
+                min-height: auto;
+                padding: 35px 25px;
             }
 
-            .welcome-section {
-                padding: 35px;
+            .hero-content {
+                margin: 45px auto 20px;
             }
 
-            .brand {
-                margin-bottom: 25px;
+            .hero-content h1 {
+                font-size: 38px;
             }
 
-            .welcome-section h1 {
-                font-size: 30px;
+            .illustration {
+                height: 210px;
             }
 
-            .welcome-icon {
+            .main-orb {
+                width: 165px;
+                height: 165px;
+            }
+
+            .hero-footer {
                 display: none;
             }
 
-            .form-section {
-                padding: 35px 25px;
+            .form-panel {
+                padding: 40px 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-panel {
+                padding: 28px 20px;
+            }
+
+            .hero-content h1 {
+                font-size: 32px;
+            }
+
+            .floating-card {
+                padding: 10px;
+            }
+
+            .floating-card strong {
+                font-size: 11px;
+            }
+
+            .register-container {
+                max-width: 100%;
             }
         }
     </style>
@@ -198,162 +394,386 @@
 
 <body>
 
-<div class="register-container">
+<div class="page-wrapper">
 
-    <div class="welcome-section">
+    <!-- LEFT BRANDING PANEL -->
+
+    <section class="hero-panel">
 
         <div class="brand">
-            <i class="bi bi-briefcase-fill"></i> InternBridge
+            <i class="bi bi-bridge"></i>InternBridge
         </div>
 
-        <h1>Build Your Future With Us!</h1>
+        <div class="hero-content">
 
-        <p>
-            Create your account and explore exciting
-            internship opportunities. Connect your
-            talent with the right opportunities.
-        </p>
+            <div class="hero-tag">
+                <i class="bi bi-stars"></i>
+                YOUR CAREER STARTS HERE
+            </div>
 
-        <div class="welcome-icon">
-            <i class="bi bi-rocket-takeoff-fill"></i>
+            <h1>
+                Connect with opportunities.
+                <span>Build your future.</span>
+            </h1>
+
+            <p>
+                Discover internships, showcase your skills and
+                connect with companies that help you grow.
+                Your next opportunity starts with one account.
+            </p>
+
+            <div class="illustration">
+
+                <div class="main-orb"></div>
+
+                <div class="floating-card card-one">
+                    <i class="bi bi-briefcase-fill"></i>
+                    <strong>Career Growth</strong>
+                    <small>Explore opportunities</small>
+                </div>
+
+                <div class="floating-card card-two">
+                    <i class="bi bi-mortarboard-fill"></i>
+                    <strong>Learn & Grow</strong>
+                    <small>Build your skills</small>
+                </div>
+
+                <div class="floating-card card-three">
+                    <i class="bi bi-people-fill"></i>
+                    <strong>Connect</strong>
+                    <small>Meet companies</small>
+                </div>
+
+            </div>
+
         </div>
 
-    </div>
+        <div class="hero-footer">
+            © 2026 InternBridge. Connecting talent with opportunity.
+        </div>
 
-    <div class="form-section">
+    </section>
 
-        <h2>Create Account</h2>
-        <p class="subtitle">Join InternBridge and start your journey.</p>
 
-        <form id="registerForm">
+    <!-- RIGHT REGISTRATION PANEL -->
 
-            <label class="form-label">Full Name</label>
+    <section class="form-panel">
 
-            <div class="input-group">
-                <span class="input-group-text">
-                    <i class="bi bi-person"></i>
-                </span>
+        <div class="register-container">
 
-                <input type="text" class="form-control"
-                    placeholder="Enter your full name" required>
+            <div class="form-heading">
+                <h2>Create Account</h2>
+                <p>Join InternBridge and take your next step.</p>
             </div>
 
-            <label class="form-label">Email Address</label>
+            <form id="registerForm">
 
-            <div class="input-group">
-                <span class="input-group-text">
-                    <i class="bi bi-envelope"></i>
-                </span>
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text"
+                           name="full_name"
+                           class="form-control"
+                           placeholder="Enter your full name"
+                           maxlength="150"
+                           required>
+                </div>
 
-                <input type="email" class="form-control"
-                    placeholder="Enter your email" required>
-            </div>
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="Enter your email"
+                           maxlength="150"
+                           required>
+                </div>
 
-            <label class="form-label">Register As</label>
+                <div class="mb-3">
+                    <label class="form-label">Phone (Optional)</label>
+                    <input type="tel"
+                           name="phone"
+                           class="form-control"
+                           placeholder="Enter your phone number"
+                           maxlength="20">
+                </div>
 
-            <div class="input-group">
-                <span class="input-group-text">
-                    <i class="bi bi-person-badge"></i>
-                </span>
+                <div class="mb-3">
+                    <label class="form-label">Register As</label>
+                    <select name="role" id="role" class="form-select" required>
+                        <option value="student" selected>Student</option>
+                        <option value="company">Company</option>
+                    </select>
+                </div>
 
-                <select class="form-select" required>
-                    <option value="">Select your role</option>
-                    <option value="student">Student</option>
-                    <option value="company">Company</option>
-                </select>
-            </div>
+                <!-- COMPANY FIELDS -->
 
-            <label class="form-label">Password</label>
+                <div id="companyFields">
 
-            <div class="input-group">
-                <span class="input-group-text">
-                    <i class="bi bi-lock"></i>
-                </span>
+                    <h6 class="mb-3">
+                        <i class="bi bi-building"></i>
+                        Company Information
+                    </h6>
 
-                <input type="password" id="password"
-                    class="form-control"
-                    placeholder="Create a password" required>
+                    <div class="mb-3">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text"
+                               name="company_name"
+                               id="companyName"
+                               class="form-control"
+                               placeholder="Enter company name"
+                               maxlength="200">
+                    </div>
 
-                <button type="button" class="password-toggle"
-                    onclick="togglePassword('password','eye1')">
-                    <i class="bi bi-eye" id="eye1"></i>
+                    <div class="mb-3">
+                        <label class="form-label">Website (Optional)</label>
+                        <input type="url"
+                               name="website"
+                               class="form-control"
+                               placeholder="https://example.com"
+                               maxlength="255">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Industry (Optional)</label>
+                        <input type="text"
+                               name="industry"
+                               class="form-control"
+                               placeholder="e.g. Information Technology"
+                               maxlength="150">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Company Description (Optional)</label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Tell us about your company"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+
+                    <div class="input-group">
+                        <input type="password"
+                               name="password"
+                               id="password"
+                               class="form-control"
+                               placeholder="Minimum 8 characters"
+                               required>
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                onclick="togglePassword('password')">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirm Password</label>
+
+                    <div class="input-group">
+                        <input type="password"
+                               id="confirmPassword"
+                               class="form-control"
+                               placeholder="Confirm your password"
+                               required>
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                onclick="togglePassword('confirmPassword')">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="terms"
+                           required>
+
+                    <label class="form-check-label" for="terms">
+                        I agree to the Terms and Conditions
+                    </label>
+                </div>
+
+                <button type="submit"
+                        class="btn-register"
+                        id="registerBtn">
+                    Create Account
+                    <i class="bi bi-arrow-right ms-1"></i>
                 </button>
+
+            </form>
+
+            <div class="login-text">
+                Already have an account?
+                <a href="login.html">Login</a>
             </div>
 
-            <label class="form-label">Confirm Password</label>
-
-            <div class="input-group">
-                <span class="input-group-text">
-                    <i class="bi bi-shield-lock"></i>
-                </span>
-
-                <input type="password" id="confirmPassword"
-                    class="form-control"
-                    placeholder="Confirm your password" required>
-
-                <button type="button" class="password-toggle"
-                    onclick="togglePassword('confirmPassword','eye2')">
-                    <i class="bi bi-eye" id="eye2"></i>
-                </button>
-            </div>
-
-            <div class="form-check mb-3">
-                <input type="checkbox" class="form-check-input"
-                    id="terms" required>
-
-                <label class="form-check-label" for="terms">
-                    I agree to the Terms and Conditions
-                </label>
-            </div>
-
-            <button type="submit" class="register-btn">
-                Create Account <i class="bi bi-arrow-right"></i>
-            </button>
-
-        </form>
-
-        <div class="login-link">
-            Already have an account?
-            <a href="login.html">Login</a>
         </div>
 
-        <div class="back-home">
-            <a href="index.html">
-                <i class="bi bi-arrow-left"></i> Back to Home
-            </a>
-        </div>
-
-    </div>
+    </section>
 
 </div>
 
-<script>
-    function togglePassword(inputId, iconId) {
-        const input = document.getElementById(inputId);
-        const icon = document.getElementById(iconId);
 
-        if (input.type === "password") {
-            input.type = "text";
-            icon.classList.replace("bi-eye", "bi-eye-slash");
-        } else {
-            input.type = "password";
-            icon.classList.replace("bi-eye-slash", "bi-eye");
-        }
+<script>
+
+const API_BASE =
+    "http://127.0.0.1/internbridge-git/backend/public/api";
+
+const roleSelect = document.getElementById("role");
+const companyFields = document.getElementById("companyFields");
+const companyName = document.getElementById("companyName");
+
+roleSelect.addEventListener("change", function () {
+
+    const isCompany = this.value === "company";
+
+    companyFields.style.display = isCompany ? "block" : "none";
+    companyName.required = isCompany;
+
+});
+
+function togglePassword(inputId) {
+
+    const input = document.getElementById(inputId);
+
+    input.type = input.type === "password"
+        ? "text"
+        : "password";
+}
+
+document.getElementById("registerForm")
+.addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    const form = this;
+
+    const fullName = form.elements["full_name"].value.trim();
+    const email = form.elements["email"].value.trim();
+    const phone = form.elements["phone"].value.trim();
+    const role = roleSelect.value;
+
+    const password = form.elements["password"].value;
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
     }
 
-    document.getElementById("registerForm").addEventListener("submit", function(event) {
-        event.preventDefault();
+    if (password.length < 8) {
+        alert("Password must contain at least 8 characters!");
+        return;
+    }
 
-        const password = document.getElementById("password").value;
-        const confirmPassword = document.getElementById("confirmPassword").value;
+    let endpoint = "";
+    let requestData = {};
 
-        if (password !== confirmPassword) {
-            alert("Passwords do not match!");
+    if (role === "student") {
+
+        endpoint = "/register";
+
+        requestData = {
+            full_name: fullName,
+            email: email,
+            password: password,
+            phone: phone
+        };
+
+    } else {
+
+        const companyNameValue =
+            form.elements["company_name"].value.trim();
+
+        if (!companyNameValue) {
+            alert("Please enter your company name.");
             return;
         }
 
-        alert("Registration UI test successful! Backend integration will be added later.");
-    });
+        endpoint = "/company/register";
+
+        requestData = {
+            full_name: fullName,
+            email: email,
+            password: password,
+            phone: phone,
+            company_name: companyNameValue,
+            website: form.elements["website"].value.trim(),
+            industry: form.elements["industry"].value.trim(),
+            description: form.elements["description"].value.trim()
+        };
+    }
+
+    const registerBtn = document.getElementById("registerBtn");
+
+    registerBtn.disabled = true;
+    registerBtn.innerText = "Registering...";
+
+    try {
+
+        const response = await fetch(API_BASE + endpoint, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            credentials: "include",
+
+            body: JSON.stringify(requestData)
+
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+
+            if (role === "company") {
+
+                alert(
+                    "Company registration successful!\n\n" +
+                    "Your company verification status is PENDING.\n" +
+                    "Please login after registration."
+                );
+
+            } else {
+
+                alert("Student registration successful! Please login.");
+
+            }
+
+            window.location.href = "login.html";
+
+        } else {
+
+            alert(result.message || "Registration failed!");
+
+        }
+
+    } catch (error) {
+
+        console.error("Registration error:", error);
+
+        alert("Unable to connect to backend!");
+
+    } finally {
+
+        registerBtn.disabled = false;
+        registerBtn.innerText = "Create Account";
+
+    }
+
+});
+
 </script>
 
 </body>

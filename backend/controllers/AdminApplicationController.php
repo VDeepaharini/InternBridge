@@ -64,9 +64,6 @@ class AdminApplicationController
 
     /**
      * GET /api/admin/applications
-     *
-     * Optional parameters:
-     * status, search, company_id, internship_id, page, limit
      */
     public function getApplications(): void
     {
@@ -378,7 +375,6 @@ class AdminApplicationController
             return;
         }
 
-        // Retrieve application status history.
         $historyStmt = $this->db->prepare(
             'SELECT
                 h.history_id,
@@ -406,7 +402,6 @@ class AdminApplicationController
         $application['status_history'] =
             $historyStmt->fetchAll(PDO::FETCH_ASSOC);
 
-        // Retrieve assessment attempts and results.
         $assessmentStmt = $this->db->prepare(
             'SELECT
                 aa.attempt_id,
@@ -447,7 +442,7 @@ class AdminApplicationController
      * JSON:
      * {
      *   "application_status": "UNDER_REVIEW",
-     *   "remarks": "Administrative review required."
+     *   "remarks": "Application restored for review."
      * }
      */
     public function updateApplicationStatus(): void
@@ -472,7 +467,6 @@ class AdminApplicationController
 
         $remarks = trim($input['remarks'] ?? '');
 
-        // Admin intervention is intentionally restricted.
         $allowedStatuses = [
             'UNDER_REVIEW',
             'REJECTED'
@@ -531,10 +525,10 @@ class AdminApplicationController
 
             $oldStatus = $application['application_status'];
 
-            // Preserve final application decisions.
+            // SELECTED and WITHDRAWN remain final.
+            // REJECTED can be restored only to UNDER_REVIEW.
             $finalStatuses = [
                 'SELECTED',
-                'REJECTED',
                 'WITHDRAWN'
             ];
 
@@ -543,7 +537,20 @@ class AdminApplicationController
 
                 $this->respond(409, [
                     'success' => false,
-                    'message' => 'This application is already in a final status and cannot be changed by this admin workflow.'
+                    'message' => 'This application is already in a final status and cannot be changed.'
+                ]);
+                return;
+            }
+
+            if (
+                $oldStatus === 'REJECTED' &&
+                $newStatus !== 'UNDER_REVIEW'
+            ) {
+                $this->db->rollBack();
+
+                $this->respond(409, [
+                    'success' => false,
+                    'message' => 'Rejected applications can only be restored to UNDER_REVIEW.'
                 ]);
                 return;
             }
@@ -569,7 +576,6 @@ class AdminApplicationController
                 $applicationId
             ]);
 
-            // Record the administrative intervention in application history.
             $historyStmt = $this->db->prepare(
                 'INSERT INTO application_status_history
                     (
@@ -582,15 +588,18 @@ class AdminApplicationController
                  VALUES (?, ?, ?, ?, ?)'
             );
 
+            $historyRemarks = $oldStatus === 'REJECTED'
+                ? '[ADMIN RESTORATION] ' . $remarks
+                : '[ADMIN INTERVENTION] ' . $remarks;
+
             $historyStmt->execute([
                 $applicationId,
                 $oldStatus,
                 $newStatus,
                 $adminId,
-                '[ADMIN INTERVENTION] ' . $remarks
+                $historyRemarks
             ]);
 
-            // Record a separate audit entry.
             $details = json_encode([
                 'student_id' => (int) $application['student_id'],
                 'internship_id' => (int) $application['internship_id'],
@@ -598,7 +607,9 @@ class AdminApplicationController
                 'old_status' => $oldStatus,
                 'new_status' => $newStatus,
                 'remarks' => $remarks,
-                'intervention_type' => 'ADMIN'
+                'intervention_type' => $oldStatus === 'REJECTED'
+                    ? 'ADMIN_RESTORATION'
+                    : 'ADMIN'
             ]);
 
             $auditStmt = $this->db->prepare(
@@ -614,9 +625,13 @@ class AdminApplicationController
                  VALUES (?, ?, ?, ?, ?, ?)'
             );
 
+            $auditAction = $oldStatus === 'REJECTED'
+                ? 'ADMIN_APPLICATION_RESTORED'
+                : 'ADMIN_APPLICATION_STATUS_UPDATED';
+
             $auditStmt->execute([
                 $adminId,
-                'ADMIN_APPLICATION_STATUS_UPDATED',
+                $auditAction,
                 'APPLICATION',
                 $applicationId,
                 $details,
@@ -627,13 +642,17 @@ class AdminApplicationController
 
             $this->respond(200, [
                 'success' => true,
-                'message' => 'Administrative application status update completed.',
+                'message' => $oldStatus === 'REJECTED'
+                    ? 'Rejected application restored to Under Review successfully.'
+                    : 'Administrative application status update completed.',
                 'data' => [
                     'application_id' => $applicationId,
                     'old_status' => $oldStatus,
                     'new_status' => $newStatus,
                     'changed_by' => $adminId,
-                    'intervention_type' => 'ADMIN'
+                    'intervention_type' => $oldStatus === 'REJECTED'
+                        ? 'ADMIN_RESTORATION'
+                        : 'ADMIN'
                 ]
             ]);
 

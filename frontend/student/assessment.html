@@ -16,7 +16,6 @@
             margin: 0;
         }
 
-        /* Dashboard Sidebar */
         .sidebar {
             width: 250px;
             min-height: 100vh;
@@ -108,6 +107,11 @@
             color: white;
         }
 
+        .start-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .question {
             border: 1px solid #e8eaf2;
             padding: 20px;
@@ -121,6 +125,35 @@
             padding: 10px 18px;
             border-radius: 8px;
             font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-published {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-started {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #777;
         }
 
         @media(max-width: 900px) {
@@ -173,9 +206,7 @@
 
 <body>
 
-    <!-- Sidebar -->
     <div class="sidebar">
-
         <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
 
         <a href="dashboard.html">
@@ -202,17 +233,15 @@
             <i class="bi bi-send"></i> My Applications
         </a>
 
-        <a href="assessment.html" class="active">
+        <a href="assessments.html" class="active">
             <i class="bi bi-journal-check"></i> Assessments
         </a>
 
         <a href="../index.html">
             <i class="bi bi-box-arrow-right"></i> Logout
         </a>
-
     </div>
 
-    <!-- Main Content -->
     <div class="main-content">
 
         <h2>Online Assessments</h2>
@@ -222,169 +251,69 @@
         </p>
 
         <!-- Available Assessments -->
-        <div class="content-card">
+        <div class="content-card" id="availableSection">
 
-            <h4>Available Assessments</h4>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h4 class="mb-0">Available Assessments</h4>
 
-            <p class="text-muted">
-                Sample assessments for demonstration.
-            </p>
+                <button class="btn btn-outline-primary btn-sm" id="refreshBtn" type="button">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
 
-            <div class="assessment-card">
-
-                <div class="d-flex justify-content-between flex-wrap gap-3">
-
-                    <div class="d-flex gap-3">
-
-                        <div class="assessment-icon">
-                            <i class="bi bi-code-slash"></i>
-                        </div>
-
-                        <div>
-                            <h5>Java Programming Assessment</h5>
-                            <p class="text-muted mb-1">Tech Solutions</p>
-                            <small class="text-muted">
-                                10 Questions | 15 Minutes
-                            </small>
-                        </div>
-
-                    </div>
-
-                    <button class="start-btn" onclick="startAssessment()">
-                        Start Assessment
-                    </button>
-
+            <div id="assessmentList">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="text-muted mt-2">Loading assessments...</p>
                 </div>
-
             </div>
 
         </div>
 
-        <!-- Test Area -->
+        <!-- Assessment Test Area -->
         <div id="testArea" class="content-card" style="display:none;">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-                <h4>Java Programming Assessment</h4>
+                <div>
+                    <h4 id="testTitle">Assessment</h4>
+                    <small class="text-muted" id="testQuestionInfo"></small>
+                </div>
 
                 <span class="timer">
                     <i class="bi bi-clock"></i>
-                    <span id="timer">15:00</span>
+                    <span id="timer">00:00</span>
                 </span>
 
             </div>
 
-            <form id="assessmentForm">
+            <div id="questionContainer"></div>
 
-                <!-- Question 1 -->
-                <div class="question">
+            <button type="button" class="start-btn" id="submitBtn">
+                Submit Assessment
+            </button>
 
-                    <h6>
-                        1. Which keyword is used to inherit a class in Java?
-                    </h6>
+        </div>
 
-                    <div class="form-check mt-3">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q1"
-                               value="implements">
-                        <label class="form-check-label">implements</label>
-                    </div>
+        <!-- Result Area -->
+        <div id="resultArea" class="content-card" style="display:none;"></div>
 
-                    <div class="form-check">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q1"
-                               value="extends">
-                        <label class="form-check-label">extends</label>
-                    </div>
+        <!-- Previous Results -->
+        <div class="content-card" id="previousResultsSection">
 
-                    <div class="form-check">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q1"
-                               value="import">
-                        <label class="form-check-label">import</label>
-                    </div>
+            <h5>
+                <i class="bi bi-bar-chart text-primary"></i>
+                My Assessment Results
+            </h5>
 
-                </div>
-
-                <!-- Question 2 -->
-                <div class="question">
-
-                    <h6>
-                        2. Which method is the entry point of a Java program?
-                    </h6>
-
-                    <div class="form-check mt-3">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q2"
-                               value="start">
-                        <label class="form-check-label">start()</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q2"
-                               value="main">
-                        <label class="form-check-label">main()</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q2"
-                               value="run">
-                        <label class="form-check-label">run()</label>
-                    </div>
-
-                </div>
-
-                <!-- Question 3 -->
-                <div class="question">
-
-                    <h6>
-                        3. Which data type stores true or false?
-                    </h6>
-
-                    <div class="form-check mt-3">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q3"
-                               value="int">
-                        <label class="form-check-label">int</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q3"
-                               value="String">
-                        <label class="form-check-label">String</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="q3"
-                               value="boolean">
-                        <label class="form-check-label">boolean</label>
-                    </div>
-
-                </div>
-
-                <button type="submit" class="start-btn">
-                    Submit Assessment
-                </button>
-
-            </form>
+            <div id="previousResults">
+                <p class="text-muted mb-0">Loading results...</p>
+            </div>
 
         </div>
 
         <!-- Guidelines -->
-        <div class="content-card">
+        <div class="content-card" id="guidelinesSection">
 
             <h5>
                 <i class="bi bi-info-circle text-primary"></i>
@@ -396,6 +325,7 @@
                 <li>Choose the most appropriate answer.</li>
                 <li>Submit your answers before the timer ends.</li>
                 <li>Do not refresh the page during an assessment.</li>
+                <li>Each assessment allows only one attempt.</li>
             </ul>
 
         </div>
@@ -404,49 +334,369 @@
 
     <script>
 
-        let timeLeft = 15 * 60;
+        const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
 
-        let timerInterval;
+        let currentAttemptId = null;
+        let currentAssessmentId = null;
+        let timerInterval = null;
+        let remainingSeconds = 0;
+        let isSubmitting = false;
 
-        function startAssessment() {
+        const assessmentList = document.getElementById("assessmentList");
+        const testArea = document.getElementById("testArea");
+        const resultArea = document.getElementById("resultArea");
+        const questionContainer = document.getElementById("questionContainer");
+        const submitBtn = document.getElementById("submitBtn");
 
-            document.getElementById("testArea").style.display = "block";
+        // API helper
+        async function apiRequest(endpoint, options = {}) {
 
-            document.getElementById("testArea").scrollIntoView({
-                behavior: "smooth"
+            const response = await fetch(API_BASE + endpoint, {
+                credentials: "include",
+                ...options,
+                headers: {
+                    "Accept": "application/json",
+                    ...(options.headers || {})
+                }
             });
 
-            document.querySelector(".assessment-card").style.display = "none";
+            let data;
 
-            timeLeft = 15 * 60;
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error("Invalid server response. Please try again.");
+            }
 
-            updateTimer();
+            if (!response.ok || data.success === false) {
+                throw new Error(data.message || "Something went wrong.");
+            }
 
-            clearInterval(timerInterval);
+            return data;
+        }
 
-            timerInterval = setInterval(function() {
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
 
-                timeLeft--;
+        function showMessage(message, type = "danger") {
+            const oldAlert = document.getElementById("pageAlert");
+
+            if (oldAlert) {
+                oldAlert.remove();
+            }
+
+            const alert = document.createElement("div");
+            alert.id = "pageAlert";
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                ${escapeHTML(message)}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.querySelector(".main-content").prepend(alert);
+        }
+
+        function formatStatus(status) {
+            const value = String(status || "").toUpperCase();
+
+            if (value === "STARTED") {
+                return `<span class="status-badge status-started">In Progress</span>`;
+            }
+
+            if (value === "EVALUATED" || value === "SUBMITTED" || value === "EXPIRED") {
+                return `<span class="status-badge status-completed">${escapeHTML(value)}</span>`;
+            }
+
+            return `<span class="status-badge status-published">Available</span>`;
+        }
+
+        // Load assessments created by companies
+        async function loadAssessments() {
+
+            assessmentList.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="text-muted mt-2">Loading assessments...</p>
+                </div>
+            `;
+
+            try {
+
+                const response = await apiRequest("/student/assessments");
+                const assessments = response.data?.assessments || [];
+
+                if (!assessments.length) {
+                    assessmentList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="bi bi-journal-x" style="font-size:45px;"></i>
+                            <h5 class="mt-3">No Assessments Available</h5>
+                            <p class="mb-0">
+                                Assessments will appear here when a company publishes one
+                                for an internship where your application is shortlisted.
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                assessmentList.innerHTML = assessments.map(item => {
+
+                    const attemptStatus = String(item.attempt_status || "").toUpperCase();
+                    const hasAttempt = Boolean(item.attempt_id);
+                    const isStarted = attemptStatus === "STARTED";
+
+                    let actionButton = "";
+
+                    if (isStarted) {
+                        actionButton = `
+                            <button class="start-btn"
+                                onclick="continueAssessment(${Number(item.attempt_id)}, ${Number(item.assessment_id)})">
+                                Continue Assessment
+                            </button>
+                        `;
+                    } else if (hasAttempt) {
+                        actionButton = `
+                            <button class="btn btn-secondary" disabled>
+                                Attempt ${escapeHTML(attemptStatus)}
+                            </button>
+                        `;
+                    } else {
+                        actionButton = `
+                            <button class="start-btn"
+                                onclick="startAssessment(${Number(item.assessment_id)})">
+                                Start Assessment
+                            </button>
+                        `;
+                    }
+
+                    return `
+                        <div class="assessment-card">
+                            <div class="d-flex justify-content-between flex-wrap gap-3">
+
+                                <div class="d-flex gap-3">
+
+                                    <div class="assessment-icon">
+                                        <i class="bi bi-journal-check"></i>
+                                    </div>
+
+                                    <div>
+                                        <h5>${escapeHTML(item.title)}</h5>
+
+                                        <p class="text-muted mb-1">
+                                            ${escapeHTML(item.internship_title || "Internship")}
+                                        </p>
+
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock"></i>
+                                            ${Number(item.duration_minutes)} Minutes
+                                            &nbsp; | &nbsp;
+                                            <i class="bi bi-award"></i>
+                                            ${Number(item.total_marks)} Marks
+                                        </small>
+
+                                        <div class="mt-2">
+                                            ${formatStatus(attemptStatus)}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="d-flex align-items-center">
+                                    ${actionButton}
+                                </div>
+
+                            </div>
+                        </div>
+                    `;
+
+                }).join("");
+
+            } catch (error) {
+
+                assessmentList.innerHTML = `
+                    <div class="alert alert-danger">
+                        ${escapeHTML(error.message)}
+                    </div>
+                `;
+
+            }
+        }
+
+        // Start a new attempt
+        async function startAssessment(assessmentId) {
+
+            if (!confirm("Are you ready to start this assessment? You can attempt it only once.")) {
+                return;
+            }
+
+            try {
+
+                const response = await apiRequest(
+                    `/student/assessments/start?id=${assessmentId}`,
+                    {
+                        method: "POST"
+                    }
+                );
+
+                currentAssessmentId = Number(assessmentId);
+                currentAttemptId = Number(response.data.attempt_id);
+
+                await loadAttemptQuestions(currentAttemptId);
+
+            } catch (error) {
+
+                showMessage(error.message);
+
+                // If an existing attempt is already STARTED, allow resuming it.
+                await loadAssessments();
+
+            }
+        }
+
+        // Resume an existing active attempt
+        async function continueAssessment(attemptId, assessmentId) {
+
+            currentAttemptId = Number(attemptId);
+            currentAssessmentId = Number(assessmentId);
+
+            await loadAttemptQuestions(currentAttemptId);
+        }
+
+        // Load questions from backend
+        async function loadAttemptQuestions(attemptId) {
+
+            try {
+
+                const response = await apiRequest(
+                    `/student/assessments/attempt?id=${attemptId}`
+                );
+
+                const data = response.data;
+
+                if (!data.questions || !data.questions.length) {
+                    throw new Error("No questions found for this assessment.");
+                }
+
+                currentAttemptId = Number(data.attempt_id);
+                document.getElementById("testTitle").textContent = data.title;
+                document.getElementById("testQuestionInfo").textContent =
+                    `${data.questions.length} Questions`;
+
+                renderQuestions(data.questions);
+
+                remainingSeconds = Number(data.remaining_seconds) || 0;
+
+                document.getElementById("availableSection").style.display = "none";
+                document.getElementById("previousResultsSection").style.display = "none";
+                document.getElementById("guidelinesSection").style.display = "none";
+                resultArea.style.display = "none";
+                testArea.style.display = "block";
 
                 updateTimer();
 
-                if (timeLeft <= 0) {
+                clearInterval(timerInterval);
 
-                    clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
 
-                    submitAssessment();
+                    remainingSeconds--;
+
+                    updateTimer();
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        submitAssessment(true);
+                    }
+
+                }, 1000);
+
+                testArea.scrollIntoView({ behavior: "smooth" });
+
+            } catch (error) {
+
+                showMessage(error.message);
+                await loadAssessments();
+
+            }
+        }
+
+        // Render real questions and options
+        function renderQuestions(questions) {
+
+            questionContainer.innerHTML = questions.map((question, index) => {
+
+                const questionId = Number(question.question_id);
+                const questionType = String(question.question_type).toUpperCase();
+
+                let answerHTML = "";
+
+                if (questionType === "MCQ") {
+
+                    answerHTML = (question.options || []).map(option => `
+                        <div class="form-check mt-3">
+                            <input
+                                class="form-check-input"
+                                type="radio"
+                                name="question_${questionId}"
+                                id="option_${Number(option.option_id)}"
+                                value="${Number(option.option_id)}">
+
+                            <label class="form-check-label"
+                                for="option_${Number(option.option_id)}">
+                                ${escapeHTML(option.option_text)}
+                            </label>
+                        </div>
+                    `).join("");
+
+                } else if (questionType === "TEXT") {
+
+                    answerHTML = `
+                        <textarea
+                            class="form-control mt-3"
+                            rows="4"
+                            maxlength="10000"
+                            id="answer_${questionId}"
+                            placeholder="Type your answer here..."></textarea>
+
+                        <small class="text-muted">
+                            Your written answer will be evaluated by the company.
+                        </small>
+                    `;
 
                 }
 
-            }, 1000);
+                return `
+                    <div class="question">
+
+                        <div class="d-flex justify-content-between gap-2">
+                            <h6>
+                                ${index + 1}. ${escapeHTML(question.question_text)}
+                            </h6>
+
+                            <span class="badge bg-light text-dark">
+                                ${Number(question.marks)} Marks
+                            </span>
+                        </div>
+
+                        ${answerHTML}
+
+                    </div>
+                `;
+
+            }).join("");
 
         }
 
         function updateTimer() {
 
-            const minutes = Math.floor(timeLeft / 60);
-
-            const seconds = timeLeft % 60;
+            const minutes = Math.floor(remainingSeconds / 60);
+            const seconds = remainingSeconds % 60;
 
             document.getElementById("timer").textContent =
                 String(minutes).padStart(2, "0") + ":" +
@@ -454,62 +704,260 @@
 
         }
 
-        document.getElementById("assessmentForm")
-            .addEventListener("submit", function(event) {
+        // Submit answers to backend
+        async function submitAssessment(autoSubmit = false) {
 
-                event.preventDefault();
+            if (isSubmitting || !currentAttemptId) {
+                return;
+            }
 
-                submitAssessment();
+            if (!autoSubmit && !confirm("Are you sure you want to submit your assessment?")) {
+                return;
+            }
 
-            });
-
-        function submitAssessment() {
+            isSubmitting = true;
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting...";
 
             clearInterval(timerInterval);
 
-            const answers = {
-                q1: "extends",
-                q2: "main",
-                q3: "boolean"
-            };
+            const answers = [];
 
-            let score = 0;
+            document.querySelectorAll(".question").forEach(questionElement => {
 
-            for (let question in answers) {
-
-                const selected = document.querySelector(
-                    'input[name="' + question + '"]:checked'
+                const selected = questionElement.querySelector(
+                    'input[type="radio"]:checked'
                 );
 
-                if (selected && selected.value === answers[question]) {
-                    score++;
+                const textarea = questionElement.querySelector("textarea");
+
+                const questionIdElement = questionElement.querySelector(
+                    'input[type="radio"]'
+                );
+
+                let questionId = null;
+
+                if (questionIdElement) {
+                    questionId = Number(
+                        questionIdElement.name.replace("question_", "")
+                    );
+                } else if (textarea) {
+                    questionId = Number(textarea.id.replace("answer_", ""));
                 }
+
+                if (!questionId) {
+                    return;
+                }
+
+                const answer = {
+                    question_id: questionId
+                };
+
+                if (selected) {
+                    answer.selected_option_id = Number(selected.value);
+                }
+
+                if (textarea) {
+                    answer.answer_text = textarea.value.trim();
+                }
+
+                answers.push(answer);
+
+            });
+
+            try {
+
+                const response = await apiRequest(
+                    `/student/assessments/submit?id=${currentAttemptId}`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ answers })
+                    }
+                );
+
+                showSubmissionResult(response.data, autoSubmit);
+
+                await loadPreviousResults();
+
+            } catch (error) {
+
+                showMessage(error.message);
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Submit Assessment";
+                isSubmitting = false;
 
             }
 
-            document.getElementById("testArea").innerHTML = `
+        }
 
+        // Display backend result
+        function showSubmissionResult(data, autoSubmit) {
+
+            testArea.style.display = "none";
+            resultArea.style.display = "block";
+
+            const result = String(data.result || "PENDING").toUpperCase();
+
+            let resultText = "Waiting for company evaluation";
+            let resultClass = "text-warning";
+            let icon = "bi-hourglass-split";
+
+            if (result === "PASS") {
+                resultText = "Passed";
+                resultClass = "text-success";
+                icon = "bi-check-circle-fill";
+            } else if (result === "FAIL") {
+                resultText = "Failed";
+                resultClass = "text-danger";
+                icon = "bi-x-circle-fill";
+            }
+
+            resultArea.innerHTML = `
                 <div class="text-center py-4">
 
-                    <i class="bi bi-check-circle-fill text-success"
+                    <i class="bi ${icon} ${resultClass}"
                        style="font-size:55px;"></i>
 
-                    <h3 class="mt-3">Assessment Completed!</h3>
+                    <h3 class="mt-3">Assessment Submitted!</h3>
 
-                    <p class="text-muted">Your demo score is:</p>
+                    <p class="text-muted">
+                        ${autoSubmit
+                            ? "Your assessment was submitted because the time ended."
+                            : "Your answers have been submitted successfully."}
+                    </p>
 
-                    <h2 class="text-primary">${score} / 3</h2>
+                    <h2 class="text-primary">
+                        ${Number(data.score)} / ${Number(data.total_marks)}
+                    </h2>
 
-                    <button class="start-btn mt-3"
-                            onclick="location.reload()">
+                    <p class="${resultClass} fw-bold">
+                        ${resultText}
+                    </p>
+
+                    ${Number(data.pending_manual_evaluations) > 0
+                        ? `<p class="text-muted">
+                            ${Number(data.pending_manual_evaluations)}
+                            written answer(s) are waiting for company evaluation.
+                           </p>`
+                        : ""}
+
+                    <button class="start-btn mt-3" onclick="backToAssessments()">
                         Back to Assessments
                     </button>
 
                 </div>
-
             `;
 
+            resultArea.scrollIntoView({ behavior: "smooth" });
+
+            isSubmitting = false;
         }
+
+        function backToAssessments() {
+
+            resultArea.style.display = "none";
+            testArea.style.display = "none";
+
+            document.getElementById("availableSection").style.display = "block";
+            document.getElementById("previousResultsSection").style.display = "block";
+            document.getElementById("guidelinesSection").style.display = "block";
+
+            currentAttemptId = null;
+            currentAssessmentId = null;
+            isSubmitting = false;
+
+            loadAssessments();
+
+        }
+
+        // Load previous assessment results
+        async function loadPreviousResults() {
+
+            const container = document.getElementById("previousResults");
+
+            try {
+
+                const response = await apiRequest("/student/assessments/results");
+                const results = response.data?.results || [];
+
+                if (!results.length) {
+                    container.innerHTML = `
+                        <p class="text-muted mb-0">
+                            No assessment results available yet.
+                        </p>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Assessment</th>
+                                    <th>Internship</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                ${results.map(item => {
+
+                                    let resultClass = "text-warning";
+
+                                    if (item.result === "PASS") {
+                                        resultClass = "text-success";
+                                    } else if (item.result === "FAIL") {
+                                        resultClass = "text-danger";
+                                    }
+
+                                    return `
+                                        <tr>
+                                            <td>${escapeHTML(item.assessment_title)}</td>
+                                            <td>${escapeHTML(item.internship_title)}</td>
+                                            <td>
+                                                ${Number(item.score)} /
+                                                ${Number(item.total_marks)}
+                                            </td>
+                                            <td>${escapeHTML(item.attempt_status)}</td>
+                                            <td class="${resultClass} fw-bold">
+                                                ${escapeHTML(item.result)}
+                                            </td>
+                                        </tr>
+                                    `;
+
+                                }).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+            } catch (error) {
+
+                container.innerHTML = `
+                    <p class="text-danger">${escapeHTML(error.message)}</p>
+                `;
+
+            }
+
+        }
+
+        submitBtn.addEventListener("click", () => submitAssessment(false));
+
+        document.getElementById("refreshBtn").addEventListener("click", () => {
+            loadAssessments();
+            loadPreviousResults();
+        });
+
+        // Initial page load
+        loadAssessments();
+        loadPreviousResults();
 
     </script>
 

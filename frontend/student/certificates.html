@@ -16,7 +16,6 @@
             margin: 0;
         }
 
-        /* Dashboard Sidebar */
         .sidebar {
             width: 250px;
             min-height: 100vh;
@@ -105,6 +104,22 @@
             border-radius: 10px;
             padding: 18px;
             margin-top: 15px;
+        }
+
+        .certificate-item h6 {
+            overflow-wrap: anywhere;
+        }
+
+        .extracted-text {
+            background: #f8f9fc;
+            border: 1px solid #e5e7ef;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
         }
 
         @media(max-width: 900px) {
@@ -200,6 +215,7 @@
     <div class="main-content">
 
         <h2 class="mb-2">My Certificates</h2>
+
         <p class="text-muted mb-4">
             Upload and manage your achievement certificates.
         </p>
@@ -219,30 +235,45 @@
                     PDF, JPG or PNG (Maximum 5 MB)
                 </p>
 
-                <input type="file"
-                       id="certificateFile"
-                       accept=".pdf,.jpg,.jpeg,.png"
-                       hidden>
+                <input
+                    type="file"
+                    id="certificateFile"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    hidden
+                >
 
-                <button class="upload-btn"
-                        type="button"
-                        onclick="document.getElementById('certificateFile').click()">
-
+                <button
+                    class="upload-btn"
+                    type="button"
+                    onclick="document.getElementById('certificateFile').click()"
+                >
                     <i class="bi bi-upload"></i> Choose Certificate
-
                 </button>
 
                 <p id="fileName" class="mt-3 text-muted"></p>
 
-                <button id="uploadButton"
-                        class="btn btn-success mt-2"
-                        type="button"
-                        style="display:none;"
-                        onclick="uploadCertificate()">
-
-                    Upload
-
+                <button
+                    id="uploadButton"
+                    class="btn btn-success mt-2"
+                    type="button"
+                    style="display:none;"
+                    onclick="uploadCertificate()"
+                >
+                    <i class="bi bi-cloud-upload"></i> Upload
                 </button>
+
+                <div
+                    id="uploadProgress"
+                    class="progress mt-3"
+                    style="display:none; height:8px;"
+                >
+                    <div
+                        class="progress-bar progress-bar-striped progress-bar-animated"
+                        style="width:100%"
+                    ></div>
+                </div>
+
+                <p id="uploadMessage" class="mt-3 mb-0"></p>
 
             </div>
 
@@ -251,13 +282,25 @@
         <!-- Uploaded Certificates -->
         <div class="content-card">
 
-            <h4>Uploaded Certificates</h4>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <h4>Uploaded Certificates</h4>
+
+                <button
+                    class="btn btn-outline-primary btn-sm"
+                    type="button"
+                    onclick="loadCertificates()"
+                >
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+
+            </div>
 
             <div id="certificateList">
 
                 <div class="text-center text-muted py-4">
-                    <i class="bi bi-award fs-1"></i>
-                    <p class="mt-2">No certificates uploaded yet.</p>
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2">Loading certificates...</p>
                 </div>
 
             </div>
@@ -273,15 +316,24 @@
             </h4>
 
             <p class="text-muted">
-                Your uploaded certificates will be analysed by the AI system
-                and may be reviewed manually by the administrator.
+                Your uploaded certificates are analysed using AI-based OCR.
+                The extracted certificate information and matched skills
+                are stored for verification.
             </p>
 
             <div class="alert alert-info mb-0">
 
                 <i class="bi bi-info-circle"></i>
 
-                Verification status will appear here after backend integration.
+                <strong>PENDING:</strong> Waiting for verification.
+
+                <br>
+
+                <strong>VERIFIED:</strong> Certificate has been verified.
+
+                <br>
+
+                <strong>REJECTED:</strong> Certificate verification was rejected.
 
             </div>
 
@@ -289,16 +341,118 @@
 
     </div>
 
+    <!-- Certificate Details Modal -->
+    <div
+        class="modal fade"
+        id="certificateDetailsModal"
+        tabindex="-1"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        <i class="bi bi-patch-check text-primary"></i>
+                        Certificate Details
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                    ></button>
+
+                </div>
+
+                <div class="modal-body" id="certificateDetailsContent">
+                    Loading...
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Close
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
+
+        // ========================================
+        // API CONFIGURATION
+        // ========================================
+
+        const API_BASE =
+            "http://127.0.0.1/internbridge-git/backend/public/api";
+
         let selectedCertificate = null;
 
-        const fileInput = document.getElementById("certificateFile");
+        const fileInput =
+            document.getElementById("certificateFile");
+
+        const uploadButton =
+            document.getElementById("uploadButton");
+
+        const certificateList =
+            document.getElementById("certificateList");
+
+
+        // ========================================
+        // API RESPONSE HANDLER
+        // ========================================
+
+        async function apiRequest(url, options = {}) {
+
+            const response = await fetch(url, {
+                ...options,
+                credentials: "include"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.success === false) {
+
+                throw new Error(
+                    result.message ||
+                    result.detail ||
+                    "Something went wrong."
+                );
+
+            }
+
+            return result;
+        }
+
+
+        // ========================================
+        // FILE SELECTION
+        // ========================================
 
         fileInput.addEventListener("change", function () {
 
             const file = this.files[0];
 
-            if (!file) return;
+            document.getElementById("uploadMessage").textContent = "";
+
+            if (!file) {
+                return;
+            }
 
             const allowedTypes = [
                 "application/pdf",
@@ -310,18 +464,16 @@
 
                 alert("Please select a PDF, JPG or PNG file.");
 
-                this.value = "";
-                selectedCertificate = null;
+                resetSelectedFile();
 
                 return;
             }
 
-            if (file.size > 5 * 1024 * 1024) {
+            if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
 
-                alert("File size must be less than 5 MB.");
+                alert("Certificate file must be between 1 byte and 5 MB.");
 
-                this.value = "";
-                selectedCertificate = null;
+                resetSelectedFile();
 
                 return;
             }
@@ -331,63 +483,12 @@
             document.getElementById("fileName").textContent =
                 "Selected: " + file.name;
 
-            document.getElementById("uploadButton").style.display =
-                "inline-block";
+            uploadButton.style.display = "inline-block";
 
         });
 
-        function uploadCertificate() {
 
-            if (!selectedCertificate) return;
-
-            const list = document.getElementById("certificateList");
-
-            if (list.querySelector(".text-center")) {
-                list.innerHTML = "";
-            }
-
-            const item = document.createElement("div");
-
-            item.className = "certificate-item";
-
-            const name = document.createElement("strong");
-
-            name.textContent = selectedCertificate.name;
-
-            const status = document.createElement("p");
-
-            status.className = "text-warning mb-2 mt-2";
-
-            status.textContent = "Awaiting Verification";
-
-            const removeButton = document.createElement("button");
-
-            removeButton.className = "btn btn-outline-danger btn-sm";
-
-            removeButton.textContent = "Remove";
-
-            removeButton.onclick = function () {
-
-                item.remove();
-
-                if (list.children.length === 0) {
-
-                    list.innerHTML = `
-                        <div class="text-center text-muted py-4">
-                            <i class="bi bi-award fs-1"></i>
-                            <p class="mt-2">No certificates uploaded yet.</p>
-                        </div>
-                    `;
-
-                }
-
-            };
-
-            item.appendChild(name);
-            item.appendChild(status);
-            item.appendChild(removeButton);
-
-            list.appendChild(item);
+        function resetSelectedFile() {
 
             selectedCertificate = null;
 
@@ -395,11 +496,580 @@
 
             document.getElementById("fileName").textContent = "";
 
-            document.getElementById("uploadButton").style.display = "none";
-
-            alert("Certificate UI test successful!");
+            uploadButton.style.display = "none";
 
         }
+
+
+        // ========================================
+        // UPLOAD CERTIFICATE
+        // POST /api/certificates/upload
+        // ========================================
+
+        async function uploadCertificate() {
+
+            if (!selectedCertificate) {
+
+                alert("Please select a certificate first.");
+
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append("certificate", selectedCertificate);
+
+            uploadButton.disabled = true;
+
+            uploadButton.innerHTML =
+                '<span class="spinner-border spinner-border-sm"></span> Uploading...';
+
+            document.getElementById("uploadProgress").style.display =
+                "block";
+
+            document.getElementById("uploadMessage").textContent =
+                "Uploading certificate and analysing with AI OCR...";
+
+            document.getElementById("uploadMessage").className =
+                "mt-3 text-primary";
+
+            try {
+
+                const result = await apiRequest(
+                    API_BASE + "/certificates/upload",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const data = result.data;
+
+                document.getElementById("uploadMessage").textContent =
+                    "Certificate uploaded and analysed successfully!";
+
+                document.getElementById("uploadMessage").className =
+                    "mt-3 text-success";
+
+                resetSelectedFile();
+
+                await loadCertificates();
+
+                alert(
+                    "Certificate uploaded successfully!\n\n" +
+                    "Status: " + (data.verification_status || "PENDING") +
+                    "\nMatched Skills: " +
+                    (data.matched_skills || []).length
+                );
+
+            } catch (error) {
+
+                console.error("Certificate upload error:", error);
+
+                document.getElementById("uploadMessage").textContent =
+                    error.message;
+
+                document.getElementById("uploadMessage").className =
+                    "mt-3 text-danger";
+
+            } finally {
+
+                uploadButton.disabled = false;
+
+                uploadButton.innerHTML =
+                    '<i class="bi bi-cloud-upload"></i> Upload';
+
+                document.getElementById("uploadProgress").style.display =
+                    "none";
+
+            }
+
+        }
+
+
+        // ========================================
+        // LOAD CERTIFICATES
+        // GET /api/certificates
+        // ========================================
+
+        async function loadCertificates() {
+
+            certificateList.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2">Loading certificates...</p>
+                </div>
+            `;
+
+            try {
+
+                const result = await apiRequest(
+                    API_BASE + "/certificates"
+                );
+
+                const certificates = result.data || [];
+
+                certificateList.innerHTML = "";
+
+                if (certificates.length === 0) {
+
+                    showEmptyCertificates();
+
+                    return;
+                }
+
+                certificates.forEach(certificate => {
+
+                    const item = document.createElement("div");
+
+                    item.className = "certificate-item";
+
+                    const topRow = document.createElement("div");
+
+                    topRow.className =
+                        "d-flex justify-content-between align-items-start flex-wrap gap-2";
+
+                    const info = document.createElement("div");
+
+                    const title = document.createElement("h6");
+
+                    title.className = "mb-2";
+
+                    title.innerHTML =
+                        '<i class="bi bi-file-earmark-check text-primary me-2"></i>';
+
+                    title.appendChild(
+                        document.createTextNode(
+                            certificate.certificate_title ||
+                            certificate.original_filename ||
+                            "Certificate"
+                        )
+                    );
+
+                    const filename = document.createElement("p");
+
+                    filename.className = "text-muted small mb-1";
+
+                    filename.textContent =
+                        certificate.original_filename || "";
+
+                    const issuer = document.createElement("p");
+
+                    issuer.className = "small mb-1";
+
+                    issuer.textContent =
+                        "Issuer: " +
+                        (certificate.issuer_name || "Not identified");
+
+                    const date = document.createElement("p");
+
+                    date.className = "text-muted small mb-0";
+
+                    date.textContent =
+                        "Uploaded: " +
+                        formatDate(certificate.uploaded_at);
+
+                    info.appendChild(title);
+                    info.appendChild(filename);
+                    info.appendChild(issuer);
+                    info.appendChild(date);
+
+                    const status = document.createElement("span");
+
+                    status.className =
+                        "badge " + getStatusClass(
+                            certificate.verification_status
+                        );
+
+                    status.textContent =
+                        certificate.verification_status || "PENDING";
+
+                    topRow.appendChild(info);
+                    topRow.appendChild(status);
+
+                    const actions = document.createElement("div");
+
+                    actions.className = "mt-3 d-flex gap-2 flex-wrap";
+
+                    const viewButton = document.createElement("button");
+
+                    viewButton.type = "button";
+
+                    viewButton.className =
+                        "btn btn-outline-primary btn-sm";
+
+                    viewButton.innerHTML =
+                        '<i class="bi bi-eye"></i> View Details';
+
+                    viewButton.addEventListener("click", () => {
+                        viewCertificate(certificate.certificate_id);
+                    });
+
+                    const deleteButton = document.createElement("button");
+
+                    deleteButton.type = "button";
+
+                    deleteButton.className =
+                        "btn btn-outline-danger btn-sm";
+
+                    deleteButton.innerHTML =
+                        '<i class="bi bi-trash"></i> Delete';
+
+                    deleteButton.addEventListener("click", () => {
+                        deleteCertificate(certificate.certificate_id);
+                    });
+
+                    actions.appendChild(viewButton);
+                    actions.appendChild(deleteButton);
+
+                    item.appendChild(topRow);
+                    item.appendChild(actions);
+
+                    certificateList.appendChild(item);
+
+                });
+
+            } catch (error) {
+
+                console.error("Certificate loading error:", error);
+
+                certificateList.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        ${escapeHTML(error.message)}
+                    </div>
+                `;
+
+            }
+
+        }
+
+
+        // ========================================
+        // EMPTY CERTIFICATE MESSAGE
+        // ========================================
+
+        function showEmptyCertificates() {
+
+            certificateList.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-award fs-1"></i>
+                    <p class="mt-2">No certificates uploaded yet.</p>
+                </div>
+            `;
+
+        }
+
+
+        // ========================================
+        // VIEW CERTIFICATE DETAILS
+        // GET /api/certificates/view?id=ID
+        // ========================================
+
+        async function viewCertificate(certificateId) {
+
+            const modalElement =
+                document.getElementById("certificateDetailsModal");
+
+            const modal =
+                bootstrap.Modal.getOrCreateInstance(modalElement);
+
+            const content =
+                document.getElementById("certificateDetailsContent");
+
+            content.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2">Loading certificate details...</p>
+                </div>
+            `;
+
+            modal.show();
+
+            try {
+
+                const result = await apiRequest(
+                    API_BASE + "/certificates/view?id=" +
+                    encodeURIComponent(certificateId)
+                );
+
+                const certificate = result.data;
+
+                content.innerHTML = "";
+
+                const details = document.createElement("div");
+
+                addDetail(details, "Certificate",
+                    certificate.certificate_title || "Not identified");
+
+                addDetail(details, "Filename",
+                    certificate.original_filename || "Not available");
+
+                addDetail(details, "Issuer",
+                    certificate.issuer_name || "Not identified");
+
+                addDetail(details, "Certificate Number",
+                    certificate.certificate_number || "Not available");
+
+                addDetail(details, "Issue Date",
+                    certificate.issue_date || "Not available");
+
+                addDetail(details, "Verification URL",
+                    certificate.verification_url || "Not available");
+
+                addDetail(details, "Status",
+                    certificate.verification_status || "PENDING");
+
+                addDetail(details, "Uploaded At",
+                    formatDate(certificate.uploaded_at));
+
+                content.appendChild(details);
+
+                // Matched skills
+
+                const skillHeading = document.createElement("h6");
+
+                skillHeading.className = "mt-4 mb-3";
+
+                skillHeading.textContent = "AI Matched Skills";
+
+                content.appendChild(skillHeading);
+
+                const skills = certificate.matched_skills || [];
+
+                if (skills.length === 0) {
+
+                    const noSkills = document.createElement("p");
+
+                    noSkills.className = "text-muted";
+
+                    noSkills.textContent =
+                        "No matching skills found.";
+
+                    content.appendChild(noSkills);
+
+                } else {
+
+                    const skillContainer = document.createElement("div");
+
+                    skillContainer.className =
+                        "d-flex flex-wrap gap-2";
+
+                    skills.forEach(skill => {
+
+                        const badge = document.createElement("span");
+
+                        badge.className = "badge bg-primary";
+
+                        badge.textContent = skill.skill_name;
+
+                        skillContainer.appendChild(badge);
+
+                    });
+
+                    content.appendChild(skillContainer);
+
+                }
+
+                // Extracted OCR text
+
+                const textHeading = document.createElement("h6");
+
+                textHeading.className = "mt-4 mb-3";
+
+                textHeading.textContent = "Extracted Certificate Text";
+
+                content.appendChild(textHeading);
+
+                const extractedText = document.createElement("div");
+
+                extractedText.className = "extracted-text";
+
+                extractedText.textContent =
+                    certificate.extracted_text ||
+                    "No extracted text available.";
+
+                content.appendChild(extractedText);
+
+                // Verification notes
+
+                if (certificate.verification_notes) {
+
+                    const notesHeading =
+                        document.createElement("h6");
+
+                    notesHeading.className = "mt-4";
+
+                    notesHeading.textContent = "Verification Notes";
+
+                    const notes = document.createElement("p");
+
+                    notes.textContent =
+                        certificate.verification_notes;
+
+                    content.appendChild(notesHeading);
+                    content.appendChild(notes);
+
+                }
+
+            } catch (error) {
+
+                console.error("Certificate details error:", error);
+
+                content.innerHTML = "";
+
+                const errorMessage = document.createElement("div");
+
+                errorMessage.className = "alert alert-danger";
+
+                errorMessage.textContent = error.message;
+
+                content.appendChild(errorMessage);
+
+            }
+
+        }
+
+
+        function addDetail(container, label, value) {
+
+            const row = document.createElement("p");
+
+            row.className = "mb-2";
+
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+
+            row.appendChild(strong);
+
+            row.appendChild(
+                document.createTextNode(String(value))
+            );
+
+            container.appendChild(row);
+
+        }
+
+
+        // ========================================
+        // DELETE CERTIFICATE
+        // DELETE /api/certificates/delete?id=ID
+        // ========================================
+
+        async function deleteCertificate(certificateId) {
+
+            const confirmed = confirm(
+                "Are you sure you want to delete this certificate?\n\n" +
+                "This will permanently delete its database record and stored file."
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+
+                const result = await apiRequest(
+                    API_BASE + "/certificates/delete?id=" +
+                    encodeURIComponent(certificateId),
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                alert(result.message || "Certificate deleted successfully.");
+
+                await loadCertificates();
+
+            } catch (error) {
+
+                console.error("Certificate deletion error:", error);
+
+                alert(error.message);
+
+            }
+
+        }
+
+
+        // ========================================
+        // STATUS BADGE
+        // ========================================
+
+        function getStatusClass(status) {
+
+            switch (String(status || "").toUpperCase()) {
+
+                case "VERIFIED":
+                    return "bg-success";
+
+                case "REJECTED":
+                    return "bg-danger";
+
+                case "PENDING":
+                default:
+                    return "bg-warning text-dark";
+
+            }
+
+        }
+
+
+        // ========================================
+        // DATE FORMAT
+        // ========================================
+
+        function formatDate(dateValue) {
+
+            if (!dateValue) {
+                return "Not available";
+            }
+
+            const date = new Date(dateValue);
+
+            if (Number.isNaN(date.getTime())) {
+                return dateValue;
+            }
+
+            return date.toLocaleString();
+
+        }
+
+
+        // ========================================
+        // HTML ESCAPE
+        // ========================================
+
+        function escapeHTML(value) {
+
+            return String(value).replace(/[&<>"']/g, character => {
+
+                const entities = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                };
+
+                return entities[character];
+
+            });
+
+        }
+
+
+        // ========================================
+        // INITIALIZE PAGE
+        // ========================================
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            loadCertificates();
+
+        });
+
     </script>
 
 </body>

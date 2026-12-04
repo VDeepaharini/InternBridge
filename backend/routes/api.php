@@ -146,6 +146,13 @@ $router->delete('/api/certificates/delete', [
     'deleteCertificate'
 ]);
 
+// Admin Student Certificate Verification
+$router->get('/api/admin/certificates', [AdminCertificateController::class, 'getCertificates']);
+$router->get('/api/admin/certificates/view', [AdminCertificateController::class, 'getCertificateDetails']);
+$router->get('/api/admin/certificates/download', [AdminCertificateController::class, 'downloadCertificate']);
+$router->put('/api/admin/certificates/review', [AdminCertificateController::class, 'reviewCertificate']);
+
+
 $recommendationController = new RecommendationController();
 
 $router->get('/api/recommendations', function () use ($recommendationController) {

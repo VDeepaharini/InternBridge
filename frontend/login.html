@@ -283,7 +283,7 @@
                     <i class="bi bi-envelope"></i>
                 </span>
 
-                <input type="email" class="form-control"
+                <input type="email" name="email" class="form-control"
                     placeholder="Enter your email" required>
             </div>
 
@@ -294,7 +294,7 @@
                     <i class="bi bi-lock"></i>
                 </span>
 
-                <input type="password" id="password"
+                <input type="password" name="password" id="password"
                     class="form-control"
                     placeholder="Enter your password" required>
 
@@ -335,6 +335,7 @@
 
 </div>
 
+
 <script>
     function togglePassword() {
         const password = document.getElementById("password");
@@ -349,10 +350,57 @@
         }
     }
 
-    document.getElementById("loginForm").addEventListener("submit", function(event) {
+    document.getElementById("loginForm").addEventListener("submit", async function(event) {
         event.preventDefault();
+
+        const form = this;
+        const email = form.elements["email"].value.trim();
+        const password = form.elements["password"].value;
+
+        try {
+            const response = await fetch(
+                "http://127.0.0.1/internbridge-git/backend/public/api/login",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({ email, password })
+                }
+            );
+
+            const result = await response.json();
+
+            if (result.success) {
+                const user = result.data;
+
+                localStorage.setItem("user", JSON.stringify(user));
+
+                if (user.role === "STUDENT") {
+                    window.location.href = "student/dashboard.html";
+                }
+                else if (user.role === "COMPANY_ADMIN") {
+                    window.location.href = "company/dashboard.html";
+                }
+                else if (user.role === "SUPER_ADMIN") {
+                    window.location.href = "admin/dashboard.html";
+                }
+                else {
+                    alert("Unknown user role: " + user.role);
+                }
+            }
+            else {
+                alert(result.message || "Login failed!");
+            }
+        }
+        catch (error) {
+            console.error("Login error:", error);
+            alert("Unable to connect to backend!");
+        }
     });
 </script>
+
 
 </body>
 </html>

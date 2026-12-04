@@ -336,6 +336,8 @@
 
 <body>
 
+    <!-- SIDEBAR -->
+
     <aside class="sidebar">
 
         <div class="brand">
@@ -367,17 +369,21 @@
         </a>
 
         <a href="assessment.html">
-    <i class="bi bi-journal-check"></i> Assessments
-</a>
-
-        <a href="../index.html">
-            <i class="bi bi-box-arrow-right"></i> Logout
+            <i class="bi bi-journal-check"></i> Assessments
         </a>
+
+       <a href="#" id="logoutLink">
+    <i class="bi bi-box-arrow-right"></i> Logout
+</a>
 
     </aside>
 
 
+    <!-- MAIN CONTENT -->
+
     <main class="main-content">
+
+        <!-- TOPBAR -->
 
         <div class="topbar">
 
@@ -387,23 +393,27 @@
             </div>
 
             <div class="profile">
+
                 <div class="profile-icon">
                     <i class="bi bi-person-fill"></i>
                 </div>
 
                 <div>
-                    <strong>Student Name</strong>
+                    <strong id="studentName">Student Name</strong>
                     <br>
                     <small class="text-muted">Student</small>
                 </div>
+
             </div>
 
         </div>
 
 
+        <!-- WELCOME -->
+
         <section class="welcome-card">
 
-            <h1>Hello, Welcome to InternBridge! 👋</h1>
+            <h1 id="welcomeMessage">Hello, Welcome to InternBridge! 👋</h1>
 
             <p>
                 Discover internships that match your skills.
@@ -419,6 +429,8 @@
         </section>
 
 
+        <!-- OVERVIEW -->
+
         <h3 class="section-title">Your Overview</h3>
 
         <div class="row g-4 mb-4">
@@ -428,8 +440,8 @@
                     <div class="stat-icon purple">
                         <i class="bi bi-briefcase"></i>
                     </div>
-                    <h3>24</h3>
-                    <p>Recommended Internships</p>
+                   <h3 id="recommendedInternshipCount">-</h3>
+<p>Recommended Internships</p>
                 </div>
             </div>
 
@@ -438,7 +450,7 @@
                     <div class="stat-icon blue">
                         <i class="bi bi-send"></i>
                     </div>
-                    <h3>08</h3>
+                    <h3 id="applicationCount">-</h3>
                     <p>Applications Submitted</p>
                 </div>
             </div>
@@ -448,7 +460,7 @@
                     <div class="stat-icon green">
                         <i class="bi bi-check-circle"></i>
                     </div>
-                    <h3>03</h3>
+                    <h3 id="shortlistedCount">-</h3>
                     <p>Shortlisted Applications</p>
                 </div>
             </div>
@@ -458,7 +470,7 @@
                     <div class="stat-icon orange">
                         <i class="bi bi-award"></i>
                     </div>
-                    <h3>05</h3>
+                    <h3 id="verifiedSkillsCount">-</h3>
                     <p>Verified Skills</p>
                 </div>
             </div>
@@ -466,7 +478,11 @@
         </div>
 
 
+        <!-- RECOMMENDED INTERNSHIPS & PROFILE -->
+
         <div class="row g-4">
+
+            <!-- RECOMMENDED INTERNSHIPS -->
 
             <div class="col-lg-7">
 
@@ -476,55 +492,8 @@
                         Recommended Internships
                     </h3>
 
-                    <div class="internship-item">
-
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="company-icon">
-                                <i class="bi bi-code-slash"></i>
-                            </div>
-
-                            <div class="internship-info">
-                                <h6>Frontend Developer Intern</h6>
-                                <small>Tech Solutions · Chennai</small>
-                            </div>
-                        </div>
-
-                        <span class="match">92% Match</span>
-
-                    </div>
-
-                    <div class="internship-item">
-
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="company-icon">
-                                <i class="bi bi-database"></i>
-                            </div>
-
-                            <div class="internship-info">
-                                <h6>Python Developer Intern</h6>
-                                <small>Digital Works · Remote</small>
-                            </div>
-                        </div>
-
-                        <span class="match">88% Match</span>
-
-                    </div>
-
-                    <div class="internship-item">
-
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="company-icon">
-                                <i class="bi bi-palette"></i>
-                            </div>
-
-                            <div class="internship-info">
-                                <h6>UI/UX Designer Intern</h6>
-                                <small>Creative Labs · Chennai</small>
-                            </div>
-                        </div>
-
-                        <span class="match">85% Match</span>
-
+                    <div id="internshipList">
+                        <p class="text-muted">Loading internships...</p>
                     </div>
 
                     <div class="mt-3">
@@ -539,19 +508,23 @@
             </div>
 
 
+            <!-- PROFILE COMPLETION & RECENT ACTIVITY -->
+
             <div class="col-lg-5">
+
+                <!-- PROFILE COMPLETION -->
 
                 <div class="content-card mb-4">
 
                     <h3 class="section-title">Profile Completion</h3>
 
                     <div class="d-flex justify-content-between">
-                        <strong>65% Completed</strong>
-                        <span class="text-muted">65/100</span>
+                        <strong id="profileCompletionText">Loading...</strong>
+                        <span class="text-muted" id="profileCompletionScore">-</span>
                     </div>
 
                     <div class="profile-progress">
-                        <div class="progress-fill"></div>
+                        <div class="progress-fill" id="profileProgressFill" style="width: 0%;"></div>
                     </div>
 
                     <p class="text-muted small">
@@ -567,32 +540,14 @@
                 </div>
 
 
+                <!-- RECENT ACTIVITY -->
+
                 <div class="content-card">
 
                     <h3 class="section-title">Recent Activity</h3>
 
-                    <div class="activity">
-                        <i class="bi bi-check-circle-fill"></i>
-                        <div>
-                            <p>Profile created successfully</p>
-                            <small>Recently</small>
-                        </div>
-                    </div>
-
-                    <div class="activity">
-                        <i class="bi bi-file-earmark-check"></i>
-                        <div>
-                            <p>Resume uploaded</p>
-                            <small>Recently</small>
-                        </div>
-                    </div>
-
-                    <div class="activity">
-                        <i class="bi bi-send-fill"></i>
-                        <div>
-                            <p>Application submitted</p>
-                            <small>Recently</small>
-                        </div>
+                    <div id="recentActivityList">
+                        <p class="text-muted">Loading recent activity...</p>
                     </div>
 
                 </div>
@@ -602,6 +557,558 @@
         </div>
 
     </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // STUDENT LOGIN CHECK
+
+        const user = JSON.parse(localStorage.getItem("user"));
+
+        if (!user) {
+
+            alert("Please login first!");
+            window.location.href = "../login.html";
+
+        } else {
+
+            document.getElementById("studentName").textContent =
+                user.full_name;
+
+            document.getElementById("welcomeMessage").textContent =
+                "Hello, " + user.full_name + "! 👋";
+
+        }
+
+
+        // API BASE URL
+
+        const API_BASE =
+            "http://127.0.0.1/internbridge-git/backend/public/api";
+
+
+        // LOAD RECOMMENDED INTERNSHIPS
+
+        async function loadInternships() {
+
+            const internshipList =
+                document.getElementById("internshipList");
+
+            try {
+
+                const response = await fetch(
+                    API_BASE + "/internships"
+                );
+
+                const result = await response.json();
+
+                if (!result.success) {
+
+                    internshipList.innerHTML =
+                        '<p class="text-danger">Unable to load internships.</p>';
+
+                    return;
+                }
+
+                const internships = result.data.internships;
+
+                document.getElementById("recommendedInternshipCount").textContent =
+    internships.length;
+                if (!internships || internships.length === 0) {
+
+                    internshipList.innerHTML = `
+                        <p class="text-muted">
+                            No internships available yet.
+                        </p>
+                    `;
+
+                    return;
+                }
+
+                internshipList.innerHTML = "";
+
+                internships.slice(0, 3).forEach(internship => {
+
+                    const location = [
+                        internship.city,
+                        internship.state
+                    ].filter(Boolean).join(", ");
+
+                    const skills = (internship.required_skills || [])
+                        .map(skill => skill.skill_name)
+                        .join(", ");
+
+                    internshipList.innerHTML += `
+
+                        <div class="internship-item">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="company-icon">
+                                    <i class="bi bi-briefcase"></i>
+                                </div>
+
+                                <div class="internship-info">
+
+                                    <h6>${internship.title}</h6>
+
+                                    <small>
+                                        ${internship.company_name}
+                                        ${location ? " · " + location : ""}
+                                    </small>
+
+                                    ${skills ? `
+                                        <div>
+                                            <small>Skills: ${skills}</small>
+                                        </div>
+                                    ` : ""}
+
+                                </div>
+
+                            </div>
+
+                            <span class="match">
+                                ${internship.work_mode}
+                            </span>
+
+                        </div>
+
+                    `;
+
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                internshipList.innerHTML = `
+                    <p class="text-danger">
+                        Unable to connect to backend.
+                    </p>
+                `;
+
+            }
+
+        }
+
+        loadInternships();
+
+
+        // LOAD APPLICATION COUNT & SHORTLISTED COUNT
+
+        async function loadApplicationCount() {
+
+            const applicationCount =
+                document.getElementById("applicationCount");
+
+            const shortlistedCount =
+                document.getElementById("shortlistedCount");
+
+            try {
+
+                const response = await fetch(
+                    API_BASE + "/applications",
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                const result = await response.json();
+
+                console.log("Applications API:", result);
+
+                if (response.ok && result.success) {
+
+                    applicationCount.textContent =
+                        result.data.total;
+
+                    const shortlistedApplications =
+                        result.data.applications.filter(application =>
+                            application.application_status === "SHORTLISTED"
+                        );
+
+                    shortlistedCount.textContent =
+                        shortlistedApplications.length;
+
+                } else {
+
+                    applicationCount.textContent = "-";
+                    shortlistedCount.textContent = "-";
+
+                    console.error(
+                        "Unable to load application count:",
+                        result.message
+                    );
+
+                }
+
+            } catch (error) {
+
+                applicationCount.textContent = "-";
+                shortlistedCount.textContent = "-";
+
+                console.error(
+                    "Applications error:",
+                    error
+                );
+
+            }
+
+        }
+
+        loadApplicationCount();
+
+
+        // LOAD VERIFIED SKILLS COUNT
+
+        async function loadVerifiedSkillsCount() {
+
+            const verifiedSkillsCount =
+                document.getElementById("verifiedSkillsCount");
+
+            try {
+
+                const response = await fetch(
+                    API_BASE + "/skills",
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                const result = await response.json();
+
+                console.log("Skills API:", result);
+
+                if (response.ok && result.success) {
+
+                    verifiedSkillsCount.textContent =
+                        result.data.length;
+
+                } else {
+
+                    verifiedSkillsCount.textContent = "-";
+
+                    console.error(
+                        "Unable to load skills:",
+                        result.message
+                    );
+
+                }
+
+            } catch (error) {
+
+                verifiedSkillsCount.textContent = "-";
+
+                console.error(
+                    "Skills error:",
+                    error
+                );
+
+            }
+
+        }
+
+        loadVerifiedSkillsCount();
+
+
+        // LOAD PROFILE COMPLETION
+
+        async function loadProfileCompletion() {
+
+            const profileCompletionText =
+                document.getElementById("profileCompletionText");
+
+            const profileCompletionScore =
+                document.getElementById("profileCompletionScore");
+
+            const profileProgressFill =
+                document.getElementById("profileProgressFill");
+
+            try {
+
+                const response = await fetch(
+                    API_BASE + "/profile",
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                const result = await response.json();
+
+                console.log("Profile API:", result);
+
+                if (response.ok && result.success) {
+
+                    const profile = result.data;
+
+                    const requiredFields = [
+                        "college_name",
+                        "degree",
+                        "department",
+                        "graduation_year",
+                        "current_city",
+                        "current_state",
+                        "current_country"
+                    ];
+
+                    let completedFields = 0;
+
+                    requiredFields.forEach(field => {
+
+                        if (
+                            profile[field] !== null &&
+                            profile[field] !== undefined &&
+                            profile[field] !== ""
+                        ) {
+                            completedFields++;
+                        }
+
+                    });
+
+                    const percentage = Math.round(
+                        (completedFields / requiredFields.length) * 100
+                    );
+
+                    profileCompletionText.textContent =
+                        percentage + "% Completed";
+
+                    profileCompletionScore.textContent =
+                        percentage + "/100";
+
+                    profileProgressFill.style.width =
+                        percentage + "%";
+
+                } else {
+
+                    profileCompletionText.textContent =
+                        "Unable to load";
+
+                    profileCompletionScore.textContent = "-";
+
+                    console.error("Profile API error:", result.message);
+
+                }
+
+            } catch (error) {
+
+                profileCompletionText.textContent =
+                    "Unable to load";
+
+                profileCompletionScore.textContent = "-";
+
+                console.error("Profile completion error:", error);
+
+            }
+
+        }
+
+        loadProfileCompletion();
+
+
+        // LOAD RECENT ACTIVITY
+
+        async function loadRecentActivity() {
+
+            const recentActivityList =
+                document.getElementById("recentActivityList");
+
+            let activities = [];
+
+            try {
+
+                // PROFILE ACTIVITY
+
+                const profileResponse = await fetch(
+                    API_BASE + "/profile",
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                const profileResult = await profileResponse.json();
+
+                if (profileResponse.ok && profileResult.success) {
+
+                    activities.push({
+                        icon: "bi-person-check-fill",
+                        title: "Profile details available",
+                        description: "Your student profile is available."
+                    });
+
+                }
+
+
+                // RESUME ACTIVITY
+
+                const resumeResponse = await fetch(
+                    API_BASE + "/resume/current",
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                const resumeResult = await resumeResponse.json();
+
+                console.log("Resume API:", resumeResult);
+
+                if (resumeResponse.ok && resumeResult.success) {
+
+                    const resumeData = resumeResult.data;
+
+                    if (resumeData && (
+                        resumeData.resume ||
+                        resumeData.resume_id ||
+                        resumeData.file_name ||
+                        resumeData.file_path ||
+                        resumeData.file_url ||
+                        resumeData.id ||
+                        resumeData.resume_url
+                    )) {
+
+                        activities.push({
+                            icon: "bi-file-earmark-check",
+                            title: "Resume available",
+                            description: "Your current resume is available."
+                        });
+
+                    }
+
+                }
+
+
+                // APPLICATION ACTIVITY
+
+                const applicationResponse = await fetch(
+                    API_BASE + "/applications",
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                const applicationResult =
+                    await applicationResponse.json();
+
+                console.log(
+                    "Recent Activity Applications API:",
+                    applicationResult
+                );
+
+                if (
+                    applicationResponse.ok &&
+                    applicationResult.success &&
+                    applicationResult.data
+                ) {
+
+                    const applications =
+                        applicationResult.data.applications || [];
+
+                    if (applications.length > 0) {
+
+                        activities.push({
+                            icon: "bi-send-fill",
+                            title: applications.length +
+                                " application(s) submitted",
+                            description: "You have submitted internship applications."
+                        });
+
+                    }
+
+                }
+
+
+                // DISPLAY ACTIVITIES
+
+                if (activities.length === 0) {
+
+                    recentActivityList.innerHTML = `
+                        <p class="text-muted">
+                            No recent activity available.
+                        </p>
+                    `;
+
+                    return;
+                }
+
+                recentActivityList.innerHTML = "";
+
+                activities.forEach(activity => {
+
+                    recentActivityList.innerHTML += `
+
+                        <div class="activity">
+
+                            <i class="bi ${activity.icon}"></i>
+
+                            <div>
+                                <p>${activity.title}</p>
+                                <small>${activity.description}</small>
+                            </div>
+
+                        </div>
+
+                    `;
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    "Recent Activity Error:",
+                    error
+                );
+
+                recentActivityList.innerHTML = `
+                    <p class="text-muted">
+                        Unable to load recent activity.
+                    </p>
+                `;
+
+            }
+
+        }
+
+        loadRecentActivity();
+
+
+
+        // LOGOUT
+
+document.getElementById("logoutLink").addEventListener("click", async function (e) {
+
+    e.preventDefault();
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1/internbridge-git/backend/public/api/logout",
+            {
+                method: "POST",
+                credentials: "include"
+            }
+        );
+
+        const result = await response.json();
+
+        console.log("Logout API:", result);
+
+    } catch (error) {
+
+        console.error("Logout error:", error);
+
+    } finally {
+
+        localStorage.removeItem("user");
+        localStorage.removeItem("lastAIAnalysis");
+
+        window.location.href = "../login.html";
+
+    }
+
+});
+
+    </script>
 
 </body>
 </html>

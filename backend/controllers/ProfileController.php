@@ -141,6 +141,9 @@ class ProfileController
             'latitude',
             'longitude',
             'preferred_locations',
+            'about_me',
+            'preferred_compensation',
+            'preferred_employment_type',
             'max_commute_distance_km'
         ];
 

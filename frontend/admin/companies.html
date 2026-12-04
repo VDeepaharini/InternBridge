@@ -10,14 +10,13 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
             background: #f4f6fc;
             font-family: Arial, sans-serif;
+            color: #263451;
         }
 
         .sidebar {
@@ -84,13 +83,31 @@
             background: #edf0ff;
             color: #4655b8;
             font-size: 20px;
+            flex-shrink: 0;
         }
 
         .status-badge {
+            display: inline-block;
             padding: 6px 12px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pending-status {
+            background: #fff2cc;
+            color: #946200;
+        }
+
+        .approved-status {
+            background: #d8f5e5;
+            color: #16834b;
+        }
+
+        .rejected-status {
+            background: #ffe0e0;
+            color: #c0392b;
         }
 
         .active-status {
@@ -98,7 +115,12 @@
             color: #16834b;
         }
 
-        .blocked-status {
+        .inactive-status {
+            background: #e9ecef;
+            color: #59636e;
+        }
+
+        .suspended-status {
             background: #ffe0e0;
             color: #c0392b;
         }
@@ -109,9 +131,19 @@
             white-space: nowrap;
         }
 
-        .table td {
-            vertical-align: middle;
-            white-space: nowrap;
+        .table td { vertical-align: middle; }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .action-buttons {
+            min-width: 250px;
+        }
+
+        .account-controls {
+            min-width: 190px;
         }
 
         @media(max-width: 900px) {
@@ -126,9 +158,7 @@
                 padding: 0;
             }
 
-            .sidebar h3 i {
-                font-size: 24px;
-            }
+            .sidebar h3 i { font-size: 24px; }
 
             .sidebar a {
                 justify-content: center;
@@ -136,9 +166,7 @@
                 padding: 13px 5px;
             }
 
-            .sidebar a i {
-                font-size: 20px;
-            }
+            .sidebar a i { font-size: 20px; }
 
             .main-content {
                 margin-left: 75px;
@@ -148,313 +176,1166 @@
         }
 
         @media(max-width: 576px) {
-            .main-content {
-                padding: 15px;
-            }
+            .main-content { padding: 15px; }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
+<div class="sidebar">
+    <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
 
-        <h3><i class="bi bi-briefcase-fill"></i> InternBridge</h3>
+    <a href="dashboard.html"><i class="bi bi-grid"></i> Dashboard</a>
+    <a href="students.html"><i class="bi bi-people"></i> Students</a>
+    <a href="companies.html" class="active"><i class="bi bi-building"></i> Companies</a>
+    <a href="internships.html"><i class="bi bi-briefcase"></i> Internships</a>
+    <a href="applications.html"><i class="bi bi-send"></i> Applications</a>
+    <a href="certificates.html"><i class="bi bi-patch-check"></i> Certificate Verification</a>
+    <a href="reports.html"><i class="bi bi-bar-chart"></i> Reports</a>
+    <a href="../index.html"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
 
-        <a href="dashboard.html">
-            <i class="bi bi-grid"></i> Dashboard
-        </a>
+<main class="main-content">
 
-        <a href="students.html">
-            <i class="bi bi-people"></i> Students
-        </a>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold">Manage Companies</h2>
+            <p class="text-muted mb-0">
+                View companies, verification documents and account status.
+            </p>
+        </div>
 
-        <a href="companies.html" class="active">
-            <i class="bi bi-building"></i> Companies
-        </a>
+        <span class="badge bg-primary p-2">
+            <i class="bi bi-shield-lock"></i> Super Admin
+        </span>
+    </div>
 
-        <a href="internships.html">
-            <i class="bi bi-briefcase"></i> Internships
-        </a>
+    <div id="messageBox" class="alert d-none"></div>
 
-        <a href="applications.html">
-            <i class="bi bi-send"></i> Applications
-        </a>
+    <!-- Verification Statistics -->
+    <div class="row g-3 mb-4">
 
-        <a href="certificates.html">
-            <i class="bi bi-patch-check"></i> Certificate Verification
-        </a>
+        <div class="col-sm-6 col-xl-3">
+            <div class="page-card">
+                <p class="text-muted mb-1">Total Companies</p>
+                <h3 class="stat-number" id="totalCount">0</h3>
+            </div>
+        </div>
 
-        <a href="reports.html">
-            <i class="bi bi-bar-chart"></i> Reports
-        </a>
+        <div class="col-sm-6 col-xl-3">
+            <div class="page-card">
+                <p class="text-muted mb-1">Pending Verification</p>
+                <h3 class="stat-number text-warning" id="pendingCount">0</h3>
+            </div>
+        </div>
 
-        <a href="../index.html">
-            <i class="bi bi-box-arrow-right"></i> Logout
-        </a>
+        <div class="col-sm-6 col-xl-3">
+            <div class="page-card">
+                <p class="text-muted mb-1">Approved Companies</p>
+                <h3 class="stat-number text-success" id="approvedCount">0</h3>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="page-card">
+                <p class="text-muted mb-1">Rejected Companies</p>
+                <h3 class="stat-number text-danger" id="rejectedCount">0</h3>
+            </div>
+        </div>
 
     </div>
 
-    <!-- Main Content -->
-    <div class="main-content">
+    <!-- Companies Table -->
+    <div class="page-card">
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <div>
-                <h2 class="fw-bold">Manage Companies</h2>
-                <p class="text-muted mb-0">View and manage registered company accounts</p>
-            </div>
 
-            <span class="badge bg-primary p-2">
-                <i class="bi bi-shield-lock"></i> Super Admin
-            </span>
+            <h5 class="fw-bold mb-0">Registered Companies</h5>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="searchInput"
+                    placeholder="Search company..."
+                    style="max-width: 220px;"
+                >
+
+                <select class="form-select" id="statusFilter" style="max-width: 180px;">
+                    <option value="ALL">All Verification Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+
+                <button class="btn btn-outline-primary" id="refreshButton">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+
+            </div>
         </div>
 
-        <!-- Statistics -->
-        <div class="row g-3 mb-4">
+        <div class="table-responsive">
 
-            <div class="col-sm-4">
-                <div class="page-card">
-                    <p class="text-muted mb-1">Total Companies</p>
-                    <h3 class="fw-bold">85</h3>
-                </div>
-            </div>
+            <table class="table table-hover align-middle">
 
-            <div class="col-sm-4">
-                <div class="page-card">
-                    <p class="text-muted mb-1">Active Companies</p>
-                    <h3 class="fw-bold text-success" id="activeCount">2</h3>
-                </div>
-            </div>
+                <thead>
+                    <tr>
+                        <th>COMPANY</th>
+                        <th>OWNER</th>
+                        <th>EMAIL</th>
+                        <th>INDUSTRY</th>
+                        <th>DOCUMENTS</th>
+                        <th>VERIFICATION</th>
+                        <th>ACCOUNT STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
 
-            <div class="col-sm-4">
-                <div class="page-card">
-                    <p class="text-muted mb-1">Blocked Companies</p>
-                    <h3 class="fw-bold text-danger" id="blockedCount">1</h3>
-                </div>
-            </div>
+                <tbody id="companyTable">
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <div class="spinner-border spinner-border-sm text-primary"></div>
+                            <p class="text-muted mt-2 mb-0">Loading companies...</p>
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+            <p id="noResults" class="text-center text-muted mt-3 d-none">
+                No companies found.
+            </p>
 
         </div>
+    </div>
 
-        <!-- Companies List -->
-        <div class="page-card">
+</main>
 
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-                <h5 class="fw-bold mb-0">Registered Companies</h5>
+<!-- Company Documents Modal -->
+<div class="modal fade" id="documentsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
 
-                <div class="d-flex gap-2 flex-wrap">
-
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="searchInput"
-                        placeholder="Search company..."
-                        style="max-width: 230px;"
-                    >
-
-                    <select class="form-select" id="statusFilter" style="max-width: 160px;">
-                        <option value="all">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="blocked">Blocked</option>
-                    </select>
-
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold">Company Verification Documents</h5>
+                    <small class="text-muted" id="modalCompanyName"></small>
                 </div>
 
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
 
-            <div class="table-responsive">
+            <div class="modal-body">
 
-                <table class="table table-hover align-middle">
+                <div id="documentsLoading" class="text-center py-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="text-muted mt-2">Loading documents...</p>
+                </div>
 
-                    <thead>
-                        <tr>
-                            <th>COMPANY</th>
-                            <th>EMAIL</th>
-                            <th>INDUSTRY</th>
-                            <th>LOCATION</th>
-                            <th>STATUS</th>
-                            <th>ACTION</th>
-                        </tr>
-                    </thead>
+                <div id="documentsList"></div>
 
-                    <tbody id="companyTable">
-
-                        <tr data-status="active">
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="company-avatar">
-                                        <i class="bi bi-building"></i>
-                                    </div>
-                                    <strong>Tech Solutions</strong>
-                                </div>
-                            </td>
-                            <td>contact@techsolutions.com</td>
-                            <td>Information Technology</td>
-                            <td>Chennai</td>
-                            <td>
-                                <span class="status-badge active-status">Active</span>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-danger" onclick="toggleStatus(this)">
-                                    Block
-                                </button>
-                            </td>
-                        </tr>
-
-                        <tr data-status="active">
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="company-avatar">
-                                        <i class="bi bi-building"></i>
-                                    </div>
-                                    <strong>Innovate Labs</strong>
-                                </div>
-                            </td>
-                            <td>info@innovatelabs.com</td>
-                            <td>Software Development</td>
-                            <td>Coimbatore</td>
-                            <td>
-                                <span class="status-badge active-status">Active</span>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-danger" onclick="toggleStatus(this)">
-                                    Block
-                                </button>
-                            </td>
-                        </tr>
-
-                        <tr data-status="blocked">
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="company-avatar">
-                                        <i class="bi bi-building"></i>
-                                    </div>
-                                    <strong>Creative Studio</strong>
-                                </div>
-                            </td>
-                            <td>hello@creativestudio.com</td>
-                            <td>Design</td>
-                            <td>Madurai</td>
-                            <td>
-                                <span class="status-badge blocked-status">Blocked</span>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-success" onclick="toggleStatus(this)">
-                                    Activate
-                                </button>
-                            </td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-                <p id="noResults" class="text-center text-muted mt-3" style="display:none;">
-                    No companies found.
+                <p id="noDocuments" class="text-center text-muted d-none">
+                    No verification documents uploaded.
                 </p>
 
             </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Document Review Modal -->
+<div class="modal fade" id="reviewDocumentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="reviewModalTitle">
+                    Review Verification Document
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <p class="text-muted" id="reviewModalDescription"></p>
+
+                <label for="reviewNotes" class="form-label">Review Notes</label>
+
+                <textarea
+                    id="reviewNotes"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Enter review notes..."></textarea>
+
+                <input type="hidden" id="reviewDocumentId">
+                <input type="hidden" id="reviewAction">
+
+                <div id="reviewError" class="text-danger small mt-2"></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-success" id="confirmReviewButton">
+                    Approve Document
+                </button>
+
+            </div>
 
         </div>
-
     </div>
+</div>
+
+
+<!-- Company Review Modal -->
+<div class="modal fade" id="companyReviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="companyReviewTitle">
+                    Review Company
+                </h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <p class="text-muted" id="companyReviewDescription"></p>
+
+                <label for="companyReviewNotes" class="form-label">
+                    Admin Notes
+                </label>
+
+                <textarea
+                    id="companyReviewNotes"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Enter review notes..."></textarea>
+
+                <input type="hidden" id="reviewCompanyId">
+                <input type="hidden" id="companyReviewAction">
+
+                <div id="companyReviewError" class="text-danger small mt-2"></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-success" id="confirmCompanyReviewButton">
+                    Confirm
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
 
-    const searchInput = document.getElementById("searchInput");
-    const statusFilter = document.getElementById("statusFilter");
+const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
 
-    function filterCompanies() {
+const companyTable = document.getElementById("companyTable");
+const searchInput = document.getElementById("searchInput");
+const statusFilter = document.getElementById("statusFilter");
+const messageBox = document.getElementById("messageBox");
 
-        const searchValue = searchInput.value.toLowerCase();
-        const selectedStatus = statusFilter.value;
+let companies = [];
+let currentViewedCompanyId = null;
+let currentViewedCompanyName = "";
 
-        const rows = document.querySelectorAll("#companyTable tr");
 
-        let visibleCount = 0;
+// Show message
+function showMessage(message, type = "danger") {
+    messageBox.className = `alert alert-${type}`;
+    messageBox.textContent = message;
+    messageBox.classList.remove("d-none");
 
-        rows.forEach(function(row) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-            const rowText = row.innerText.toLowerCase();
-            const rowStatus = row.dataset.status;
 
-            const matchesSearch = rowText.includes(searchValue);
+// Escape HTML
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
 
-            const matchesStatus =
-                selectedStatus === "all" ||
-                selectedStatus === rowStatus;
 
-            if (matchesSearch && matchesStatus) {
-                row.style.display = "";
-                visibleCount++;
-            } else {
-                row.style.display = "none";
-            }
+// General API request
+async function apiRequest(endpoint, method = "GET", body = null) {
 
-        });
+    const options = {
+        method,
+        credentials: "include",
+        headers: {
+            "Accept": "application/json"
+        }
+    };
 
-        document.getElementById("noResults").style.display =
-            visibleCount === 0 ? "block" : "none";
-
+    if (body !== null) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
     }
 
-    searchInput.addEventListener("input", filterCompanies);
-    statusFilter.addEventListener("change", filterCompanies);
+    const response = await fetch(API_BASE + endpoint, options);
 
-    function toggleStatus(button) {
+    let result;
 
-        const row = button.closest("tr");
-        const statusBadge = row.querySelector(".status-badge");
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error("Invalid server response.");
+    }
 
-        if (row.dataset.status === "active") {
+    if (!response.ok || result.success !== true) {
+        throw new Error(result.message || "Request failed.");
+    }
 
-            row.dataset.status = "blocked";
+    return result;
+}
 
-            statusBadge.textContent = "Blocked";
-            statusBadge.className = "status-badge blocked-status";
 
-            button.textContent = "Activate";
-            button.className = "btn btn-sm btn-success";
+// Load all managed company pages
+async function loadManagedCompanies() {
 
-        } else {
+    let allCompanies = [];
+    let page = 1;
+    let totalPages = 1;
 
-            row.dataset.status = "active";
+    do {
 
-            statusBadge.textContent = "Active";
-            statusBadge.className = "status-badge active-status";
+        const result = await apiRequest(
+            `/admin/managed-companies?page=${page}&limit=100`
+        );
 
-            button.textContent = "Block";
-            button.className = "btn btn-sm btn-danger";
+        const data = result.data || {};
 
+        allCompanies = allCompanies.concat(data.companies || []);
+        totalPages = Number(data.total_pages || 1);
+
+        page++;
+
+    } while (page <= totalPages);
+
+    return allCompanies;
+}
+
+
+// Load both verification and account information
+async function loadCompanies() {
+
+    companyTable.innerHTML = `
+        <tr>
+            <td colspan="8" class="text-center py-4">
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+                <p class="text-muted mt-2 mb-0">Loading companies...</p>
+            </td>
+        </tr>
+    `;
+
+    document.getElementById("noResults").classList.add("d-none");
+    messageBox.classList.add("d-none");
+
+    try {
+
+        const [verificationResult, managedCompanies] = await Promise.all([
+            apiRequest("/admin/companies"),
+            loadManagedCompanies()
+        ]);
+
+        const verificationCompanies =
+            verificationResult.data?.companies || [];
+
+        const managedMap = new Map();
+
+        managedCompanies.forEach(company => {
+            managedMap.set(String(company.company_id), company);
+        });
+
+        // Merge using company_id
+        companies = verificationCompanies.map(company => {
+
+            const managed = managedMap.get(String(company.company_id)) || {};
+
+            return {
+                ...company,
+                account_status: managed.account_status || "ACTIVE",
+                total_internships: Number(managed.total_internships || 0),
+                published_internships: Number(managed.published_internships || 0)
+            };
+        });
+
+        updateStatistics();
+        displayCompanies();
+
+    } catch (error) {
+
+        console.error("Company loading error:", error);
+
+        companyTable.innerHTML = `
+            <tr>
+                <td colspan="8" class="text-center text-danger py-4">
+                    ${escapeHtml(error.message)}
+                </td>
+            </tr>
+        `;
+
+        showMessage(error.message + " Please check your Super Admin login.", "danger");
+    }
+}
+
+
+// Verification statistics
+function updateStatistics() {
+
+    document.getElementById("totalCount").textContent = companies.length;
+
+    document.getElementById("pendingCount").textContent =
+        companies.filter(c => c.verification_status === "PENDING").length;
+
+    document.getElementById("approvedCount").textContent =
+        companies.filter(c => c.verification_status === "APPROVED").length;
+
+    document.getElementById("rejectedCount").textContent =
+        companies.filter(c => c.verification_status === "REJECTED").length;
+}
+
+
+// Verification badge class
+function getVerificationClass(status) {
+
+    if (status === "APPROVED") return "approved-status";
+    if (status === "REJECTED") return "rejected-status";
+
+    return "pending-status";
+}
+
+
+// Account badge class
+function getAccountClass(status) {
+
+    if (status === "ACTIVE") return "active-status";
+    if (status === "INACTIVE") return "inactive-status";
+    if (status === "SUSPENDED") return "suspended-status";
+
+    return "inactive-status";
+}
+
+
+// Display companies
+function displayCompanies() {
+
+    const searchValue = searchInput.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+
+    const filteredCompanies = companies.filter(company => {
+
+        const verificationStatus =
+            String(company.verification_status || "").toUpperCase();
+
+        const searchText = [
+            company.company_name,
+            company.owner_name,
+            company.owner_email,
+            company.industry
+        ].join(" ").toLowerCase();
+
+        return searchText.includes(searchValue) &&
+            (selectedStatus === "ALL" || selectedStatus === verificationStatus);
+    });
+
+    companyTable.innerHTML = "";
+
+    if (filteredCompanies.length === 0) {
+        document.getElementById("noResults").classList.remove("d-none");
+        return;
+    }
+
+    document.getElementById("noResults").classList.add("d-none");
+
+    filteredCompanies.forEach(company => {
+
+        const verificationStatus =
+            String(company.verification_status || "PENDING").toUpperCase();
+
+        const accountStatus =
+            String(company.account_status || "ACTIVE").toUpperCase();
+
+        const row = document.createElement("tr");
+
+        // Company
+        const companyCell = document.createElement("td");
+        const wrapper = document.createElement("div");
+        wrapper.className = "d-flex align-items-center gap-2";
+
+        const avatar = document.createElement("div");
+        avatar.className = "company-avatar";
+        avatar.innerHTML = '<i class="bi bi-building"></i>';
+
+        const name = document.createElement("strong");
+        name.textContent = company.company_name || "Unknown Company";
+
+        wrapper.append(avatar, name);
+        companyCell.appendChild(wrapper);
+
+        // Owner
+        const ownerCell = document.createElement("td");
+        ownerCell.textContent = company.owner_name || "-";
+
+        // Email
+        const emailCell = document.createElement("td");
+        emailCell.textContent = company.owner_email || "-";
+
+        // Industry
+        const industryCell = document.createElement("td");
+        industryCell.textContent = company.industry || "-";
+
+        // Documents
+        const documentsCell = document.createElement("td");
+        documentsCell.textContent =
+            `${Number(company.total_documents || 0)} uploaded (${Number(company.pending_documents || 0)} pending)`;
+
+        // Verification status
+        const verificationCell = document.createElement("td");
+        const verificationBadge = document.createElement("span");
+
+        verificationBadge.className =
+            `status-badge ${getVerificationClass(verificationStatus)}`;
+
+        verificationBadge.textContent = verificationStatus;
+        verificationCell.appendChild(verificationBadge);
+
+        // Account status
+        const accountCell = document.createElement("td");
+
+        const accountBadge = document.createElement("span");
+        accountBadge.className =
+            `status-badge ${getAccountClass(accountStatus)}`;
+
+        accountBadge.textContent = accountStatus;
+        accountCell.appendChild(accountBadge);
+
+        // Actions
+        const actionCell = document.createElement("td");
+        actionCell.className = "action-buttons";
+
+        // View documents
+        const viewButton = document.createElement("button");
+        viewButton.type = "button";
+        viewButton.className = "btn btn-sm btn-outline-primary mb-2";
+        viewButton.innerHTML =
+            '<i class="bi bi-file-earmark-text"></i> View Documents';
+
+        viewButton.addEventListener("click", function() {
+            viewCompanyDocuments(company.company_id, company.company_name);
+        });
+
+        actionCell.appendChild(viewButton);
+
+        // Company verification actions
+        if (verificationStatus === "PENDING" || verificationStatus === "REJECTED") {
+
+            const approveButton = document.createElement("button");
+            approveButton.type = "button";
+            approveButton.className = "btn btn-sm btn-success ms-1 mb-2";
+            approveButton.innerHTML =
+                '<i class="bi bi-check-circle"></i> Approve';
+
+            approveButton.addEventListener("click", function() {
+                openCompanyReviewModal(company.company_id, "APPROVED");
+            });
+
+            const rejectButton = document.createElement("button");
+            rejectButton.type = "button";
+            rejectButton.className = "btn btn-sm btn-outline-danger ms-1 mb-2";
+            rejectButton.innerHTML =
+                '<i class="bi bi-x-circle"></i> Reject';
+
+            rejectButton.addEventListener("click", function() {
+                openCompanyReviewModal(company.company_id, "REJECTED");
+            });
+
+            actionCell.append(approveButton, rejectButton);
         }
 
-        updateCounts();
-        filterCompanies();
+        // Account status controls
+        const accountControls = document.createElement("div");
+        accountControls.className = "account-controls d-flex gap-1 mt-2";
 
-    }
+        const accountSelect = document.createElement("select");
+        accountSelect.className = "form-select form-select-sm";
 
-    function updateCounts() {
+        ["ACTIVE", "INACTIVE", "SUSPENDED"].forEach(status => {
 
-        const rows = document.querySelectorAll("#companyTable tr");
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status.charAt(0) + status.slice(1).toLowerCase();
 
-        let active = 0;
-        let blocked = 0;
-
-        rows.forEach(function(row) {
-
-            if (row.dataset.status === "active") {
-                active++;
-            } else {
-                blocked++;
+            if (status === accountStatus) {
+                option.selected = true;
             }
 
+            accountSelect.appendChild(option);
         });
 
-        document.getElementById("activeCount").textContent = active;
-        document.getElementById("blockedCount").textContent = blocked;
+        const updateButton = document.createElement("button");
+        updateButton.type = "button";
+        updateButton.className = "btn btn-sm btn-primary";
+        updateButton.textContent = "Update";
 
+        updateButton.addEventListener("click", function() {
+
+            const newStatus = accountSelect.value;
+
+            if (newStatus === accountStatus) {
+                showMessage("Company account status is already " + newStatus + ".", "info");
+                return;
+            }
+
+            updateCompanyAccountStatus(
+                company.company_id,
+                newStatus,
+                updateButton
+            );
+        });
+
+        accountControls.append(accountSelect, updateButton);
+        actionCell.appendChild(accountControls);
+
+        row.append(
+            companyCell,
+            ownerCell,
+            emailCell,
+            industryCell,
+            documentsCell,
+            verificationCell,
+            accountCell,
+            actionCell
+        );
+
+        companyTable.appendChild(row);
+    });
+}
+
+
+// Update company account status
+async function updateCompanyAccountStatus(companyId, newStatus, button) {
+
+    const validStatuses = ["ACTIVE", "INACTIVE", "SUSPENDED"];
+
+    if (!validStatuses.includes(newStatus)) {
+        showMessage("Invalid account status.", "danger");
+        return;
     }
+
+    const confirmation = confirm(
+        `Are you sure you want to change this company account status to ${newStatus}?`
+    );
+
+    if (!confirmation) return;
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.innerHTML =
+        '<span class="spinner-border spinner-border-sm"></span>';
+
+    try {
+
+        await apiRequest(
+            `/admin/managed-companies/status?id=${encodeURIComponent(companyId)}`,
+            "PUT",
+            {
+                account_status: newStatus
+            }
+        );
+
+        showMessage(
+            "Company account status updated to " + newStatus + " successfully.",
+            "success"
+        );
+
+        await loadCompanies();
+
+    } catch (error) {
+
+        console.error("Account status update error:", error);
+        showMessage(error.message, "danger");
+
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+}
+
+
+// View company documents
+async function viewCompanyDocuments(companyId, companyName) {
+
+    currentViewedCompanyId = companyId;
+    currentViewedCompanyName = companyName || "";
+
+    const modalElement = document.getElementById("documentsModal");
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+    document.getElementById("modalCompanyName").textContent =
+        currentViewedCompanyName;
+
+    const loading = document.getElementById("documentsLoading");
+    const documentsList = document.getElementById("documentsList");
+    const noDocuments = document.getElementById("noDocuments");
+
+    loading.classList.remove("d-none");
+    documentsList.innerHTML = "";
+    noDocuments.classList.add("d-none");
+
+    modal.show();
+
+    try {
+
+        const result = await apiRequest(
+            `/admin/verification-documents?company_id=${encodeURIComponent(companyId)}`
+        );
+
+        const documents = result.data?.documents || [];
+
+        loading.classList.add("d-none");
+
+        if (documents.length === 0) {
+            noDocuments.classList.remove("d-none");
+            return;
+        }
+
+        documents.forEach(item => {
+
+            const card = document.createElement("div");
+            card.className = "border rounded p-3 mb-3";
+
+            const heading = document.createElement("h6");
+            heading.className = "fw-bold";
+            heading.textContent = item.document_type || "Verification Document";
+
+            const filename = document.createElement("p");
+            filename.className = "text-muted mb-2";
+            filename.textContent = item.original_filename || "Unknown file";
+
+            const documentStatus =
+                String(item.verification_status || "PENDING").toUpperCase();
+
+            const status = document.createElement("span");
+            status.className =
+                `status-badge ${getVerificationClass(documentStatus)}`;
+
+            status.textContent = documentStatus;
+
+            // Download
+            const downloadButton = document.createElement("button");
+            downloadButton.type = "button";
+            downloadButton.className = "btn btn-sm btn-outline-primary ms-2";
+            downloadButton.innerHTML =
+                '<i class="bi bi-download"></i> Download';
+
+            downloadButton.addEventListener("click", function() {
+                downloadVerificationDocument(item.document_id);
+            });
+
+            card.append(heading, filename, status, downloadButton);
+
+            // Review pending documents
+            if (documentStatus === "PENDING") {
+
+                const approveButton = document.createElement("button");
+                approveButton.type = "button";
+                approveButton.className = "btn btn-sm btn-success ms-2";
+                approveButton.innerHTML =
+                    '<i class="bi bi-check-circle"></i> Approve';
+
+                approveButton.addEventListener("click", function() {
+                    openReviewModal(item.document_id, "APPROVED");
+                });
+
+                const rejectButton = document.createElement("button");
+                rejectButton.type = "button";
+                rejectButton.className = "btn btn-sm btn-outline-danger ms-2";
+                rejectButton.innerHTML =
+                    '<i class="bi bi-x-circle"></i> Reject';
+
+                rejectButton.addEventListener("click", function() {
+                    openReviewModal(item.document_id, "REJECTED");
+                });
+
+                card.append(approveButton, rejectButton);
+            }
+
+            // Admin notes
+            if (item.review_notes) {
+                const notes = document.createElement("p");
+                notes.className = "text-muted small mt-2 mb-0";
+                notes.textContent = "Admin Notes: " + item.review_notes;
+                card.appendChild(notes);
+            }
+
+            documentsList.appendChild(card);
+        });
+
+    } catch (error) {
+
+        loading.classList.add("d-none");
+        documentsList.textContent =
+            "Unable to load documents: " + error.message;
+
+        console.error("Document loading error:", error);
+    }
+}
+
+
+// Open document review modal
+function openReviewModal(documentId, action) {
+
+    document.getElementById("reviewDocumentId").value = documentId;
+    document.getElementById("reviewAction").value = action;
+    document.getElementById("reviewNotes").value = "";
+    document.getElementById("reviewError").textContent = "";
+
+    const title = document.getElementById("reviewModalTitle");
+    const description = document.getElementById("reviewModalDescription");
+    const button = document.getElementById("confirmReviewButton");
+
+    if (action === "APPROVED") {
+
+        title.textContent = "Approve Verification Document";
+        description.textContent =
+            "Confirm that this document is valid. Review notes are optional.";
+
+        button.className = "btn btn-success";
+        button.innerHTML =
+            '<i class="bi bi-check-circle"></i> Approve Document';
+
+    } else {
+
+        title.textContent = "Reject Verification Document";
+        description.textContent =
+            "Enter the reason for rejecting this document. Review notes are required.";
+
+        button.className = "btn btn-danger";
+        button.innerHTML =
+            '<i class="bi bi-x-circle"></i> Reject Document';
+    }
+
+    button.disabled = false;
+
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("reviewDocumentModal")
+    ).show();
+}
+
+
+// Submit document review
+async function submitDocumentReview() {
+
+    const documentId = document.getElementById("reviewDocumentId").value;
+    const action = document.getElementById("reviewAction").value;
+    const reviewNotes = document.getElementById("reviewNotes").value.trim();
+
+    const errorBox = document.getElementById("reviewError");
+    const button = document.getElementById("confirmReviewButton");
+
+    errorBox.textContent = "";
+
+    if (!documentId) {
+        errorBox.textContent = "Document ID is missing.";
+        return;
+    }
+
+    if (action !== "APPROVED" && action !== "REJECTED") {
+        errorBox.textContent = "Invalid review action.";
+        return;
+    }
+
+    if (action === "REJECTED" && !reviewNotes) {
+        errorBox.textContent = "Please enter the rejection reason.";
+        return;
+    }
+
+    if (!confirm(
+        action === "APPROVED"
+            ? "Are you sure you want to approve this document?"
+            : "Are you sure you want to reject this document?"
+    )) return;
+
+    button.disabled = true;
+    button.innerHTML =
+        '<span class="spinner-border spinner-border-sm"></span> Processing...';
+
+    try {
+
+        await apiRequest(
+            `/admin/verification-documents/review?id=${encodeURIComponent(documentId)}`,
+            "PUT",
+            {
+                status: action,
+                review_notes: reviewNotes
+            }
+        );
+
+        bootstrap.Modal.getInstance(
+            document.getElementById("reviewDocumentModal")
+        ).hide();
+
+        showMessage(
+            action === "APPROVED"
+                ? "Verification document approved successfully."
+                : "Verification document rejected successfully.",
+            "success"
+        );
+
+        await loadCompanies();
+
+        if (currentViewedCompanyId !== null) {
+            await viewCompanyDocuments(
+                currentViewedCompanyId,
+                currentViewedCompanyName
+            );
+        }
+
+    } catch (error) {
+
+        errorBox.textContent = error.message;
+        console.error("Document review error:", error);
+
+    } finally {
+
+        button.disabled = false;
+
+        button.innerHTML =
+            document.getElementById("reviewAction").value === "APPROVED"
+                ? '<i class="bi bi-check-circle"></i> Approve Document'
+                : '<i class="bi bi-x-circle"></i> Reject Document';
+    }
+}
+
+
+// Download verification document
+async function downloadVerificationDocument(documentId) {
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE}/admin/verification-documents/download?id=${encodeURIComponent(documentId)}`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+
+            let errorMessage = "Unable to download document.";
+
+            try {
+                const errorResult = await response.json();
+                errorMessage = errorResult.message || errorMessage;
+            } catch (ignored) {}
+
+            throw new Error(errorMessage);
+        }
+
+        const blob = await response.blob();
+        const downloadUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = `verification_document_${documentId}`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function() {
+            URL.revokeObjectURL(downloadUrl);
+        }, 1000);
+
+    } catch (error) {
+
+        alert(error.message);
+        console.error("Document download error:", error);
+    }
+}
+
+
+// Open company review modal
+function openCompanyReviewModal(companyId, action) {
+
+    document.getElementById("reviewCompanyId").value = companyId;
+    document.getElementById("companyReviewAction").value = action;
+    document.getElementById("companyReviewNotes").value = "";
+    document.getElementById("companyReviewError").textContent = "";
+
+    const title = document.getElementById("companyReviewTitle");
+    const description = document.getElementById("companyReviewDescription");
+    const button = document.getElementById("confirmCompanyReviewButton");
+
+    if (action === "APPROVED") {
+
+        title.textContent = "Approve Company";
+
+        description.textContent =
+            "Confirm that this company's details and genuine verification documents have been checked. Approval allows the company to publish internships.";
+
+        button.className = "btn btn-success";
+        button.innerHTML =
+            '<i class="bi bi-check-circle"></i> Approve Company';
+
+    } else {
+
+        title.textContent = "Reject Company";
+
+        description.textContent =
+            "Enter the reason for rejecting this company. Admin notes are required.";
+
+        button.className = "btn btn-danger";
+        button.innerHTML =
+            '<i class="bi bi-x-circle"></i> Reject Company';
+    }
+
+    button.disabled = false;
+
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("companyReviewModal")
+    ).show();
+}
+
+
+// Submit company review
+async function submitCompanyReview() {
+
+    const companyId = document.getElementById("reviewCompanyId").value;
+    const action = document.getElementById("companyReviewAction").value;
+    const notes = document.getElementById("companyReviewNotes").value.trim();
+
+    const errorBox = document.getElementById("companyReviewError");
+    const button = document.getElementById("confirmCompanyReviewButton");
+
+    errorBox.textContent = "";
+
+    if (!companyId) {
+        errorBox.textContent = "Company ID is missing.";
+        return;
+    }
+
+    if (action !== "APPROVED" && action !== "REJECTED") {
+        errorBox.textContent = "Invalid review action.";
+        return;
+    }
+
+    if (action === "REJECTED" && !notes) {
+        errorBox.textContent = "Please enter the rejection reason.";
+        return;
+    }
+
+    if (!confirm(
+        action === "APPROVED"
+            ? "Are you sure you want to approve this company?"
+            : "Are you sure you want to reject this company?"
+    )) return;
+
+    button.disabled = true;
+    button.innerHTML =
+        '<span class="spinner-border spinner-border-sm"></span> Processing...';
+
+    try {
+
+        await apiRequest(
+            `/admin/companies/verify?id=${encodeURIComponent(companyId)}`,
+            "PUT",
+            {
+                status: action,
+                review_notes: notes
+            }
+        );
+
+        bootstrap.Modal.getInstance(
+            document.getElementById("companyReviewModal")
+        ).hide();
+
+        showMessage(
+            action === "APPROVED"
+                ? "Company approved successfully."
+                : "Company rejected successfully.",
+            "success"
+        );
+
+        await loadCompanies();
+
+    } catch (error) {
+
+        errorBox.textContent = error.message;
+        console.error("Company review error:", error);
+
+    } finally {
+
+        button.disabled = false;
+
+        button.innerHTML =
+            document.getElementById("companyReviewAction").value === "APPROVED"
+                ? '<i class="bi bi-check-circle"></i> Approve Company'
+                : '<i class="bi bi-x-circle"></i> Reject Company';
+    }
+}
+
+
+// Event listeners
+document.getElementById("confirmReviewButton").addEventListener(
+    "click",
+    submitDocumentReview
+);
+
+document.getElementById("confirmCompanyReviewButton").addEventListener(
+    "click",
+    submitCompanyReview
+);
+
+searchInput.addEventListener("input", displayCompanies);
+statusFilter.addEventListener("change", displayCompanies);
+
+document.getElementById("refreshButton").addEventListener(
+    "click",
+    loadCompanies
+);
+
+
+// Initial load
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadCompanies);
+} else {
+    loadCompanies();
+}
 
 </script>
 

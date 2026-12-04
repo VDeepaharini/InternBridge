@@ -1,11 +1,10 @@
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from certificate_ocr import extract_certificate_text
+from resume_parser import extract_resume_text
 from pathlib import Path
 import tempfile
 import os
-
-from resume_parser import extract_resume_text
 
 app = FastAPI(
     title="INTERNBRIDGE AI Resume Service",
@@ -60,7 +59,7 @@ async def analyze_resume(file: UploadFile = File(...)):
         )
 
     # Check basic file signature
-    if extension == ".pdf" and not file_content.startswith(b"%PDF-"):
+    if extension == ".pdf" and b"%PDF-" not in file_content[:1024]:
         raise HTTPException(
             status_code=400,
             detail="Invalid PDF file"
@@ -84,7 +83,7 @@ async def analyze_resume(file: UploadFile = File(...)):
 
         result = extract_resume_text(temp_path)
 
-        # Return the original filename, not the temporary filename
+        # Return the original filename
         result["filename"] = Path(filename).name
 
         return {
@@ -109,6 +108,7 @@ async def analyze_resume(file: UploadFile = File(...)):
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
 
+        await file.close()
 
 
 @app.post("/analyze-certificate")

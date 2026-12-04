@@ -10,9 +10,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -21,7 +19,6 @@
             color: #263451;
         }
 
-        /* Dashboard Master Sidebar Design */
         .sidebar {
             width: 250px;
             min-height: 100vh;
@@ -31,6 +28,7 @@
             padding: 28px 18px;
             color: white;
             background: linear-gradient(180deg, #174ea6, #5536a7);
+            z-index: 1000;
         }
 
         .brand {
@@ -58,9 +56,7 @@
             color: white;
         }
 
-        .sidebar a i {
-            font-size: 19px;
-        }
+        .sidebar a i { font-size: 19px; }
 
         .main-content {
             margin-left: 250px;
@@ -108,9 +104,7 @@
             border-bottom: 1px solid #eee;
         }
 
-        .job-item:last-child {
-            border-bottom: none;
-        }
+        .job-item:last-child { border-bottom: none; }
 
         .primary-btn {
             background: #5366c5;
@@ -118,6 +112,8 @@
             border: none;
             border-radius: 8px;
             padding: 10px 20px;
+            text-decoration: none;
+            display: inline-block;
         }
 
         .primary-btn:hover {
@@ -131,6 +127,123 @@
             padding: 6px 12px;
             border-radius: 20px;
             font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .status.DRAFT {
+            background: #fff3d9;
+            color: #946200;
+        }
+
+        .status.PUBLISHED {
+            background: #e6f7ed;
+            color: #16834a;
+        }
+
+        .status.CLOSED,
+        .status.WITHDRAWN {
+            background: #f1f1f5;
+            color: #686b78;
+        }
+
+        .status.APPLIED {
+            background: #e8f1ff;
+            color: #2563a6;
+        }
+
+        .status.UNDER_REVIEW {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.SHORTLISTED,
+        .status.SELECTED {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status.REJECTED {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .verification-card {
+            display: none;
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 25px;
+            border-left: 5px solid #5366c5;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .verification-card.rejected {
+            border-left-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .verification-card.approved {
+            border-left-color: #198754;
+            background: #f5fff8;
+        }
+
+        .verification-card.pending {
+            border-left-color: #ffc107;
+            background: #fffdf5;
+        }
+
+        .verification-badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .badge-rejected {
+            color: #b02a37;
+            background: #f8d7da;
+        }
+
+        .badge-approved {
+            color: #146c43;
+            background: #d1e7dd;
+        }
+
+        .badge-pending {
+            color: #997404;
+            background: #fff3cd;
+        }
+
+        .review-note {
+            background: #fff;
+            border: 1px solid #f1c6ca;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            color: #842029;
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 25px 10px;
+            color: #777;
+        }
+
+        .error-message {
+            color: #b02a37;
+            font-size: 14px;
+            padding: 12px 0;
+        }
+
+        .table td, .table th {
+            vertical-align: middle;
         }
 
         @media(max-width: 900px) {
@@ -144,30 +257,31 @@
                 text-align: center;
             }
 
-            .brand i {
-                font-size: 25px;
-            }
+            .brand i { font-size: 25px; }
 
             .sidebar a {
                 justify-content: center;
                 font-size: 0;
             }
 
-            .sidebar a i {
-                font-size: 21px;
-            }
+            .sidebar a i { font-size: 21px; }
 
             .main-content {
                 margin-left: 75px;
                 padding: 20px;
             }
         }
+
+        @media(max-width: 576px) {
+            .main-content { padding: 15px; }
+            .welcome-card { padding: 22px; }
+            .content-card { padding: 17px; }
+        }
     </style>
 </head>
 
 <body>
 
-    <!-- Sidebar -->
     <aside class="sidebar">
 
         <div class="brand">
@@ -194,17 +308,15 @@
             <i class="bi bi-journal-check"></i> Assessments
         </a>
 
-        <a href="../index.html">
+        <a href="#" id="logoutLink">
             <i class="bi bi-box-arrow-right"></i> Logout
         </a>
 
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content">
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
             <div>
                 <h2>Company Dashboard</h2>
                 <p class="text-muted mb-0">
@@ -212,18 +324,60 @@
                 </p>
             </div>
 
-            <button class="primary-btn" onclick="location.href='internships.html'">
-                <i class="bi bi-plus-lg"></i> Post Internship
-            </button>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary" id="refreshDashboard">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
 
+                <a href="internships.html" class="primary-btn">
+                    <i class="bi bi-plus-lg"></i> Post Internship
+                </a>
+            </div>
         </div>
 
         <div class="welcome-card">
-            <h3>Welcome to InternBridge!</h3>
+            <h3 id="welcomeTitle">Welcome to InternBridge!</h3>
             <p class="mb-0">
                 Find talented students, manage internship opportunities
                 and build your future workforce.
             </p>
+        </div>
+
+        <!-- Company Verification -->
+        <div id="verificationCard" class="verification-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-2">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Company Verification Status
+                    </h5>
+
+                    <p class="text-muted mb-2" id="verificationMessage">
+                        Checking verification status...
+                    </p>
+                </div>
+
+                <span id="verificationBadge" class="verification-badge">
+                    Loading...
+                </span>
+            </div>
+
+            <div id="reviewNote" class="review-note" style="display:none;">
+                <strong>Document Review Note:</strong>
+                <p id="reviewNoteText" class="mb-0 mt-1"></p>
+            </div>
+
+            <div id="reuploadSection" class="mt-3" style="display:none;">
+                <p class="mb-2">
+                    Please upload a genuine and valid company verification document.
+                </p>
+
+                <a href="profile.html" class="primary-btn">
+                    <i class="bi bi-upload me-1"></i>
+                    Go to Company Profile
+                </a>
+            </div>
         </div>
 
         <!-- Statistics -->
@@ -231,41 +385,33 @@
 
             <div class="col-md-6 col-xl-3">
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-briefcase"></i>
-                    </div>
+                    <div class="stat-icon"><i class="bi bi-briefcase"></i></div>
                     <p class="text-muted mt-3 mb-1">Active Internships</p>
-                    <h3>08</h3>
+                    <h3 id="activeInternshipCount">—</h3>
                 </div>
             </div>
 
             <div class="col-md-6 col-xl-3">
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-people"></i>
-                    </div>
+                    <div class="stat-icon"><i class="bi bi-people"></i></div>
                     <p class="text-muted mt-3 mb-1">Total Applicants</p>
-                    <h3>124</h3>
+                    <h3 id="totalApplicantCount">—</h3>
                 </div>
             </div>
 
             <div class="col-md-6 col-xl-3">
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-star"></i>
-                    </div>
+                    <div class="stat-icon"><i class="bi bi-star"></i></div>
                     <p class="text-muted mt-3 mb-1">Shortlisted</p>
-                    <h3>18</h3>
+                    <h3 id="shortlistedCount">—</h3>
                 </div>
             </div>
 
             <div class="col-md-6 col-xl-3">
                 <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="bi bi-person-check"></i>
-                    </div>
+                    <div class="stat-icon"><i class="bi bi-person-check"></i></div>
                     <p class="text-muted mt-3 mb-1">Selected Candidates</p>
-                    <h3>05</h3>
+                    <h3 id="selectedCount">—</h3>
                 </div>
             </div>
 
@@ -276,37 +422,17 @@
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h4>Recent Internship Posts</h4>
-                <a href="internships.html" class="text-decoration-none">
-                    Manage All
-                </a>
+                <a href="internships.html" class="text-decoration-none">Manage All</a>
             </div>
 
-            <div class="job-item d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div>
-                    <h6>Frontend Developer Intern</h6>
-                    <p class="text-muted mb-1">Chennai | Hybrid | Stipend</p>
-                    <small class="text-muted">32 Applicants</small>
+            <div id="recentInternships">
+                <div class="loading-state">
+                    <div class="spinner-border spinner-border-sm"></div>
+                    <p class="mb-0 mt-2">Loading internships...</p>
                 </div>
-                <span class="status">Active</span>
             </div>
 
-            <div class="job-item d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div>
-                    <h6>Python Developer Intern</h6>
-                    <p class="text-muted mb-1">Remote | Full-time | Paid</p>
-                    <small class="text-muted">45 Applicants</small>
-                </div>
-                <span class="status">Active</span>
-            </div>
-
-            <div class="job-item d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div>
-                    <h6>UI/UX Designer Intern</h6>
-                    <p class="text-muted mb-1">Coimbatore | On-site | Unpaid</p>
-                    <small class="text-muted">18 Applicants</small>
-                </div>
-                <span class="status">Active</span>
-            </div>
+            <div id="internshipError" class="error-message d-none"></div>
 
         </div>
 
@@ -315,57 +441,437 @@
 
             <h4>Recent Applications</h4>
 
-            <div class="table-responsive mt-3">
-
-                <table class="table align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th>Internship</th>
-                            <th>AI Match</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        <tr>
-                            <td>Student A</td>
-                            <td>Frontend Developer</td>
-                            <td>94%</td>
-                            <td>
-                                <span class="badge bg-success">Shortlisted</span>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>Student B</td>
-                            <td>Python Developer</td>
-                            <td>89%</td>
-                            <td>
-                                <span class="badge bg-primary">Under Review</span>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>Student C</td>
-                            <td>UI/UX Designer</td>
-                            <td>82%</td>
-                            <td>
-                                <span class="badge bg-warning text-dark">Pending</span>
-                            </td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
+            <div id="recentApplications">
+                <div class="loading-state">
+                    <div class="spinner-border spinner-border-sm"></div>
+                    <p class="mb-0 mt-2">Loading applications...</p>
+                </div>
             </div>
+
+            <div id="applicationError" class="error-message d-none"></div>
 
         </div>
 
     </main>
+
+    <script>
+        const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
+
+        let internships = [];
+        let applicants = [];
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        function formatStatus(status) {
+            return String(status || "UNKNOWN")
+                .toLowerCase()
+                .replaceAll("_", " ")
+                .replace(/\b\w/g, letter => letter.toUpperCase());
+        }
+
+        function formatDate(value) {
+            if (!value) return "Date not available";
+
+            const date = new Date(String(value).replace(" ", "T"));
+
+            if (Number.isNaN(date.getTime())) {
+                return String(value);
+            }
+
+            return date.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        async function apiRequest(path, options = {}) {
+            const response = await fetch(`${API_BASE}${path}`, {
+                credentials: "include",
+                ...options,
+                headers: {
+                    "Accept": "application/json",
+                    ...(options.headers || {})
+                }
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error("Server returned an invalid response.");
+            }
+
+            if (!response.ok || result.success === false) {
+                throw new Error(
+                    result.message || `Request failed (${response.status})`
+                );
+            }
+
+            return result;
+        }
+
+        function setStat(id, value) {
+            document.getElementById(id).textContent = value;
+        }
+
+        // Load real company internships
+        async function loadInternships() {
+            const container = document.getElementById("recentInternships");
+            const errorBox = document.getElementById("internshipError");
+
+            errorBox.classList.add("d-none");
+            container.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner-border spinner-border-sm"></div>
+                    <p class="mb-0 mt-2">Loading internships...</p>
+                </div>`;
+
+            try {
+                const result = await apiRequest("/company/internships");
+
+                internships = Array.isArray(result.data?.internships)
+                    ? result.data.internships
+                    : [];
+
+                const activeCount = internships.filter(item =>
+                    String(item.status || "").toUpperCase() === "PUBLISHED"
+                ).length;
+
+                setStat("activeInternshipCount", activeCount);
+
+                renderRecentInternships();
+
+            } catch (error) {
+                internships = [];
+                setStat("activeInternshipCount", "—");
+
+                container.innerHTML = "";
+                errorBox.textContent = error.message;
+                errorBox.classList.remove("d-none");
+            }
+        }
+
+        function renderRecentInternships() {
+            const container = document.getElementById("recentInternships");
+
+            if (internships.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-briefcase fs-2"></i>
+                        <p class="mb-0 mt-2">No internships found. Create your first internship.</p>
+                    </div>`;
+                return;
+            }
+
+            const sorted = [...internships].sort((a, b) => {
+                return new Date(b.created_at || 0) -
+                       new Date(a.created_at || 0);
+            });
+
+            container.innerHTML = sorted.slice(0, 5).map(item => {
+                const status = String(item.status || "DRAFT").toUpperCase();
+
+                const location = [
+                    item.city,
+                    item.state,
+                    item.country
+                ].filter(Boolean).join(", ");
+
+                const workMode = formatStatus(item.work_mode);
+                const employment = formatStatus(item.employment_type);
+
+                const compensation = item.compensation_type === "UNPAID"
+                    ? "Unpaid"
+                    : item.compensation_amount !== null &&
+                      item.compensation_amount !== undefined &&
+                      item.compensation_amount !== ""
+                        ? `${escapeHTML(item.compensation_amount)} / ${escapeHTML(formatStatus(item.compensation_period || "TOTAL"))}`
+                        : formatStatus(item.compensation_type);
+
+                return `
+                    <div class="job-item d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h6 class="mb-1">${escapeHTML(item.title || "Internship")}</h6>
+                            <p class="text-muted mb-1">
+                                ${escapeHTML(location || workMode)}
+                                ${location ? " | " + escapeHTML(workMode) : ""}
+                                | ${escapeHTML(employment)}
+                            </p>
+                            <small class="text-muted">
+                                ${compensation}
+                                ${item.application_deadline
+                                    ? " | Deadline: " + escapeHTML(formatDate(item.application_deadline))
+                                    : ""}
+                            </small>
+                        </div>
+
+                        <span class="status ${escapeHTML(status)}">
+                            ${escapeHTML(formatStatus(status))}
+                        </span>
+                    </div>`;
+            }).join("");
+        }
+
+        // Load real company applications
+        async function loadApplicants() {
+            const container = document.getElementById("recentApplications");
+            const errorBox = document.getElementById("applicationError");
+
+            errorBox.classList.add("d-none");
+            container.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner-border spinner-border-sm"></div>
+                    <p class="mb-0 mt-2">Loading applications...</p>
+                </div>`;
+
+            try {
+                const result = await apiRequest("/company/applications");
+
+                applicants = Array.isArray(result.data?.applications)
+                    ? result.data.applications
+                    : [];
+
+                setStat("totalApplicantCount", applicants.length);
+
+                setStat(
+                    "shortlistedCount",
+                    applicants.filter(item =>
+                        item.application_status === "SHORTLISTED"
+                    ).length
+                );
+
+                setStat(
+                    "selectedCount",
+                    applicants.filter(item =>
+                        item.application_status === "SELECTED"
+                    ).length
+                );
+
+                renderRecentApplications();
+
+            } catch (error) {
+                applicants = [];
+
+                setStat("totalApplicantCount", "—");
+                setStat("shortlistedCount", "—");
+                setStat("selectedCount", "—");
+
+                container.innerHTML = "";
+                errorBox.textContent = error.message;
+                errorBox.classList.remove("d-none");
+            }
+        }
+
+        function renderRecentApplications() {
+            const container = document.getElementById("recentApplications");
+
+            if (applicants.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-people fs-2"></i>
+                        <p class="mb-0 mt-2">No applications received yet.</p>
+                    </div>`;
+                return;
+            }
+
+            const sorted = [...applicants].sort((a, b) => {
+                return new Date(b.applied_at || 0) -
+                       new Date(a.applied_at || 0);
+            });
+
+            container.innerHTML = `
+                <div class="table-responsive mt-3">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Internship</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sorted.slice(0, 5).map(item => {
+                                const status = String(
+                                    item.application_status || "APPLIED"
+                                ).toUpperCase();
+
+                                return `
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">
+                                                ${escapeHTML(item.student_name || "Student")}
+                                            </div>
+                                            <small class="text-muted">
+                                                ${escapeHTML(item.student_email || "")}
+                                            </small>
+                                        </td>
+                                        <td>${escapeHTML(item.internship_title || "Internship")}</td>
+                                        <td>${escapeHTML(formatDate(item.applied_at))}</td>
+                                        <td>
+                                            <span class="status ${escapeHTML(status)}">
+                                                ${escapeHTML(formatStatus(status))}
+                                            </span>
+                                        </td>
+                                    </tr>`;
+                            }).join("")}
+                        </tbody>
+                    </table>
+                </div>`;
+        }
+
+        // Company verification status
+        async function loadCompanyVerificationStatus() {
+            const card = document.getElementById("verificationCard");
+            const badge = document.getElementById("verificationBadge");
+            const message = document.getElementById("verificationMessage");
+            const reuploadSection = document.getElementById("reuploadSection");
+
+            card.style.display = "block";
+            badge.textContent = "Loading...";
+
+            try {
+                const result = await apiRequest("/company/verification-status");
+                const data = result.data || {};
+
+                if (data.company_name) {
+                    document.getElementById("welcomeTitle").textContent =
+                        `Welcome, ${data.company_name}!`;
+                }
+
+                const status = String(
+                    data.verification_status || ""
+                ).toUpperCase();
+
+                card.className = "verification-card";
+                badge.className = "verification-badge";
+                reuploadSection.style.display = "none";
+
+                if (status === "REJECTED") {
+                    card.classList.add("rejected");
+                    badge.classList.add("badge-rejected");
+                    badge.textContent = "REJECTED";
+
+                    message.textContent =
+                        "Your company verification has been rejected. Please upload a genuine company document for review.";
+
+                    reuploadSection.style.display = "block";
+
+                } else if (status === "APPROVED") {
+                    card.classList.add("approved");
+                    badge.classList.add("badge-approved");
+                    badge.textContent = "APPROVED";
+
+                    message.textContent =
+                        "Your company has been verified successfully. You can continue managing your internships.";
+
+                } else if (status === "PENDING") {
+                    card.classList.add("pending");
+                    badge.classList.add("badge-pending");
+                    badge.textContent = "PENDING";
+
+                    message.textContent =
+                        "Your company verification is waiting for admin review.";
+
+                } else {
+                    badge.textContent = status || "UNKNOWN";
+                    message.textContent =
+                        "Company verification status is currently unavailable.";
+                }
+
+                await loadDocumentReviewNote();
+
+            } catch (error) {
+                console.error("Verification status error:", error);
+
+                card.style.display = "block";
+                badge.textContent = "UNAVAILABLE";
+                message.textContent = error.message;
+            }
+        }
+
+        async function loadDocumentReviewNote() {
+            try {
+                const result = await apiRequest(
+                    "/company/verification-documents"
+                );
+
+                const documents = Array.isArray(result.data?.documents)
+                    ? result.data.documents
+                    : [];
+
+                const reviewedDocuments = documents
+                    .filter(item => item.review_notes)
+                    .sort((a, b) => {
+                        return new Date(b.reviewed_at || b.uploaded_at || 0) -
+                               new Date(a.reviewed_at || a.uploaded_at || 0);
+                    });
+
+                if (reviewedDocuments.length > 0) {
+                    document.getElementById("reviewNoteText").textContent =
+                        reviewedDocuments[0].review_notes;
+
+                    document.getElementById("reviewNote").style.display =
+                        "block";
+                } else {
+                    document.getElementById("reviewNote").style.display =
+                        "none";
+                }
+
+            } catch (error) {
+                console.error("Document review note error:", error);
+            }
+        }
+
+        // Refresh dashboard
+        async function loadDashboard() {
+            await Promise.all([
+                loadInternships(),
+                loadApplicants(),
+                loadCompanyVerificationStatus()
+            ]);
+        }
+
+        document.getElementById("refreshDashboard").addEventListener(
+            "click",
+            loadDashboard
+        );
+
+        // Logout
+        document.getElementById("logoutLink").addEventListener(
+            "click",
+            async event => {
+                event.preventDefault();
+
+                try {
+                    await fetch(`${API_BASE}/logout`, {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+                } catch (error) {
+                    console.error("Logout error:", error);
+                }
+
+                localStorage.removeItem("user");
+                window.location.href = "../login.html";
+            }
+        );
+
+        document.addEventListener("DOMContentLoaded", loadDashboard);
+    </script>
 
 </body>
 </html>
