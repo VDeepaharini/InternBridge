@@ -1,4 +1,7 @@
 
+import os
+import shutil
+
 import pymupdf
 import pytesseract
 
@@ -7,10 +10,14 @@ from pathlib import Path
 from io import BytesIO
 
 
-# Windows Tesseract installation path
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Allow an explicit path, otherwise use Tesseract from PATH. Keep the
+# conventional Windows install path as a fallback for existing deployments.
+_tesseract_cmd = (
+    os.environ.get("TESSERACT_CMD")
+    or shutil.which("tesseract")
+    or r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 )
+pytesseract.pytesseract.tesseract_cmd = _tesseract_cmd
 
 
 def extract_image_text(file_path: str) -> str:

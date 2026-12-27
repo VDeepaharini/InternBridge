@@ -2,6 +2,7 @@
 <?php
 
 require_once __DIR__ . '/../services/ResumeAIService.php';
+require_once __DIR__ . '/../services/StorageService.php';
 
 class ResumeController
 {
@@ -429,44 +430,24 @@ class ResumeController
         $db = null;
         $storedPath = null;
         $resumeId = null;
+        $aiTemporaryPath = null;
 
         try {
-
             $db = Database::connect();
 
-            $storageDirectory = dirname(__DIR__) .
-                '/storage/resumes';
+            $storedFilename = bin2hex(random_bytes(24)) . '.' . $extension;
+            $relativePath = 'storage/resumes/' . $storedFilename;
 
-            if (
-                !is_dir($storageDirectory) &&
-                !mkdir($storageDirectory, 0750, true) &&
-                !is_dir($storageDirectory)
-            ) {
-                throw new RuntimeException(
-                    'Unable to create resume storage directory'
-                );
-            }
-
-            $storedFilename = bin2hex(random_bytes(24)) .
-                '.' . $extension;
-
-            $absolutePath = $storageDirectory .
-                '/' . $storedFilename;
-
-            if (!move_uploaded_file(
+            // Store the uploaded resume using the configured storage driver.
+            StorageService::upload(
                 $file['tmp_name'],
-                $absolutePath
-            )) {
-                throw new RuntimeException(
-                    'Unable to store uploaded resume'
-                );
-            }
+                $relativePath,
+                $mimeType
+            );
 
-            $storedPath = $absolutePath;
+            $storedPath = $relativePath;
 
-            $relativePath = 'storage/resumes/' .
-                $storedFilename;
-
+            // Keep the existing database path format for compatibility.
             $insert = $db->prepare(
                 "INSERT INTO resume_versions (
                     student_id,
@@ -500,12 +481,27 @@ class ResumeController
 
             $resumeId = (int) $db->lastInsertId();
 
-            // Call Python AI service
-            $aiService = new ResumeAIService();
+            // The AI service requires a local path. R2 mode downloads a
+            // temporary copy; local mode returns the permanent local path.
+            $aiFilePath = StorageService::getLocalPath($relativePath);
 
-            $aiResult = $aiService->analyzeResume(
-                $absolutePath
-            );
+            if (StorageService::isCloud()) {
+                $aiTemporaryPath = $aiFilePath;
+            }
+
+            try {
+                $aiService = new ResumeAIService();
+                $aiResult = $aiService->analyzeResume($aiFilePath);
+            } finally {
+                // Never delete the permanent uploaded resume.
+                if (
+                    $aiTemporaryPath !== null &&
+                    is_file($aiTemporaryPath)
+                ) {
+                    @unlink($aiTemporaryPath);
+                    $aiTemporaryPath = null;
+                }
+            }
 
             $resumeText = $aiResult['text'] ?? '';
 
@@ -905,7 +901,6 @@ class ResumeController
         );
 
         if (!$resumeId) {
-
             http_response_code(422);
 
             echo json_encode([
@@ -916,8 +911,9 @@ class ResumeController
             return;
         }
 
-        try {
+        $temporaryPath = null;
 
+        try {
             $db = Database::connect();
 
             $stmt = $db->prepare(
@@ -936,7 +932,6 @@ class ResumeController
             $resume = $stmt->fetch();
 
             if (!$resume) {
-
                 http_response_code(404);
 
                 echo json_encode([
@@ -947,24 +942,31 @@ class ResumeController
                 return;
             }
 
-            $storageDirectory = realpath(
-                dirname(__DIR__) . '/storage/resumes'
-            );
+            $fileType = strtoupper($resume['file_type']);
 
-            $filePath = realpath(
-                dirname(__DIR__) . '/' . $resume['file_path']
-            );
+            if ($fileType === 'PDF') {
+                $mimeType = 'application/pdf';
+            } elseif ($fileType === 'DOCX') {
+                $mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            } else {
+                http_response_code(415);
 
-            if (
-                !$storageDirectory ||
-                !$filePath ||
-                !str_starts_with(
-                    $filePath,
-                    $storageDirectory . DIRECTORY_SEPARATOR
-                ) ||
-                !is_file($filePath)
-            ) {
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Unsupported resume format'
+                ]);
 
+                return;
+            }
+
+            // StorageService validates permitted storage key prefixes.
+            $filePath = StorageService::getLocalPath($resume['file_path']);
+
+            if (StorageService::isCloud()) {
+                $temporaryPath = $filePath;
+            }
+
+            if (!is_file($filePath) || !is_readable($filePath)) {
                 http_response_code(404);
 
                 echo json_encode([
@@ -975,31 +977,32 @@ class ResumeController
                 return;
             }
 
-            $mimeType = $resume['file_type'] === 'PDF'
-                ? 'application/pdf'
-                : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            $downloadName = basename($resume['original_filename']);
+            $downloadName = str_replace(['"', "\\r", "\\n"], '', $downloadName);
 
             header('Content-Type: ' . $mimeType);
-
-            header(
-                'Content-Disposition: attachment; filename="' .
-                str_replace(
-                    '"',
-                    '',
-                    basename($resume['original_filename'])
-                ) .
-                '"'
-            );
-
+            header('Content-Disposition: attachment; filename="' . $downloadName . '"');
             header('Content-Length: ' . filesize($filePath));
             header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store, private');
+            header('Pragma: no-cache');
 
             readfile($filePath);
-            exit;
+
+            // Clean up only an R2 download temporary file.
+            if ($temporaryPath !== null && is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+                $temporaryPath = null;
+            }
+
+            return;
 
         } catch (Throwable $e) {
+            if ($temporaryPath !== null && is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+            }
 
-            error_log($e->getMessage());
+            error_log('Resume download error: ' . $e->getMessage());
 
             http_response_code(500);
 
@@ -1025,7 +1028,6 @@ class ResumeController
             !isset($_SESSION['user_id']) ||
             ($_SESSION['role'] ?? '') !== 'COMPANY_ADMIN'
         ) {
-
             http_response_code(403);
 
             echo json_encode([
@@ -1043,7 +1045,6 @@ class ResumeController
         );
 
         if (!$applicationId || $applicationId <= 0) {
-
             http_response_code(422);
 
             echo json_encode([
@@ -1054,10 +1055,13 @@ class ResumeController
             return;
         }
 
-        try {
+        $temporaryPath = null;
 
+        try {
             $db = Database::connect();
 
+            // Keep the company ownership condition: a company can only
+            // download resumes for applications to its own internships.
             $stmt = $db->prepare(
                 "SELECT
                     rv.resume_id,
@@ -1086,7 +1090,6 @@ class ResumeController
             $resume = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$resume) {
-
                 http_response_code(404);
 
                 echo json_encode([
@@ -1097,48 +1100,13 @@ class ResumeController
                 return;
             }
 
-            $storageDirectory = realpath(
-                dirname(__DIR__) . '/storage/resumes'
-            );
-
-            $filePath = realpath(
-                dirname(__DIR__) . '/' . $resume['file_path']
-            );
-
-            if (
-                !$storageDirectory ||
-                !$filePath ||
-                !str_starts_with(
-                    $filePath,
-                    $storageDirectory . DIRECTORY_SEPARATOR
-                ) ||
-                !is_file($filePath) ||
-                !is_readable($filePath)
-            ) {
-
-                http_response_code(404);
-
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'Resume file is unavailable'
-                ]);
-
-                return;
-            }
-
             $fileType = strtoupper($resume['file_type']);
 
             if ($fileType === 'PDF') {
-
                 $mimeType = 'application/pdf';
-
             } elseif ($fileType === 'DOCX') {
-
-                $mimeType =
-                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
+                $mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
             } else {
-
                 http_response_code(415);
 
                 echo json_encode([
@@ -1149,39 +1117,54 @@ class ResumeController
                 return;
             }
 
-            $filename = basename(
-                $resume['original_filename']
-            );
+            // StorageService validates permitted storage key prefixes.
+            $filePath = StorageService::getLocalPath($resume['file_path']);
 
-            $filename = preg_replace(
-                '/[\r\n"]/',
-                '',
-                $filename
-            );
+            if (StorageService::isCloud()) {
+                $temporaryPath = $filePath;
+            }
+
+            if (!is_file($filePath) || !is_readable($filePath)) {
+                http_response_code(404);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Resume file is unavailable'
+                ]);
+
+                return;
+            }
+
+            $filename = basename($resume['original_filename']);
+            $filename = preg_replace('/[\\r\\n"]/', '', $filename);
 
             if ($filename === '') {
-                $filename = 'applicant-resume.' .
-                    strtolower($fileType);
+                $filename = 'applicant-resume.' . strtolower($fileType);
             }
 
             header('Content-Type: ' . $mimeType);
-
-            header(
-                'Content-Disposition: attachment; filename="' .
-                $filename . '"'
-            );
-
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
             header('Content-Length: ' . filesize($filePath));
             header('X-Content-Type-Options: nosniff');
             header('Cache-Control: no-store, private');
             header('Pragma: no-cache');
 
             readfile($filePath);
-            exit;
+
+            // Clean up only an R2 download temporary file.
+            if ($temporaryPath !== null && is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+                $temporaryPath = null;
+            }
+
+            return;
 
         } catch (Throwable $e) {
+            if ($temporaryPath !== null && is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+            }
 
-            error_log($e->getMessage());
+            error_log('Applicant resume download error: ' . $e->getMessage());
 
             http_response_code(500);
 
@@ -1191,4 +1174,5 @@ class ResumeController
             ]);
         }
     }
+
 }

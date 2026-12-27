@@ -74,14 +74,7 @@ class AuthController
 
             // Configure and start the PHP session
             if (session_status() !== PHP_SESSION_ACTIVE) {
-                session_set_cookie_params([
-                    'lifetime' => 0,
-                    'path' => '/',
-                    'secure' => false, // Local HTTP development only
-                    'httponly' => true,
-                    'samesite' => 'Lax'
-                ]);
-
+                ini_set('session.use_strict_mode', '1');
                 session_start();
             }
 

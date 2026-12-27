@@ -2,6 +2,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="internbridge-csrf-client">
+(() => {
+  const nativeFetch = window.fetch.bind(window);
+  let csrfTokenPromise = null;
+  let csrfToken = null;
+  const apiBaseFor = (input) => {
+    const raw = input instanceof Request ? input.url : String(input);
+    const url = new URL(raw, window.location.href);
+    const marker = '/backend/public/api';
+    const index = url.pathname.indexOf(marker);
+    if (index < 0) return null;
+    return { url, base: url.origin + url.pathname.slice(0, index) + marker };
+  };
+  const getToken = async (base) => {
+    if (csrfToken) return csrfToken;
+    if (!csrfTokenPromise) {
+      csrfTokenPromise = nativeFetch(base + '/csrf-token', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(async (response) => {
+          if (!response.ok) throw new Error('Unable to initialize request security token.');
+          const payload = await response.json();
+          if (!payload || !payload.data || typeof payload.data.csrf_token !== 'string') throw new Error('Invalid security token response.');
+          csrfToken = payload.data.csrf_token;
+          return csrfToken;
+        }).finally(() => { csrfTokenPromise = null; });
+    }
+    return csrfTokenPromise;
+  };
+  window.fetch = async (input, init = {}) => {
+    const api = apiBaseFor(input);
+    if (!api) return nativeFetch(input, init);
+    const method = String(init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    if (['GET', 'HEAD', 'OPTIONS'].includes(method) || api.url.pathname.endsWith('/csrf-token')) {
+      return nativeFetch(input, init);
+    }
+    const token = await getToken(api.base);
+    const headers = new Headers(input instanceof Request ? input.headers : undefined);
+    new Headers(init.headers || {}).forEach((value, key) => headers.set(key, value));
+    headers.set('X-CSRF-Token', token);
+    return nativeFetch(input, { ...init, headers, credentials: init.credentials || 'same-origin' });
+  };
+})();
+</script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Online Assessment - InternBridge</title>
@@ -334,7 +377,7 @@
 
     <script>
 
-        const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
+        const API_BASE = `${window.location.origin}${window.location.pathname.split("/frontend/")[0]}/backend/public/api`;
 
         let currentAttemptId = null;
         let currentAssessmentId = null;

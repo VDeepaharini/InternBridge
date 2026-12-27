@@ -1,0 +1,8 @@
+{
+    "name": "internbridge/application",
+    "description": "INTERNBRIDGE internship matching and recruitment platform",
+    "license": "proprietary",
+    "require": {
+        "aws/aws-sdk-php": "^3.415.6"
+    }
+}

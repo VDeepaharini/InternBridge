@@ -1,26 +1,46 @@
-# Environment and secrets
+# Environment secrets
 .env
 .env.*
 !.env.example
+backend/.env
+ai-service/.env
+
+# Backups
+*.backup
+*.bak
+*.old
+
+# Personal documents and uploads
+*.pdf
+*.docx
+*.doc
+*.jpg
+*.jpeg
+*.png
+
+# Temporary test files
+backend/test-*.php
+backend/storage-test.txt
 
 # Python
 __pycache__/
 *.py[cod]
-venv/
+.pytest_cache/
 .venv/
+venv/
 
-# Uploaded files
+# Logs
+*.log
+
+# Private database configuration
+backend/config/database.php
+
+# Uploaded files and runtime storage
 backend/storage/
 backend/uploads/
-backend/uploads/*
-!backend/uploads/.gitkeep
 
-# Test files
-ai-service/test_files/
+# Composer dependencies
+backend/vendor/
 
-# Temporary files
-*.log
-.DS_Store
-Thumbs.db
-# Local database configuration
-backend/config/database.php
+# Local database exports and data
+*.sql

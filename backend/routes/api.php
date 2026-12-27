@@ -6,6 +6,11 @@
 // ========================================
 
 
+// CSRF token bootstrap (also used before login and registration).
+$router->get('/api/csrf-token', function () {
+    echo json_encode(['success' => true, 'data' => ['csrf_token' => CsrfProtection::token()]]);
+});
+
 // 1. HEALTH CHECK
 $router->get('/api/health', [
     ApiController::class,
@@ -153,10 +158,8 @@ $router->get('/api/admin/certificates/download', [AdminCertificateController::cl
 $router->put('/api/admin/certificates/review', [AdminCertificateController::class, 'reviewCertificate']);
 
 
-$recommendationController = new RecommendationController();
-
-$router->get('/api/recommendations', function () use ($recommendationController) {
-    $recommendationController->getRecommendations();
+$router->get('/api/recommendations', function () {
+    (new RecommendationController())->getRecommendations();
 });
 
 // ========================================
@@ -322,88 +325,48 @@ $router->put('/api/admin/companies/verify', [
 // COMPANY INTERNSHIP MANAGEMENT API
 // ========================================
 
-$internshipController = new InternshipController();
-
 // Create internship draft
-$router->post('/api/company/internships', [
-    $internshipController,
-    'createInternship'
-]);
+$router->post('/api/company/internships', function () { (new InternshipController)->createInternship(); });
 
 // List company's internships
-$router->get('/api/company/internships', [
-    $internshipController,
-    'getCompanyInternships'
-]);
+$router->get('/api/company/internships', function () { (new InternshipController)->getCompanyInternships(); });
 
 // Update internship draft
-$router->put('/api/company/internships', [
-    $internshipController,
-    'updateInternship'
-]);
+$router->put('/api/company/internships', function () { (new InternshipController)->updateInternship(); });
 
 // Delete internship draft
-$router->delete('/api/company/internships', [
-    $internshipController,
-    'deleteInternship'
-]);
+$router->delete('/api/company/internships', function () { (new InternshipController)->deleteInternship(); });
 
 // Publish internship
-$router->put('/api/company/internships/publish', [
-    $internshipController,
-    'publishInternship'
-]);
+$router->put('/api/company/internships/publish', function () { (new InternshipController)->publishInternship(); });
 
 // ========================================
 // PUBLIC INTERNSHIP LISTING API
 // ========================================
 
-$router->get('/api/internships', [
-    $internshipController,
-    'getPublishedInternships'
-]);
+$router->get('/api/internships', function () { (new InternshipController)->getPublishedInternships(); });
 
 // ========================================
 // APPLICATION MANAGEMENT API
 // ========================================
 
-$applicationController = new ApplicationController();
-
 // Student: submit application
-$router->post('/api/applications', [
-    $applicationController,
-    'apply'
-]);
+$router->post('/api/applications', function () { (new ApplicationController)->apply(); });
 
 // Student: view applications
-$router->get('/api/applications', [
-    $applicationController,
-    'getStudentApplications'
-]);
+$router->get('/api/applications', function () { (new ApplicationController)->getStudentApplications(); });
 
 // Student: withdraw application
-$router->put('/api/applications/withdraw', [
-    $applicationController,
-    'withdraw'
-]);
+$router->put('/api/applications/withdraw', function () { (new ApplicationController)->withdraw(); });
 
 // Student: application status history
-$router->get('/api/applications/history', [
-    $applicationController,
-    'getApplicationHistory'
-]);
+$router->get('/api/applications/history', function () { (new ApplicationController)->getApplicationHistory(); });
 
 // Company: view applicants
-$router->get('/api/company/applications', [
-    $applicationController,
-    'getCompanyApplications'
-]);
+$router->get('/api/company/applications', function () { (new ApplicationController)->getCompanyApplications(); });
 
 // Company: update applicant status
-$router->put('/api/company/applications/status', [
-    $applicationController,
-    'updateApplicationStatus'
-]);
+$router->put('/api/company/applications/status', function () { (new ApplicationController)->updateApplicationStatus(); });
 
 // Company: securely download an applicant's resume
 $router->get('/api/company/applications/resume', [
@@ -415,43 +378,23 @@ $router->get('/api/company/applications/resume', [
 // ASSESSMENT MANAGEMENT API
 // ========================================
 
-$assessmentController = new AssessmentController();
-
 // Company: create assessment
-$router->post('/api/company/assessments', [
-    $assessmentController,
-    'createAssessment'
-]);
+$router->post('/api/company/assessments', function () { (new AssessmentController)->createAssessment(); });
 
 // Company: list assessments
-$router->get('/api/company/assessments', [
-    $assessmentController,
-    'getCompanyAssessments'
-]);
+$router->get('/api/company/assessments', function () { (new AssessmentController)->getCompanyAssessments(); });
 
 // Company: add question and options
-$router->post('/api/company/assessments/questions', [
-    $assessmentController,
-    'addQuestion'
-]);
+$router->post('/api/company/assessments/questions', function () { (new AssessmentController)->addQuestion(); });
 
 // Company: view questions including correct answers
-$router->get('/api/company/assessments/questions', [
-    $assessmentController,
-    'getCompanyQuestions'
-]);
+$router->get('/api/company/assessments/questions', function () { (new AssessmentController)->getCompanyQuestions(); });
 
 // Company: delete question
-$router->delete('/api/company/assessments/questions', [
-    $assessmentController,
-    'deleteQuestion'
-]);
+$router->delete('/api/company/assessments/questions', function () { (new AssessmentController)->deleteQuestion(); });
 
 // Company: publish assessment
-$router->put('/api/company/assessments/publish', [
-    $assessmentController,
-    'publishAssessment'
-]);
+$router->put('/api/company/assessments/publish', function () { (new AssessmentController)->publishAssessment(); });
 
 // ========================================
 // STUDENT ASSESSMENT ROUTES
@@ -459,27 +402,27 @@ $router->put('/api/company/assessments/publish', [
 
 $router->get(
     '/api/student/assessments',
-    [$assessmentController, 'getStudentAssessments']
+    function () { (new AssessmentController)->getStudentAssessments(); }
 );
 
 $router->post(
     '/api/student/assessments/start',
-    [$assessmentController, 'startStudentAttempt']
+    function () { (new AssessmentController)->startStudentAttempt(); }
 );
 
 $router->get(
     '/api/student/assessments/attempt',
-    [$assessmentController, 'getStudentAttempt']
+    function () { (new AssessmentController)->getStudentAttempt(); }
 );
 
 $router->post(
     '/api/student/assessments/submit',
-    [$assessmentController, 'submitStudentAttempt']
+    function () { (new AssessmentController)->submitStudentAttempt(); }
 );
 
 $router->get(
     '/api/student/assessments/results',
-    [$assessmentController, 'getStudentAssessmentResults']
+    function () { (new AssessmentController)->getStudentAssessmentResults(); }
 );
 
 
@@ -489,17 +432,17 @@ $router->get(
 
 $router->get(
     '/api/company/assessments/results',
-    [$assessmentController, 'getCompanyAssessmentResults']
+    function () { (new AssessmentController)->getCompanyAssessmentResults(); }
 );
 
 $router->get(
     '/api/company/assessments/answers',
-    [$assessmentController, 'getCompanyAssessmentAnswers']
+    function () { (new AssessmentController)->getCompanyAssessmentAnswers(); }
 );
 
 $router->put(
     '/api/company/assessments/evaluate-answer',
-    [$assessmentController, 'evaluateTextAnswer']
+    function () { (new AssessmentController)->evaluateTextAnswer(); }
 );
 
 // ========================================
@@ -507,25 +450,12 @@ $router->put(
 // GET /api/company/applications/candidate?id=1
 // ========================================
 
-$candidateEvaluationController = new CandidateEvaluationController();
-
-$router->get('/api/company/applications/candidate', [
-    $candidateEvaluationController,
-    'getCandidateEvaluation'
-]);
+$router->get('/api/company/applications/candidate', function () { (new CandidateEvaluationController)->getCandidateEvaluation(); });
 
 // COMPANY: CANDIDATE RANKING
-$candidateRankingController = new CandidateRankingController();
+$router->post('/api/company/applications/rank', function () { (new CandidateRankingController)->generateRankings(); });
 
-$router->post('/api/company/applications/rank', [
-    $candidateRankingController,
-    'generateRankings'
-]);
-
-$router->get('/api/company/applications/rankings', [
-    $candidateRankingController,
-    'getRankings'
-]);
+$router->get('/api/company/applications/rankings', function () { (new CandidateRankingController)->getRankings(); });
 
 // SUPER ADMIN: STUDENT MANAGEMENT
 
@@ -564,71 +494,30 @@ $router->put('/api/admin/managed-companies/status', [
 
 // SUPER ADMIN: INTERNSHIP MODERATION
 
-$adminInternshipController = new AdminInternshipController();
+$router->get('/api/admin/internships', function () { (new AdminInternshipController)->getInternships(); });
 
-$router->get('/api/admin/internships', [
-    $adminInternshipController,
-    'getInternships'
-]);
+$router->get('/api/admin/internships/view', function () { (new AdminInternshipController)->getInternshipDetails(); });
 
-$router->get('/api/admin/internships/view', [
-    $adminInternshipController,
-    'getInternshipDetails'
-]);
-
-$router->put('/api/admin/internships/status', [
-    $adminInternshipController,
-    'updateInternshipStatus'
-]);
+$router->put('/api/admin/internships/status', function () { (new AdminInternshipController)->updateInternshipStatus(); });
 
 // SUPER ADMIN: APPLICATION MONITORING
 
-$adminApplicationController = new AdminApplicationController();
+$router->get('/api/admin/applications', function () { (new AdminApplicationController)->getApplications(); });
 
-$router->get('/api/admin/applications', [
-    $adminApplicationController,
-    'getApplications'
-]);
+$router->get('/api/admin/applications/view', function () { (new AdminApplicationController)->getApplicationDetails(); });
 
-$router->get('/api/admin/applications/view', [
-    $adminApplicationController,
-    'getApplicationDetails'
-]);
-
-$router->put('/api/admin/applications/status', [
-    $adminApplicationController,
-    'updateApplicationStatus'
-]);
+$router->put('/api/admin/applications/status', function () { (new AdminApplicationController)->updateApplicationStatus(); });
 
 // SUPER ADMIN DASHBOARD ANALYTICS
 
-$adminDashboardController = new AdminDashboardController();
+$router->get('/api/admin/dashboard/overview', function () { (new AdminDashboardController)->getOverview(); });
 
-$router->get('/api/admin/dashboard/overview', [
-    $adminDashboardController,
-    'getOverview'
-]);
+$router->get('/api/admin/dashboard/trends', function () { (new AdminDashboardController)->getTrends(); });
 
-$router->get('/api/admin/dashboard/trends', [
-    $adminDashboardController,
-    'getTrends'
-]);
-
-$router->get('/api/admin/dashboard/recent-activity', [
-    $adminDashboardController,
-    'getRecentActivity'
-]);
+$router->get('/api/admin/dashboard/recent-activity', function () { (new AdminDashboardController)->getRecentActivity(); });
 
 // SUPER ADMIN AUDIT LOGS
 
-$adminAuditController = new AdminAuditController();
+$router->get('/api/admin/audit-logs', function () { (new AdminAuditController)->getAuditLogs(); });
 
-$router->get('/api/admin/audit-logs', [
-    $adminAuditController,
-    'getAuditLogs'
-]);
-
-$router->get('/api/admin/audit-logs/view', [
-    $adminAuditController,
-    'getAuditLogDetails'
-]);
+$router->get('/api/admin/audit-logs/view', function () { (new AdminAuditController)->getAuditLogDetails(); });

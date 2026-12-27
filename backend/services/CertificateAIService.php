@@ -1,10 +1,19 @@
-
 <?php
 
 class CertificateAIService
 {
-    private string $aiServiceUrl =
-        'http://127.0.0.1:8000/analyze-certificate';
+    private string $aiServiceUrl;
+
+    public function __construct()
+    {
+        $baseUrl = getenv('AI_SERVICE_URL');
+
+        if ($baseUrl === false || trim($baseUrl) === '') {
+            $baseUrl = 'http://127.0.0.1:8000';
+        }
+
+        $this->aiServiceUrl = rtrim($baseUrl, '/') . '/analyze-certificate';
+    }
 
     public function analyzeCertificate(string $filePath): array
     {
@@ -20,10 +29,17 @@ class CertificateAIService
             basename($filePath)
         );
 
+        $sharedSecret = getenv('AI_SERVICE_SHARED_SECRET');
+        if ($sharedSecret === false || strlen($sharedSecret) < 32) {
+            throw new RuntimeException('AI service authentication is not configured.');
+        }
+
         $curl = curl_init($this->aiServiceUrl);
 
         curl_setopt_array($curl, [
             CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => ['X-Internal-Service-Token: ' . $sharedSecret],
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_POSTFIELDS => [
                 'file' => $file
             ],
@@ -43,11 +59,12 @@ class CertificateAIService
 
         curl_close($curl);
 
-        if ($response === false || $error) {
-            throw new Exception(
-                'Certificate AI service connection failed: ' . $error
-            );
-        }
+if ($response === false || $error) {
+    error_log('Certificate AI connection failed: ' . $error);
+    throw new RuntimeException(
+        'Certificate AI service is temporarily unavailable.'
+    );
+}
 
         $result = json_decode($response, true);
 
@@ -56,10 +73,8 @@ class CertificateAIService
             !is_array($result) ||
             empty($result['success'])
         ) {
-            throw new Exception(
-                $result['detail'] ??
-                'Certificate OCR analysis failed.'
-            );
+            error_log('Certificate AI request failed with HTTP ' . $httpCode);
+            throw new RuntimeException('Certificate OCR analysis failed.');
         }
 
         return $result['data'];

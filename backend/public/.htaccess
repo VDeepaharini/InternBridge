@@ -1,10 +1,8 @@
-
+# Public API entry point; source/configuration remain denied by backend/.htaccess.
+Require all granted
 Options -Indexes
-
 RewriteEngine On
-RewriteBase /internbridge-git/backend/public/
-
+# Deliberately omit RewriteBase so deployments can live in a subdirectory or vhost root.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-
 RewriteRule ^ index.php [QSA,L]

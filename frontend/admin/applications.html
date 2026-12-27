@@ -2,6 +2,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="internbridge-csrf-client">
+(() => {
+  const nativeFetch = window.fetch.bind(window);
+  let csrfTokenPromise = null;
+  let csrfToken = null;
+  const apiBaseFor = (input) => {
+    const raw = input instanceof Request ? input.url : String(input);
+    const url = new URL(raw, window.location.href);
+    const marker = '/backend/public/api';
+    const index = url.pathname.indexOf(marker);
+    if (index < 0) return null;
+    return { url, base: url.origin + url.pathname.slice(0, index) + marker };
+  };
+  const getToken = async (base) => {
+    if (csrfToken) return csrfToken;
+    if (!csrfTokenPromise) {
+      csrfTokenPromise = nativeFetch(base + '/csrf-token', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(async (response) => {
+          if (!response.ok) throw new Error('Unable to initialize request security token.');
+          const payload = await response.json();
+          if (!payload || !payload.data || typeof payload.data.csrf_token !== 'string') throw new Error('Invalid security token response.');
+          csrfToken = payload.data.csrf_token;
+          return csrfToken;
+        }).finally(() => { csrfTokenPromise = null; });
+    }
+    return csrfTokenPromise;
+  };
+  window.fetch = async (input, init = {}) => {
+    const api = apiBaseFor(input);
+    if (!api) return nativeFetch(input, init);
+    const method = String(init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    if (['GET', 'HEAD', 'OPTIONS'].includes(method) || api.url.pathname.endsWith('/csrf-token')) {
+      return nativeFetch(input, init);
+    }
+    const token = await getToken(api.base);
+    const headers = new Headers(input instanceof Request ? input.headers : undefined);
+    new Headers(init.headers || {}).forEach((value, key) => headers.set(key, value));
+    headers.set('X-CSRF-Token', token);
+    return nativeFetch(input, { ...init, headers, credentials: init.credentials || 'same-origin' });
+  };
+})();
+</script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Applications - InternBridge</title>
@@ -419,7 +462,7 @@
 
 <script>
 
-const API_BASE = "http://127.0.0.1/internbridge-git/backend/public/api";
+const API_BASE = `${window.location.origin}${window.location.pathname.split("/frontend/")[0]}/backend/public/api`;
 
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
@@ -473,7 +516,7 @@ function statusClass(status) {
 }
 
 function formatDate(dateValue) {
-    if (!dateValue) return "—";
+    if (!dateValue) return "â€”";
 
     const date = new Date(String(dateValue).replace(" ", "T"));
 
@@ -648,8 +691,8 @@ function renderApplications() {
                 </div>
             </td>
 
-            <td>${escapeHTML(app.internship_title || "—")}</td>
-            <td>${escapeHTML(app.company_name || "—")}</td>
+            <td>${escapeHTML(app.internship_title || "â€”")}</td>
+            <td>${escapeHTML(app.company_name || "â€”")}</td>
             <td>${escapeHTML(formatDate(app.applied_at))}</td>
 
             <td>
@@ -742,7 +785,7 @@ function renderApplicationDetails(app) {
                 <div class="small text-muted">
                     ${escapeHTML(formatDate(item.changed_at))}
                     ${item.changed_by_name
-                        ? " · " + escapeHTML(item.changed_by_name)
+                        ? " Â· " + escapeHTML(item.changed_by_name)
                         : ""}
                     ${item.changed_by_role
                         ? " (" + escapeHTML(item.changed_by_role) + ")"
@@ -762,16 +805,16 @@ function renderApplicationDetails(app) {
                 <strong>${escapeHTML(attempt.assessment_title || "Assessment")}</strong>
 
                 <div class="small text-muted mt-1">
-                    Status: ${escapeHTML(attempt.attempt_status || "—")}
+                    Status: ${escapeHTML(attempt.attempt_status || "â€”")}
                 </div>
 
                 <div class="small mt-1">
                     Score: ${escapeHTML(attempt.score ?? "Not evaluated")}
-                    / ${escapeHTML(attempt.total_marks ?? "—")}
+                    / ${escapeHTML(attempt.total_marks ?? "â€”")}
                 </div>
 
                 <div class="small text-muted">
-                    Passing Marks: ${escapeHTML(attempt.passing_marks ?? "—")}
+                    Passing Marks: ${escapeHTML(attempt.passing_marks ?? "â€”")}
                 </div>
 
                 <div class="small text-muted">
@@ -817,38 +860,38 @@ function renderApplicationDetails(app) {
 
                 <div class="col-md-6">
                     <div class="detail-label">Phone</div>
-                    <div class="detail-value">${escapeHTML(app.student_phone || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.student_phone || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Account Status</div>
-                    <div class="detail-value">${escapeHTML(app.student_account_status || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.student_account_status || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">College</div>
-                    <div class="detail-value">${escapeHTML(app.college_name || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.college_name || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Degree</div>
-                    <div class="detail-value">${escapeHTML(app.degree || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.degree || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Department</div>
-                    <div class="detail-value">${escapeHTML(app.department || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.department || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Graduation Year</div>
-                    <div class="detail-value">${escapeHTML(app.graduation_year || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.graduation_year || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Location</div>
                     <div class="detail-value">
-                        ${escapeHTML([app.current_city, app.current_state].filter(Boolean).join(", ") || "—")}
+                        ${escapeHTML([app.current_city, app.current_state].filter(Boolean).join(", ") || "â€”")}
                     </div>
                 </div>
             </div>
@@ -872,20 +915,20 @@ function renderApplicationDetails(app) {
 
                 <div class="col-md-6">
                     <div class="detail-label">Work Mode</div>
-                    <div class="detail-value">${escapeHTML(app.work_mode || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.work_mode || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Employment Type</div>
-                    <div class="detail-value">${escapeHTML(app.employment_type || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.employment_type || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Compensation</div>
                     <div class="detail-value">
-                        ${escapeHTML(app.compensation_type || "—")}
+                        ${escapeHTML(app.compensation_type || "â€”")}
                         ${app.compensation_amount
-                            ? " · " + escapeHTML(app.compensation_amount)
+                            ? " Â· " + escapeHTML(app.compensation_amount)
                             : ""}
                     </div>
                 </div>
@@ -895,23 +938,23 @@ function renderApplicationDetails(app) {
                     <div class="detail-value">
                         ${app.duration_weeks
                             ? escapeHTML(app.duration_weeks) + " weeks"
-                            : "—"}
+                            : "â€”"}
                     </div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Company Verification</div>
-                    <div class="detail-value">${escapeHTML(app.verification_status || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.verification_status || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Internship Status</div>
-                    <div class="detail-value">${escapeHTML(app.internship_status || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.internship_status || "â€”")}</div>
                 </div>
 
                 <div class="col-12">
                     <div class="detail-label">Internship Description</div>
-                    <div>${escapeHTML(app.internship_description || "—")}</div>
+                    <div>${escapeHTML(app.internship_description || "â€”")}</div>
                 </div>
             </div>
         </div>
@@ -929,12 +972,12 @@ function renderApplicationDetails(app) {
 
                 <div class="col-md-6">
                     <div class="detail-label">File Type</div>
-                    <div class="detail-value">${escapeHTML(app.resume_file_type || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.resume_file_type || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">
                     <div class="detail-label">Resume Analysis Status</div>
-                    <div class="detail-value">${escapeHTML(app.resume_analysis_status || "—")}</div>
+                    <div class="detail-value">${escapeHTML(app.resume_analysis_status || "â€”")}</div>
                 </div>
 
                 <div class="col-md-6">

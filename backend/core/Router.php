@@ -1,4 +1,3 @@
-
 <?php
 
 class Router
@@ -38,6 +37,15 @@ class Router
             ]);
 
             return;
+        }
+
+        if (!in_array(strtoupper($method), ['GET', 'HEAD', 'OPTIONS'], true)) {
+            if (!class_exists('CsrfProtection') || !CsrfProtection::validateRequest()) {
+                http_response_code(403);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'message' => 'CSRF token missing or invalid']);
+                return;
+            }
         }
 
         call_user_func($callback);
